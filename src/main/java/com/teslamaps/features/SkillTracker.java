@@ -737,6 +737,9 @@ public class SkillTracker {
         if (gyro != null && on("Gyro")) out.add(gyro);
         String explosive = M4MapMode.explosiveLine();
         if (explosive != null && on("Explosive Shot")) out.add(explosive);
+        String pet = "Combat".equals(skill) && TeslaMapsConfig.get().m4MapMode
+                ? com.teslamaps.features.pets.PetLevelTracker.rateLine() : null;
+        if (pet != null && on("Pet Lvl/h")) out.add(pet);
 
         // uptime always, the controls only where they can be clicked
         String uptime = "§7Session: §f" + fmtDuration(s.liveActiveMs()) + (paused ? " §6❚❚" : "")
@@ -750,7 +753,7 @@ public class SkillTracker {
     }
 
     public static final String[] LINES = {"XP/h", "Level", "Next", "Goal", "Kills/h", "Bosses/h", "Cocoon",
-            "Catches/h", "Double Hook", "Gifts/h", "Whispers/h", "Combo", "Next Run", "Gyro", "Explosive Shot"};
+            "Catches/h", "Double Hook", "Gifts/h", "Whispers/h", "Combo", "Next Run", "Gyro", "Explosive Shot", "Pet Lvl/h"};
 
     private static boolean on(String line) {
         return !TeslaMapsConfig.get().skillTrackerHiddenLines.contains(line);

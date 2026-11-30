@@ -26,8 +26,8 @@ public final class PetLevelTracker {
         final String key;
         final boolean main;
         String type, rarity, name;
-        int startLevel, level;
-        double startXp, xp;
+        int startLevel, level, gained;
+        double startXp, xp, xpGained;
         int share = -1;       // PetStore exp share slot, -1 = main or not stored
         boolean startExact;   // startXp came from a real xp read, not the level floor
         double combatSince;   // combat xp since the last level-up
@@ -64,6 +64,47 @@ public final class PetLevelTracker {
 
     private static boolean session() { return cfg().petOverlay && cfg().petOverlaySession; }
 
+    private static boolean running() { return session() || cfg().m4MapMode; }
+
+    /** Counts only a real +1 level-up and plausible xp gain; a drop or a jump is a pet swap and just rebases. */
+    private static boolean observe(Track t, int level, double xp) {
+        if (level <= 0) return false;
+        if (t.level <= 0) {
+            t.level = level;
+            t.xp = xp;
+            return false;
+        }
+        int dl = level - t.level;
+        double cap = 2 * Math.max(1, PetConstants.costForLevel(t.type, t.rarity, Math.max(level, 1)));
+        double dx = xp - t.xp;
+        boolean up = false;
+        if (dl == 0 || dl == 1) {
+            if (dl == 1) {
+                t.gained++;
+                up = true;
+            }
+            if (dx > 0 && dx <= cap) t.xpGained += dx;
+        }
+        t.level = level;
+        t.xp = xp;
+        return up;
+    }
+
+    /** Combat tracker line: pet levels per hour this session, swaps don't count. */
+    public static String rateLine() {
+        if (!running() || activeMs < 60_000) return null;
+        int main = 0, share = 0;
+        for (Track t : tracks.values()) {
+            if (t.main) main += t.gained;
+            else share += t.gained;
+        }
+        if (main == 0 && share == 0) return null;
+        double h = activeMs / 3_600_000.0;
+        String line = "§7Pet Lvl/h: §a" + String.format(Locale.ROOT, "%.1f", main / h) + " §8(+" + main + ")";
+        if (share > 0) line += " §dShare §a" + String.format(Locale.ROOT, "%.1f", share / h) + " §8(+" + share + ")";
+        return line;
+    }
+
     public static List<String> mainLines() { return mainLines; }
 
     public static List<String> shareLines() { return shareLines; }
@@ -77,7 +118,7 @@ public final class PetLevelTracker {
 
     /** Combat xp from the action bar (exact while Combat is maxed), counted per tracked pet. */
     static void onSkillXp(String skill, double amount) {
-        if (!session() || !"Combat".equalsIgnoreCase(skill) || amount <= 0) return;
+        if (!running() || !"Combat".equalsIgnoreCase(skill) || amount <= 0) return;
         for (Track t : tracks.values()) {
             if (t.main ? t.key.equals(mainKey()) : true) t.combatSince += amount;
         }
@@ -112,7 +153,7 @@ public final class PetLevelTracker {
     }
 
     public static void register() {
-        Feature.of("PetLevelTracker").section("Skills").when(PetLevelTracker::session)
+        Feature.of("PetLevelTracker").section("Skills").when(PetLevelTracker::running)
                 .tick(PetLevelTracker::tick);
     }
 
@@ -161,16 +202,13 @@ public final class PetLevelTracker {
     }
 
     static void onLevelUp(String name, String type, int level, boolean main) {
-        if (!cfg().petOverlay || !cfg().section("Skills")) return;
-        milestone(name, type, level, main);
-        if (!cfg().petOverlaySession) return;
+        if (!cfg().section("Skills")) return;
+        if (cfg().petOverlay) milestone(name, type, level, main);
+        if (!running()) return;
         lastProgress = System.currentTimeMillis();
         if (main) {
             Track t = mainTrack();
-            if (t != null) {
-                t.level = level;
-                levelDone(t, level);
-            }
+            if (t != null && t.level == level) levelDone(t, level);
             return;
         }
         int slot = shareSlotFor(type, level);
@@ -179,9 +217,7 @@ public final class PetLevelTracker {
             PetTracker.shareLevelUp(p, level);
             PetStore.setLevel(p, level);
             Track t = shareTrack(slot, p);
-            t.level = level;
-            t.xp = p.exp;
-            levelDone(t, level);
+            if (observe(t, level, p.exp)) levelDone(t, level);
             return;
         }
         // no share pet of this type known (Exp Sharing menu never opened): one track per type from chat alone
@@ -193,12 +229,12 @@ public final class PetLevelTracker {
             t.rarity = type.equals(PetTracker.internalName()) && PetTracker.rarity() != null ? PetTracker.rarity() : "LEGENDARY";
             t.startLevel = level - 1;
             t.startXp = PetConstants.levelToXp(type, t.rarity, level - 1);
+            t.level = level - 1;
+            t.xp = t.startXp;
             tracks.put(key, t);
         }
         t.name = name.trim();
-        t.level = level;
-        t.xp = PetConstants.levelToXp(type, t.rarity, level);
-        levelDone(t, level);
+        if (observe(t, level, PetConstants.levelToXp(type, t.rarity, level))) levelDone(t, level);
     }
 
     private static void milestone(String name, String type, int level, boolean main) {
@@ -227,15 +263,15 @@ public final class PetLevelTracker {
             t.startXp = mainXp();
             t.startExact = PetTracker.totalXp() >= 0;
             t.level = PetTracker.level();
+            t.xp = t.startXp;
             tracks.put(key, t);
-        } else if (!t.startExact && PetTracker.totalXp() >= 0 && PetTracker.level() == t.startLevel) {
-            // first real xp read before any level-up: start from it, not from the level floor
-            t.startXp = PetTracker.totalXp();
+        } else if (!t.startExact && PetTracker.totalXp() >= 0 && PetTracker.level() == t.level) {
+            // first real xp read: rebase on it, the jump from the level floor is no gain
+            t.xp = PetTracker.totalXp();
             t.startExact = true;
         }
         t.name = PetTracker.displayName();
-        if (PetTracker.level() > t.level) t.level = PetTracker.level();
-        t.xp = Math.max(t.xp, mainXp());
+        observe(t, PetTracker.level(), mainXp());
         return t;
     }
 
@@ -259,6 +295,8 @@ public final class PetLevelTracker {
             tracks.put(key, t);
         }
         t.share = slot;
+        t.type = p.type;
+        t.rarity = p.rarity;
         t.name = PetConstants.displayName(p.type);
         return t;
     }
@@ -281,8 +319,7 @@ public final class PetLevelTracker {
             PetStore.Pet p = slots[i];
             if (p == null || p.type == null) continue;
             Track t = shareTrack(i, p);
-            t.level = Math.max(t.level, p.level);
-            t.xp = p.exp;
+            observe(t, p.level, p.exp);
             share.add(t);
             storedTypes.add(p.type);
         }
@@ -334,11 +371,11 @@ public final class PetLevelTracker {
 
     private static String stats(Track t, double hours) {
         int max = PetConstants.maxLevel(t.type);
-        int gained = t.level - t.startLevel;
+        int gained = t.gained;
         StringBuilder sb = new StringBuilder("§a+").append(gained).append(" lvl");
         if (hours > 0.01) {
             sb.append(" §8| §b").append(String.format(Locale.ROOT, "%.1f", gained / hours)).append("/h");
-            double rate = Math.max(0, t.xp - t.startXp) / hours;
+            double rate = t.xpGained / hours;
             if (rate > 0) {
                 sb.append(" §8| §b").append(shortFormat(rate)).append(" xp/h");
                 if (t.level < max) {
