@@ -78,7 +78,7 @@ public class PetOverlay {
             return;
         }
         PetStore.Pet[] slots = PetStore.expShareSlots();
-        int active = com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
+        int active = PetStore.activeShareSlots();
         List<ItemStack> icons = new ArrayList<>(3);
         List<Boolean> off = new ArrayList<>(3);
         for (int i = 0; i < slots.length; i++) {
@@ -192,7 +192,7 @@ public class PetOverlay {
         if (held != null && !held.isEmpty()) l.key("item").add("§ePet Item§7: §9" + held);
         if (c.petOverlayExpShare) {
             PetStore.Pet[] share = PetStore.expShareSlots();
-            int active = com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
+            int active = PetStore.activeShareSlots();
             for (int i = 0; i < share.length; i++) {
                 PetStore.Pet p = share[i];
                 if (p == null || p.type == null || (c.petOverlaySession && i < active)) continue;

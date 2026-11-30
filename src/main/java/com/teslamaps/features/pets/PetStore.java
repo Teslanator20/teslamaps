@@ -102,13 +102,18 @@ public final class PetStore {
     /** Exp share pets from the last Exp Sharing menu read; one slot unless Sharing is Caring is active. */
     static java.util.List<Pet> expSharePets() {
         ensure();
-        int n = com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
+        int n = activeShareSlots();
         java.util.List<Pet> out = new java.util.ArrayList<>(3);
         for (int i = 0; i < n; i++) {
             Pet p = shareUuids[i] == null ? null : pets.get(shareUuids[i]);
             if (p != null) out.add(p);
         }
         return out;
+    }
+
+    /** 3 with Sharing is Caring, also while the election is not loaded yet; else 1. */
+    static int activeShareSlots() {
+        return !com.teslamaps.api.ElectionApi.isLoaded() || com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
     }
 
     /** Pet uuid in exp share slot i, null for empty. */

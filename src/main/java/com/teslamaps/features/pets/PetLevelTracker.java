@@ -312,7 +312,7 @@ public final class PetLevelTracker {
             lastMainXp = xp;
         }
         PetStore.Pet[] slots = PetStore.expShareSlots();
-        int active = com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
+        int active = PetStore.activeShareSlots();
         List<Track> share = new ArrayList<>();
         java.util.Set<String> storedTypes = new java.util.HashSet<>();
         for (int i = 0; i < slots.length && i < active; i++) {
