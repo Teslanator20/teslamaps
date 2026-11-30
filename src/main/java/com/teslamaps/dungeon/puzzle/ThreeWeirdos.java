@@ -20,15 +20,17 @@ import net.minecraft.world.phys.Vec3;
 public class ThreeWeirdos {
 
     private static final Pattern PATTERN = Pattern.compile(
-        "^\\[NPC] ([A-Z][a-z]+): (?:" +
-        "The reward is(?: not in my chest!|n't in any of our chests\\.)|" +
-        "My chest (?:doesn't have the reward\\. We are all telling the truth\\.|has the reward and I'm telling the truth!)|" +
-        "At least one of them is lying, and the reward is not in [A-Z][a-z]+'s chest!|" +
-        "Both of them are telling the truth\\. Also, [A-Z][a-z]+ has the reward in their chest!" +
-        ")$"
+        "^\\[NPC] (\\w+): (?:" +
+        "The reward is not in my chest|" +
+        "The reward isn't in any of our chests|" +
+        "My chest doesn't have the reward\\. We are all telling the truth|" +
+        "My chest has the reward and I'm telling the truth|" +
+        "At least one of them is lying, and the reward is not in .+'s chest|" +
+        "Both of them are telling the truth\\. Also, .+ has the reward in their chest" +
+        ")[.!]?$"
     );
 
-    private static final Pattern NPC_LINE = Pattern.compile("^\\[NPC] ([A-Z][a-z]+): ");
+    private static final Pattern NPC_LINE = Pattern.compile("^\\[NPC] (\\w+): ");
 
     private static BlockPos correctChestPos = null;
     private static AABB correctChestBox = null;
@@ -123,6 +125,7 @@ public class ThreeWeirdos {
 
         String stripped = ChatFormatting.stripFormatting(message);
         if (stripped == null) return;
+        stripped = stripped.replaceAll("[-]", "").trim();
 
         Matcher speaker = NPC_LINE.matcher(stripped);
         if (speaker.find()) npcNames.add(speaker.group(1));
