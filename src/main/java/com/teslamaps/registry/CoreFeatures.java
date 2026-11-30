@@ -58,7 +58,6 @@ final class CoreFeatures {
         Feature.of("PetOverlay").section("Skills").hudHiddenInInventory("petoverlay", com.teslamaps.features.pets.PetOverlay::render);
         Feature.of("BestiaryTracker").section("Combat").hudForeground("bestiary", com.teslamaps.features.BestiaryTracker::render);
         Feature.of("FlareMode").section("Skills").hudForeground("flaremode", com.teslamaps.features.hunting.FlareMode::render);
-        Feature.of("LividSolver").section("ESP").hud("livid", LividSolver::renderHUD);
         Feature.of("SpiritBearTimer").when(() -> cfg().spiritBearTimer).hud("spiritbear", SpiritBearTimer::render);
         Feature.of("KickedTimer").hud("kicked", com.teslamaps.features.KickedTimer::render);
         Feature.of("PerformanceHud").hud("perfhud", com.teslamaps.features.PerformanceHud::render);
@@ -80,7 +79,6 @@ final class CoreFeatures {
         Feature.of("PickaxeAbility").section("Mining").hud("pickaxeability", com.teslamaps.features.mining.PickaxeAbility::render);
         Feature.of("MineshaftPity").section("Mining").hud("mineshaftpity", com.teslamaps.features.mining.MineshaftPity::render);
         Feature.of("LatherOverlay").section("Foraging").hud("lather", com.teslamaps.features.foraging.LatherOverlay::render);
-        Feature.of("ContestTimers").section("Contest Timers").hud("contesttimers", com.teslamaps.features.ContestTimers::render);
         Feature.of("FishingBobberTimer").section("Fishing").hud("bobbertimer", com.teslamaps.features.FishingBobberTimer::render);
         Feature.of("FishingHookDisplay").section("Fishing").hud("hookdisplay", com.teslamaps.features.FishingHookDisplay::render);
         Feature.of("SharedImageChat").hud("chatimages", com.teslamaps.features.SharedImageChatRenderer::render);

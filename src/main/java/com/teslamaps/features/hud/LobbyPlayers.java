@@ -19,14 +19,22 @@ import java.util.regex.Pattern;
 
 public final class LobbyPlayers {
 
-    private static final List<String> SAMPLE = List.of("§7Players: §a69§7/§a80");
+    private static final List<String> SAMPLE = List.of("§7Players: §a69§7/§a60");
     private static final Pattern PLAYERS = Pattern.compile("^Players \\((\\d+)\\)");
     private static final Pattern GUESTS = Pattern.compile("^Guests \\((\\d+)\\)");
     private static final Pattern PARTY = Pattern.compile("^Party \\((\\d+)\\)");
     private static final Pattern VISITING = Pattern.compile("✌ \\((\\d+)/(\\d+)\\)");
     // "09/25/26 m77CK": lowercase m = mini server, capital M = mega
     private static final Pattern SERVER = Pattern.compile("^\\d\\d/\\d\\d/\\d\\d\\s+(\\S+)");
-    private static final int MAX_MINI = 24, MAX_MEGA = 80;
+    private static final int MAX_MINI = 24, MAX_MEGA = 60;
+    private static final java.util.Map<String, Integer> ISLAND_MAX = java.util.Map.ofEntries(
+            java.util.Map.entry("The End", 28), java.util.Map.entry("Kuudra", 4),
+            java.util.Map.entry("Dwarven Mines", 26), java.util.Map.entry("Catacombs", 5),
+            java.util.Map.entry("Hub", 26), java.util.Map.entry("Dark Auction", 12),
+            java.util.Map.entry("Jerry's Workshop", 27), java.util.Map.entry("Mineshaft", 4),
+            java.util.Map.entry("Backwater Bayou", 16), java.util.Map.entry("Moonglade Marsh", 12),
+            java.util.Map.entry("Galatea", 12), java.util.Map.entry("Lotus Atoll", 16),
+            java.util.Map.entry("Torrhus Canyon", 24), java.util.Map.entry("Critter Safari", 4));
 
     private static HudEditElement hud;
     private static List<String> lines = List.of();
@@ -49,10 +57,10 @@ public final class LobbyPlayers {
                     TeslaMapsConfig c = cfg();
                     b.label("Lobby Players");
                     b.toggle("Lobby Player Count", () -> c.lobbyPlayers, v -> { c.lobbyPlayers = v; timer = 0; })
-                            .desc("\"Players: 12/24\" for the lobby you are in, read from the tab list. Position in /tmap gui.")
+                            .desc("Player count of your lobby from the tab list")
                             .tags("lobby", "players", "hopping");
                     b.toggle("  Show Lobby Capacity", () -> c.lobbyPlayersMax, v -> c.lobbyPlayersMax = v)
-                            .desc("24 on mini servers, 80 on mega servers, the visitor limit on private islands and gardens.");
+                            .desc("Shows the server's player cap next to the count");
                 });
     }
 
@@ -84,7 +92,7 @@ public final class LobbyPlayers {
     }
 
     private static int maxPlayers() {
-        int max = MAX_MINI;
+        int max = ISLAND_MAX.getOrDefault(SkyblockUtils.getArea(), MAX_MINI);
         for (String raw : ScoreboardUtils.getScoreboardLines()) {
             String s = StringUtil.stripTrim(raw);
             Matcher v = VISITING.matcher(s);

@@ -33,7 +33,7 @@ public final class KuudraDistance {
                 .config("Kuudra", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Kuudra Distance Display", () -> c.kuudraDistance, v -> c.kuudraDistance = v)
-                            .desc("Your distance to Kuudra in the fight phases (Bonemerang range is about 13.5 blocks). Move it in /tmap gui");
+                            .desc("Your distance to Kuudra in the fight phases");
                 });
     }
 

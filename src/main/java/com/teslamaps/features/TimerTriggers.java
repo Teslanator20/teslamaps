@@ -13,14 +13,12 @@ public class TimerTriggers {
     private static int purplePadTicks = 0; // F7 purple-pad countdown (Storm trigger)
     private static int relicTicks = 0;     // M7 relic spawn countdown (Necron trigger)
     // Odin tick timers (-1 = inactive)
-    private static int necronDropTicks = -1;  // Necron drop after "your journey ends now"
     private static int goldorTicks = -1;      // repeating 60t device/terminal pulse in P3
-    private static int goldorStartTicks = -1; // 104t until terms/devices can be activated
+    private static int goldorStartTicks = -1; // 64t until terms/devices can be activated
     private static int stormPadTicks = -1;    // repeating 20t Storm pad pulse
-    private static int lightningTicks = -1;   // 560t until Storm's lightning
-    private static int bossStartTicks = -1;   // Maxor 167t / Storm 120t
-    private static int bossStartMax = 167;
-    private static long runStartMs = 0;
+    private static int lightningTicks = -1;   // 520t until Storm's lightning
+    private static int bossStartTicks = -1;   // Maxor 83t / Storm 120t
+    private static int bossStartMax = 83;
     private static long lastServerTick = -1;
 
     /** How long READY keeps standing after the cooldown ends. */
@@ -97,43 +95,39 @@ public class TimerTriggers {
     private static final Mask PHOENIX = new Mask("phoenix", "§6Phoenix", 4000, 60000,
             "66b1b59bc890c9c97527787dde20600c8b86f6b9912d51a6bfcdb0e4c2aa3c97");
 
-    private static volatile long timeAnchor = -1, tickAnchor;
-
-    /** Time packet: re-sync the secret tick to the server clock. */
-    public static void onTimePacket(long gameTime) {
-        tickAnchor = com.teslamaps.utils.ServerTickTimer.now();
-        timeAnchor = gameTime;
+    /** From NecronEnd, once per run. */
+    public static void onNecronEnd(long tick) {
+        long late = Math.max(0, com.teslamaps.utils.ServerTickTimer.now() - tick);
+        relicTicks = (int) Math.max(0, TeslaMapsConfig.get().relicSpawnTicks - late);
     }
 
     public static void onChatMessage(String m) {
-        if (m.contains("The Catacombs, Floor") && m.contains("entered")) {
+        m = strip(m);
+        if ((m.contains("The Catacombs, Floor") || m.contains("The Catacombs, Entrance")) && m.contains("entered")) {
             warpEnd = now() + 30000;
             warpStart(ENTERED.matcher(strip(m)));
         } else if (m.contains("warped the party to a SkyBlock dungeon!")) {
             warpStart(WARPED.matcher(strip(m)));
         }
         if (m.contains("[BOSS] Storm: ENERGY HEED MY CALL!")
-                || m.contains("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!")) purplePadTicks = 96;
-        if (m.contains("[BOSS] Necron: All this, for nothing...")) relicTicks = TeslaMapsConfig.get().relicSpawnTicks;
+                || m.contains("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!")) purplePadTicks = 55;
         // Odin tick timers (F7/M7 boss)
-        if (m.contains("[BOSS] Necron: I'm afraid, your journey ends now.")) necronDropTicks = 60;
         if (m.contains("[BOSS] Goldor: Who dares trespass into my domain?")) goldorTicks = 60;
         if (m.contains("The Core entrance is opening!")) { goldorTicks = -1; goldorStartTicks = -1; }
         if (m.contains("[BOSS] Storm: I should have known that I stood no chance.")) {
-            goldorStartTicks = 104;
+            goldorStartTicks = 64;
             stormPadTicks = -1;
         }
         if (m.contains("[BOSS] Storm: Pathetic Maxor, just like expected.")) {
             stormPadTicks = 20;
-            lightningTicks = 560;
+            lightningTicks = 520;
         }
         boolean procOk = !TeslaMapsConfig.get().invincibilityOnlyDungeon || com.teslamaps.dungeon.DungeonManager.isInDungeon();
         if (procOk && m.contains("Bonzo's Mask saved your life")) { BONZO.proc = tnow(); BONZO.cd = readCooldown("Bonzo's Mask", 360000); procced(BONZO, "Bonzo"); }
         if (procOk && m.contains("Spirit Mask saved your life")) { SPIRIT.proc = tnow(); procced(SPIRIT, "Spirit"); }
         if (procOk && m.contains("Phoenix Pet saved you from certain death")) { PHOENIX.proc = tnow(); procced(PHOENIX, "Phoenix"); }
-        if (m.contains("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!")) { bossStartTicks = 167; bossStartMax = 167; }
+        if (m.contains("[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!")) { bossStartTicks = 83; bossStartMax = 83; }
         if (m.contains("[BOSS] Maxor: I'M TOO YOUNG TO DIE AGAIN!")) { bossStartTicks = 120; bossStartMax = 120; }
-        if (m.contains("[NPC] Mort: Here, I found this map when I first entered the dungeon.")) runStartMs = now();
     }
 
     // Ported from NoammAddons' F7Titles.kt
@@ -161,7 +155,7 @@ public class TimerTriggers {
     }
 
     private static final java.util.regex.Pattern ENTERED =
-            java.util.regex.Pattern.compile("(?:\\[[^\\]]+] )?(\\w{1,16}) entered (?:MM )?The Catacombs, Floor");
+            java.util.regex.Pattern.compile("(?:\\[[^\\]]+] )?(\\w{1,16}) entered (?:MM )?The Catacombs, (?:Floor|Entrance)");
     private static final java.util.regex.Pattern WARPED =
             java.util.regex.Pattern.compile("(?:\\[[^\\]]+] )?(\\w{1,16}) warped the party to a SkyBlock dungeon!");
     private static final java.util.Map<String, Long> playerWarpEnds = new java.util.LinkedHashMap<>();
@@ -306,10 +300,8 @@ public class TimerTriggers {
 
         boolean inDungeon = com.teslamaps.dungeon.DungeonManager.isInDungeon();
         if (!inDungeon) {
-            necronDropTicks = -1; goldorTicks = -1; goldorStartTicks = -1;
+            goldorTicks = -1; goldorStartTicks = -1;
             stormPadTicks = -1; lightningTicks = -1; bossStartTicks = -1;
-            timeAnchor = -1;
-            runStartMs = 0;
             LIGHTNING.stop();
         }
 
@@ -324,13 +316,8 @@ public class TimerTriggers {
         } else hide("bossstart");
         bossStartTicks = countDown(bossStartTicks, dt);
 
-        if (c.necronDropTimer && necronDropTicks >= 0) {
-            show("necrondrop", "§4Necron§f: ", tickColor(necronDropTicks, 60) + fmtTicks(necronDropTicks));
-        } else hide("necrondrop");
-        necronDropTicks = countDown(necronDropTicks, dt);
-
         if (c.goldorTickTimer && goldorStartTicks >= 0) {
-            show("goldortick", "§aStart§f: ", tickColor(goldorStartTicks, 104) + fmtTicks(goldorStartTicks));
+            show("goldortick", "§aStart§f: ", tickColor(goldorStartTicks, 64) + fmtTicks(goldorStartTicks));
         } else if (c.goldorTickTimer && goldorTicks >= 0) {
             show("goldortick", "§7Tick§f: ", tickColor(goldorTicks, 60) + fmtTicks(goldorTicks));
         } else hide("goldortick");
@@ -347,28 +334,9 @@ public class TimerTriggers {
             int lt = (int) LIGHTNING.remaining();
             show("lightning", "§bLightning§f: ", tickColor(lt, 162) + fmtTicks(lt));
         } else if (c.lightningTimer && lightningTicks >= 0) {
-            show("lightning", "§bLightning§f: ", tickColor(lightningTicks, 560) + fmtTicks(lightningTicks));
+            show("lightning", "§bLightning§f: ", tickColor(lightningTicks, 520) + fmtTicks(lightningTicks));
         } else hide("lightning");
         lightningTicks = countDown(lightningTicks, dt);
-
-        if (c.deathTickTimer && mc.level != null && inDungeon && (c.deathTickShowClear
-                ? !com.teslamaps.dungeon.DungeonManager.isInBossArea()
-                : (runStartMs == 0 || now() - runStartMs < 6000))) {
-            long dgt = c.deathTickShowClear && timeAnchor >= 0
-                    ? timeAnchor + (com.teslamaps.utils.ServerTickTimer.now() - tickAnchor)
-                    : mc.level.getGameTime();
-            int dk = 40 - (int) (dgt % 40);
-            show("deathtick", "§cDeath§f: ", tickColor(dk, 40) + fmtTicks(dk));
-        } else hide("deathtick");
-
-        if (c.secretTickTimer && mc.level != null && inDungeon
-                && !com.teslamaps.dungeon.DungeonManager.isInBossArea()) {
-            long gt = timeAnchor >= 0
-                    ? timeAnchor + (com.teslamaps.utils.ServerTickTimer.now() - tickAnchor)
-                    : mc.level.getGameTime();
-            int st = 20 - (int) (gt % 20);
-            show("secrettick", "§7Secret§f: ", tickColor(st, 20) + fmtTicks(st));
-        } else hide("secrettick");
     }
 
     private static int countDown(int ticks, int dt) {
@@ -411,8 +379,8 @@ public class TimerTriggers {
         boolean bare = TeslaMapsConfig.get().tickTimerNoSuffix;
         return switch (TeslaMapsConfig.get().tickTimerFormat) {
             case "Ticks" -> bare ? String.valueOf(ticks) : ticks + "t";
-            case "Both" -> String.format("%.2fs §7(%dt)", ticks * 0.05, ticks);
-            default -> String.format(bare ? "%.2f" : "%.2fs", ticks * 0.05);
+            case "Both" -> String.format(java.util.Locale.ROOT, "%.2fs §7(%dt)", ticks * 0.05, ticks);
+            default -> String.format(java.util.Locale.ROOT, bare ? "%.2f" : "%.2fs", ticks * 0.05);
         };
     }
 
@@ -435,7 +403,7 @@ public class TimerTriggers {
     }
 
     private static long now() { return System.currentTimeMillis(); }
-    private static String fmt(long ms) { return String.format("%.2fs", ms / 1000.0); }
+    private static String fmt(long ms) { return String.format(java.util.Locale.ROOT, "%.2fs", ms / 1000.0); }
     private static String color(long num, long max) {
         if (num >= max * 0.75) return "§4";
         if (num >= max * 0.50) return "§c";

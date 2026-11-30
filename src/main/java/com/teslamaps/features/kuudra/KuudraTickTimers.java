@@ -49,7 +49,7 @@ public final class KuudraTickTimers {
                 .config("Kuudra", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Kuudra Tick Timers", () -> c.kuudraTickTimers, v -> c.kuudraTickTimers = v)
-                            .desc("Server-tick countdowns: supplies spawn (9s after Elle fishes) and build start (4s after 6/6). Move them in /tmap gui");
+                            .desc("Countdowns for supply spawn (9s) and build start (4s)");
                     b.toggle("  Show Ticks", () -> c.kuudraTickTimersTicks, v -> c.kuudraTickTimersTicks = v);
                 });
     }

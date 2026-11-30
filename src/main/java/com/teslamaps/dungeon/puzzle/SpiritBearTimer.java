@@ -76,7 +76,7 @@ public class SpiritBearTimer {
 
         int maxKills = floor.contains("M4") ? 30 : 25;
         if (timer < 0) text = "§6Spirit Bear: §d" + kills + "/" + maxKills;
-        else if (timer > 0) text = String.format("§6Spirit Bear: §e%.2fs", SPAWN.remaining() / 20f);
+        else if (timer > 0) text = String.format(java.util.Locale.ROOT, "§6Spirit Bear: §e%.2fs", SPAWN.remaining() / 20f);
         else text = "§6Spirit Bear: §aAlive!";
     }
 

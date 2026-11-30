@@ -19,7 +19,7 @@ public final class CustomCrosshair {
                     TeslaMapsConfig c = b.config();
                     b.label("Crosshair");
                     b.toggle("Crosshair Tweaks", () -> c.customCrosshair, v -> c.customCrosshair = v)
-                            .desc("Own crosshair shape and color, crosshair in third person, exact centering.");
+                            .desc("Own crosshair shape and color");
                     b.dropdown("  Shape", SHAPES, () -> c.crosshairShape, v -> c.crosshairShape = v);
                     b.color("  Color", () -> c.crosshairColor, v -> c.crosshairColor = v);
                     b.toggle("  Chroma", () -> c.crosshairChroma, v -> c.crosshairChroma = v);
@@ -28,7 +28,7 @@ public final class CustomCrosshair {
                     b.slider("  Center Gap", 0f, 8f, () -> (float) c.crosshairGap, v -> c.crosshairGap = v.intValue());
                     b.toggle("  Show In Third Person", () -> c.crosshairThirdPerson, v -> c.crosshairThirdPerson = v);
                     b.toggle("  Exact Centering", () -> c.crosshairCentered, v -> c.crosshairCentered = v)
-                            .desc("Fixes the one-pixel offset of the vanilla crosshair at odd window sizes.");
+                            .desc("Fixes the 1px crosshair offset at odd window sizes");
                 });
     }
 

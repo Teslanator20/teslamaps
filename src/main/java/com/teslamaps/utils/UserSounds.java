@@ -44,8 +44,7 @@ public final class UserSounds {
                     var c = b.config();
                     b.label("Sound Picker");
                     b.toggle("Custom Sound Files", () -> c.userSoundFolder, v -> c.userSoundFolder = v)
-                            .desc("Every .ogg / .wav in config/teslamaps/sounds shows up in each sound picker (FILE:name). "
-                                    + "The picker also gets \"Sound ID\" to type any vanilla sound id and \"Folder\" to open the folder.")
+                            .desc("Your .ogg and .wav files appear in every sound picker")
                             .tags("custom sound", "ogg", "wav", "sound file");
                     b.button("  Open Sound Folder", () -> {
                         reload();

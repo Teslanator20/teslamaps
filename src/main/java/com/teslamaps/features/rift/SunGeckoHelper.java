@@ -68,10 +68,10 @@ public final class SunGeckoHelper {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Sun Gecko Helper", () -> c.riftSunGecko, v -> c.riftSunGecko = v)
-                            .desc("Time Chamber: HUD with Sun Gecko HP, combo and combo timer. Move it in /tmap gui.")
+                            .desc("Sun Gecko HP, combo and combo timer HUD")
                             .tags("rift", "sun gecko", "time chamber", "mountaintop", "combo");
                     b.toggle("  Show Modifiers", () -> c.riftSunGeckoModifiers, v -> c.riftSunGeckoModifiers = v)
-                            .desc("Active modifiers, read from chat, the Modifiers menu and the scoreboard");
+                            .desc("Active modifiers from chat, menu and scoreboard");
                     b.toggle("  Highlight Real Boss", () -> c.riftSunGeckoRealGlow, v -> c.riftSunGeckoRealGlow = v)
                             .desc("Green glow on the real Sun Gecko").legit();
                     b.toggle("  Highlight Clones", () -> c.riftSunGeckoFakeGlow, v -> c.riftSunGeckoFakeGlow = v)

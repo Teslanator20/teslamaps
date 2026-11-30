@@ -94,6 +94,7 @@ public class MapRenderer {
         for (DungeonRoom r : DungeonManager.getGrid().getAllRooms()) {
             if (r.getType() == RoomType.UNKNOWN || "Unknown".equals(r.getName())) continue;
             if (legit && !r.isExplored()) continue;
+            if (com.teslamaps.features.M4MapMode.hides(r)) continue;
             visibleRooms.add(r);
         }
         Collection<DungeonRoom> rooms = visibleRooms;
@@ -345,7 +346,7 @@ public class MapRenderer {
         if (floor.isMaster()) return 100;
 
         return switch (floor) {
-            case F1 -> 30;
+            case E, F1 -> 30;
             case F2 -> 40;
             case F3 -> 50;
             case F4 -> 60;
@@ -416,7 +417,8 @@ public class MapRenderer {
                 int gz = comp[1];
 
                 DungeonRoom rightRoom = DungeonManager.getGrid().getRoom(gx + 1, gz);
-                if (rightRoom != null && rightRoom != room && (!legit || rightRoom.isExplored())) {
+                if (rightRoom != null && rightRoom != room && (!legit || rightRoom.isExplored())
+                        && !com.teslamaps.features.M4MapMode.hides(rightRoom)) {
                     DoorType doorType = mapFixDoor(DoorScanner.getDoorType(gx, gz, gx + 1, gz), gx, gz, true);
                     boolean bothScanned = room.getName() != null && rightRoom.getName() != null;
                     if (doorType != DoorType.NONE && bothScanned) {
@@ -431,7 +433,8 @@ public class MapRenderer {
                 }
 
                 DungeonRoom bottomRoom = DungeonManager.getGrid().getRoom(gx, gz + 1);
-                if (bottomRoom != null && bottomRoom != room && (!legit || bottomRoom.isExplored())) {
+                if (bottomRoom != null && bottomRoom != room && (!legit || bottomRoom.isExplored())
+                        && !com.teslamaps.features.M4MapMode.hides(bottomRoom)) {
                     DoorType doorType = mapFixDoor(DoorScanner.getDoorType(gx, gz, gx, gz + 1), gx, gz, false);
                     boolean bothScanned = room.getName() != null && bottomRoom.getName() != null;
                     if (doorType != DoorType.NONE && bothScanned) {
@@ -467,6 +470,16 @@ public class MapRenderer {
     }
 
     // Hypixel's map decides wherever it shows both cells: drops phantom doors, adds missed ones
+    /** Scanner door between two neighbouring cells, corrected by the Hypixel map like the map drawing does. */
+    public static DoorType doorBetween(int ax, int az, int bx, int bz) {
+        DoorType raw = DoorScanner.getDoorType(ax, az, bx, bz);
+        if (bx == ax + 1) return mapFixDoor(raw, ax, az, true);
+        if (bx == ax - 1) return mapFixDoor(raw, bx, az, true);
+        if (bz == az + 1) return mapFixDoor(raw, ax, az, false);
+        if (bz == az - 1) return mapFixDoor(raw, ax, bz, false);
+        return raw;
+    }
+
     private static DoorType mapFixDoor(DoorType type, int gx, int gz, boolean right) {
         int nx = right ? gx + 1 : gx, nz = right ? gz : gz + 1;
         if (com.teslamaps.map.MapTileTypes.type(gx, gz) == null || com.teslamaps.map.MapTileTypes.type(nx, nz) == null) return type;

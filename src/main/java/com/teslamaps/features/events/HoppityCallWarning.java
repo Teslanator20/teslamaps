@@ -31,7 +31,7 @@ public final class HoppityCallWarning {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Hoppity Call Warning", () -> c.hoppityCallWarning, v -> c.hoppityCallWarning = v)
-                            .desc("When Hoppity calls you over the Abiphone the screen flashes and a sound plays until you pick up (7s max).")
+                            .desc("Screen flash and sound while Hoppity is calling")
                             .tags("hoppity", "abiphone", "call", "chocolate", "rabbit");
                     b.toggle("  Flash Screen", () -> c.hoppityCallFlash, v -> c.hoppityCallFlash = v);
                     b.color("  Flash Color", () -> c.hoppityCallFlashColor, v -> c.hoppityCallFlashColor = v);

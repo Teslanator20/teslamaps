@@ -32,7 +32,7 @@ public final class LivingMetalHelper {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Living Metal Helper", () -> c.livingMetalHelper, v -> c.livingMetalHelper = v)
-                            .desc("Living Cave: after you hit the Living Metal (lapis ore) a box follows it to the block it jumps to.")
+                            .desc("Box follows the Living Metal to the block it jumps to")
                             .tags("living", "metal", "cave", "rift", "lapis");
                     b.color("  Color", () -> c.livingMetalColor, v -> c.livingMetalColor = v);
                     b.toggle("  Hide Particles", () -> c.livingMetalHideParticles, v -> c.livingMetalHideParticles = v);

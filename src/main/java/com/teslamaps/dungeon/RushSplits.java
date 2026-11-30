@@ -69,7 +69,8 @@ public class RushSplits {
                 .serverChat(RushSplits::onChat)
                 .hud("rushsplits", RushSplits::render)
                 .config("Score & Splits", b -> {
-                    b.toggle("Rush Splits (Clear / Key / Door)", () -> cfg().rushSplits, v -> cfg().rushSplits = v);
+                    b.toggle("Rush Splits (Clear / Key / Door)", () -> cfg().rushSplits, v -> cfg().rushSplits = v)
+                            .desc("Clear, key and door time per room");
                     b.classFilter("  Only as Class", cfg().rushSplitsClasses);
                 });
     }

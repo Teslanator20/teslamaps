@@ -48,6 +48,7 @@ public class KingRelics {
 
     private static Relic current = null;
     private static long pickupTick = 0;
+    private static long placeTick = -1; // picked up at, -1 = not yet, -2 = placed
     private static boolean spawnAnnounced = false;
     private static Object lastLevel = null;
 
@@ -56,8 +57,7 @@ public class KingRelics {
     public static void register() {
         Feature.of("KingRelics").when(() -> cfg().kingRelics)
                 .tick(KingRelics::tick)
-                .world(KingRelics::render)
-                .serverChat(KingRelics::onChat);
+                .world(KingRelics::render);
     }
 
     private static boolean p5() {
@@ -66,11 +66,10 @@ public class KingRelics {
                 && DungeonManager.isInDungeon() && mc.player.getY() <= 45;
     }
 
-    private static void onChat(String raw) {
-        if (!raw.contains("All this, for nothing...")) return;
-        if (!"[BOSS] Necron: All this, for nothing...".equals(StringUtil.stripTrim(raw))) return;
-        if (DungeonManager.getCurrentFloor() != DungeonFloor.M7) return;
-        pickupTick = ServerTickTimer.now();
+    /** From NecronEnd, once per run. */
+    public static void onNecronEnd(long tick) {
+        if (!cfg().kingRelics || DungeonManager.getCurrentFloor() != DungeonFloor.M7) return;
+        pickupTick = tick;
         spawnAnnounced = false;
     }
 
@@ -78,7 +77,7 @@ public class KingRelics {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
-            current = null; pickupTick = 0; spawnAnnounced = false;
+            current = null; pickupTick = 0; placeTick = -1; spawnAnnounced = false;
         }
         if (!p5()) { current = null; return; }
         Relic found = null;
@@ -88,6 +87,7 @@ public class KingRelics {
             if (!st.isEmpty() && st.is(Items.PLAYER_HEAD)) found = Relic.of(ItemUtil.skyblockId(st));
         }
         current = found;
+        if (found != null && placeTick == -1) placeTick = ServerTickTimer.now();
     }
 
     private static void render(PoseStack pose, Vec3 cam) {
@@ -97,14 +97,14 @@ public class KingRelics {
     }
 
     /** useItemOn hook, main thread. */
-    public static void onUseBlock(BlockState state, InteractionHand hand) {
+    public static void onUseBlock(net.minecraft.core.BlockPos pos, BlockState state, InteractionHand hand) {
         TeslaMapsConfig c = cfg();
         if (!c.kingRelics || !c.kingRelicPlaceTime || hand != InteractionHand.MAIN_HAND) return;
         Relic r = current;
-        if (r == null || pickupTick == 0 || !p5()) return;
-        if (!state.is(Blocks.CAULDRON) && !state.is(Blocks.ANVIL)) return;
-        float time = (ServerTickTimer.now() - pickupTick) / 20f;
-        pickupTick = 0;
+        if (r == null || placeTick < 0 || !p5()) return;
+        if (!pos.equals(r.cauldron) || !state.is(Blocks.CAULDRON) && !state.is(Blocks.ANVIL)) return;
+        float time = (ServerTickTimer.now() - placeTick) / 20f;
+        placeTick = -2;
         String key = r.name();
         float old = c.kingRelicPbs.getOrDefault(key, 9999f);
         String suffix;

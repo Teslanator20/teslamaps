@@ -25,7 +25,7 @@ public final class XpInTooltips {
         feature = Feature.of("XpInTooltips").when(() -> TeslaMapsConfig.get().xpInTooltips)
                 .config("Tooltips & Value", b -> b.toggle("Your XP In Cost Tooltips", () -> TeslaMapsConfig.get().xpInTooltips,
                                 v -> TeslaMapsConfig.get().xpInTooltips = v)
-                        .desc("Anvil and enchanting tooltips get a \"Your XP: N\" line, green if you have enough, red if not."));
+                        .desc("Shows your XP in anvil and enchanting tooltips"));
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (feature.active()) onTooltip(lines);
         });

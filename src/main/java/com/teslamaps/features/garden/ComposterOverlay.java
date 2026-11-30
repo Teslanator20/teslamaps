@@ -31,7 +31,7 @@ import java.util.Map;
 /** Cheapest items to refill organic matter and fuel, compost profit, upgrade preview. */
 public final class ComposterOverlay {
 
-    private static final String REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/Garden.json";
+    private static final String REPO = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/Garden.json";
     private static final String[] UNITS = {"Compost", "Hour", "Day"};
     private static final int LINE = 10, ROWS = 10;
 
@@ -95,10 +95,7 @@ public final class ComposterOverlay {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Composter Overlay", () -> c.composterOverlay, v -> c.composterOverlay = v)
-                            .desc("Next to the Composter menu: the 10 cheapest items to fill organic matter and fuel, "
-                                    + "time per compost, composts, cost and profit per hour or day. In Composter Upgrades "
-                                    + "it previews the hovered upgrade. Click an item to use it for the profit numbers, "
-                                    + "Ctrl + click takes it from your sacks or opens the Bazaar.")
+                            .desc("Cheapest matter and fuel items with cost and profit per hour")
                             .tags("compost", "organic matter", "fuel", "profit");
                     b.priceSource("  Price Source", () -> c.composterPriceSource, v -> c.composterPriceSource = v);
                 });

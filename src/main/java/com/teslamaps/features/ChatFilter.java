@@ -68,6 +68,18 @@ public class ChatFilter {
 
     private static final Pattern SKY_MALL = p("^(?:New day! Your Sky Mall buff changed!|New buff: .*|You can disable this messaging by toggling Sky Mall in your /hotm!)$");
     private static final Pattern LOTTERY = p("^(?:New day! Your Lottery buff changed!|You can disable this messaging by toggling Lottery in your /hotf!)$");
+    // dungeon only extras of chatFilterDamageTaken
+    private static final Predicate<String> DUNGEON_DAMAGE = any(
+            p(".+ used .+ on you!"),
+            p("The .+ struck you for .+ damage!"),
+            p("The .+ hit you for .+ damage!"),
+            p(".+ struck you for .+ damage\\."),
+            p(".+ hit you for [\\d,.]+ (?:true )?damage\\."),
+            p(".+ exploded, hitting you for .+ damage\\."),
+            p(".+ hit you with .+ for .+ damage!"),
+            p(".+ struck you for .+!"),
+            p("The Mage's Magma burnt you for .+ true damage\\."),
+            p("Mute silenced you!"));
 
     static {
         old("chatFilterEmpty", G_DUNGEON, true, c -> c.chatFilterEmpty, t -> t.trim().isEmpty());
@@ -202,8 +214,24 @@ public class ChatFilter {
         more("chatFilterClaimReminders", c -> c.chatFilterClaimReminders, t -> claim.matcher(t.trim()).matches());
         Pattern abilityUsed = p("(?:Used [A-Z][\\w' ]{2,30}!|[A-Z][\\w' ]{2,30} is now available!)");
         more("chatFilterAbilityUsed", c -> c.chatFilterAbilityUsed, t -> abilityUsed.matcher(t.trim()).matches());
-        Pattern loadout = p("You equipped Loadout \\d+!");
+        Pattern loadout = p("You equipped (?:Loadout \\d+|(?!an? )[^!]+)!(?: \\(\\d+\\))?");
         more("chatFilterLoadout", c -> c.chatFilterLoadout, t -> loadout.matcher(t.trim()).matches());
+        Pattern damageTaken = p(".+ (?:hit|hitting|struck) you for [\\d,.]+ (?:true )?damage[.!]?(?: \\(\\d+x\\))?");
+        Pattern usedOnYou = p("The [A-Z][\\w' ]{2,40} used [A-Z][\\w' ]{2,30} on you!(?: \\(\\d+x\\))?");
+        more("chatFilterDamageTaken", c -> c.chatFilterDamageTaken, t -> damageTaken.matcher(t.trim()).matches()
+                || usedOnYou.matcher(t.trim()).matches()
+                || (t.contains("you") && com.teslamaps.dungeon.DungeonManager.isInDungeon() && DUNGEON_DAMAGE.test(t.trim())));
+        more("chatFilterRareDrop", c -> c.chatFilterRareDrop, t -> t.trim().startsWith("RARE DROP! ") || t.trim().startsWith("VERY RARE DROP! "));
+        more("chatFilterCharm", c -> c.chatFilterCharm, t -> t.trim().startsWith("CHARM! You charmed "));
+        // NPC / SKULL lines parse as chat with an author, so these must not be system-only
+        RULES.add(new Rule("chatFilterMort", G_MORE, true, false, c -> c.chatFilterMort, t -> t.trim().startsWith("[NPC] Mort: ")));
+        RULES.add(new Rule("chatFilterKeyHint", G_MORE, true, false, c -> c.chatFilterKeyHint, t -> {
+            String s = t.trim();
+            return (s.startsWith("RIGHT CLICK on ") && s.contains("to open it. This key can only be used to open 1 door!"))
+                    || s.startsWith("[SKULL] ")
+                    || s.equals("The BLOOD DOOR has been opened!")
+                    || s.equals("A shiver runs down your spine...");
+        }));
 
         old("chatFilterBlessings", G_DUNGEON, false, c -> c.chatFilterBlessings, t -> t.contains("DUNGEON BUFF!")
                 || (t.contains("Blessing of") && t.contains("was picked up!"))
@@ -239,6 +267,41 @@ public class ChatFilter {
         old("chatFilterSacks", G_SPAM, false, c -> c.chatFilterSacks, t -> t.contains("[Sacks]"));
         old("chatFilterGfs", G_SPAM, false, c -> c.chatFilterGfs, t -> t.contains("from your Sacks to your inventory"));
         old("chatFilterBonePlating", G_SPAM, false, c -> c.chatFilterBonePlating, t -> t.contains("bone plating reduced the damage"));
+
+        // dungeon only, ported from SkyHanni's DungeonChatFilter.kt
+        Predicate<String> prepare = any(
+                p(".+ has started the dungeon countdown\\. The dungeon will begin in 1 minute\\."),
+                p("(?:\\[[^]]+] )?\\w{1,16} is now ready!"),
+                p("Dungeon starts in \\d+ seconds?\\."),
+                p("\\[(?:Healer|Mage|Berserk|Archer|Tank)] .+ -> .+"));
+        dungeon("chatFilterDungeonPrepare", c -> c.chatFilterDungeonPrepare, t -> prepare.test(t)
+                || t.equals("You can no longer consume or splash any potions during the remainder of this Dungeon run!")
+                || t.startsWith("Your active Potion Effects have been paused"));
+        dungeon("chatFilterDungeonAbility", c -> c.chatFilterDungeonAbility, any(
+                p("BUFF! You were splashed by .+ with Healing VIII!"),
+                p("You were healed for .+ health by .+!"),
+                p("You gained .+ HP worth of absorption for 3s from .+!"),
+                p(".+ picked up your .+ Orb!"),
+                p(".+ healed you for .+ health!"),
+                p(".+ formed a tether with you!"),
+                p("Your tether with .+ healed you for .+ health\\."),
+                p("Your Spirit Pet healed .+ for .+ health!"),
+                p("You need at least .+ mana to activate this!"),
+                p(".+ granted you .+ strength for 20 seconds!"),
+                p("Your fairy healed .+ for .+ health!"),
+                p(".+ fairy healed you for .+ health!"),
+                p("Creeper Veil (?:Activated|De-activated)!")));
+        dungeon("chatFilterDungeonPuzzle", c -> c.chatFilterDungeonPuzzle, t -> t.startsWith("PUZZLE SOLVED! ")
+                || t.startsWith("[STATUE] Oruo the Omniscient: "));
+        Predicate<String> essence = any(p(".+ unlocked .+ Essence x\\d+!"), p("[A-Z][a-z]+ Essence x\\d+"));
+        dungeon("chatFilterDungeonEnd", c -> c.chatFilterDungeonEnd, t -> t.endsWith(" Experience (Team Bonus)")
+                || (t.contains("Essence x") && essence.test(t)));
+    }
+
+    /** Only inside dungeons; NPC / STATUE lines carry ": ", so any line and not system-only. */
+    private static void dungeon(String id, Predicate<TeslaMapsConfig> on, Predicate<String> match) {
+        RULES.add(new Rule(id, G_DUNGEON, true, false, on,
+                t -> com.teslamaps.dungeon.DungeonManager.isInDungeon() && match.test(t.trim())));
     }
 
     /** Hypixel's divider lines: only -, =, ▬ and the like, at least 10 of them. */
@@ -266,14 +329,15 @@ public class ChatFilter {
         if (c.screenshotHideVanillaMessage && t.startsWith("Saved screenshot as ")) return SCREENSHOT;
         if (c.mythoHideChat && com.teslamaps.features.events.MythologicalTracker.hideLine(t)) return SCREENSHOT;
 
-        if (!c.chatFilterEnabled) return null;
+        boolean focus = M4MapMode.focus();
+        if (!c.chatFilterEnabled && !focus) return null;
 
         boolean colon = t.contains(": ");
         boolean player = false, playerKnown = false;
         for (int i = 0, n = RULES.size(); i < n; i++) {
             Rule r = RULES.get(i);
             if (!r.anyLine && colon) continue;
-            if (!r.on.test(c)) continue;
+            if (!(c.chatFilterEnabled && r.on.test(c)) && !(focus && FOCUS_RULES.contains(r.id))) continue;
             if (r.systemOnly) {
                 if (!playerKnown) { player = PlayerChat.current() != null; playerKnown = true; }
                 if (player) continue;
@@ -285,6 +349,11 @@ public class ChatFilter {
         }
         return null;
     }
+
+    // M4 Focus Mode switches these on while it is active, the config stays untouched
+    private static final Set<String> FOCUS_RULES = Set.of("chatFilterKillCombo", "chatFilterAbilityUsed",
+            "chatFilterAbilityCooldown", "chatFilterDamageTaken", "chatFilterRareDrop", "chatFilterCharm",
+            "chatFilterMort", "chatFilterKeyHint", "chatFilterSeparators");
 
     private static final Rule SCREENSHOT = new Rule("screenshotHideVanillaMessage", "", true, false, c -> true, t -> true);
 
@@ -367,6 +436,15 @@ public class ChatFilter {
         pendingText = null;
         pendingOut = null;
         String t = StringUtil.strip(text);
+        // area chat cleanups only need their own section
+        if (!TeslaMapsConfig.get().section("Chat")) {
+            Boolean fishing = fishingChat(text, t);
+            if (fishing != null) return fishing;
+            lastReason = "visitorChat";
+            if (VisitorChat.handle(message, t)) return true;
+            Boolean nucleus = nucleusChat(message, text, t);
+            return nucleus != null && nucleus;
+        }
         lastReason = "stashCompact";
         if (StashCompact.handle(t)) return true;
         lastReason = "miningChestSummary";
@@ -389,13 +467,8 @@ public class ChatFilter {
             queue(text, Component.literal(slayer));
             return false;
         }
-        String fishing = FishingChat.handle(t);
-        if (fishing != null) {
-            lastReason = "fishingChat";
-            if (fishing.isEmpty()) return true;
-            queue(text, Component.literal(fishing));
-            return false;
-        }
+        Boolean fishing = fishingChat(text, t);
+        if (fishing != null) return fishing;
         lastReason = "melodyCompact";
         if (MelodyCompact.handle(t)) return true;
         lastReason = "hoppityCompact";
@@ -413,13 +486,8 @@ public class ChatFilter {
         lastReason = "miningChat";
         Boolean mining = com.teslamaps.features.mining.MiningChatHooks.handle(message, text, t);
         if (mining != null) return mining;
-        String nucleus = com.teslamaps.features.mining.NucleusChatFilter.handle(message, text, t);
-        if (nucleus != null) {
-            lastReason = "nucleusChatFilter";
-            if (nucleus.isEmpty()) return true;
-            queue(text, Component.literal(nucleus));
-            return false;
-        }
+        Boolean nucleus = nucleusChat(message, text, t);
+        if (nucleus != null) return nucleus;
         if (TeslaMapsConfig.get().chatFilterEnabled) {
             String sf = ChatCompactRulesIslands.shortForm(message, t);
             // a hide toggle for the same line wins
@@ -440,7 +508,12 @@ public class ChatFilter {
         }
         Rule r = matchStripped(t);
         if (r == SCREENSHOT) return true;
-        if (r != null) return apply(message, text, t, actionOf(r), COMPACT.get(r.id));
+        if (r != null) {
+            Function<String, String> f = COMPACT.get(r.id);
+            // Compact action on a rule without its own short form: use the compact line rule's
+            if (f == null) f = s -> compactRuleForm(message, s);
+            return apply(message, text, t, actionOf(r), f);
+        }
         if (ChatUserFilters.match(t) != null) {
             lastReason = "user";
             return apply(message, text, t, TeslaMapsConfig.get().chatUserFilterAction, null);
@@ -461,6 +534,30 @@ public class ChatFilter {
             lastReason = "notify";
             queue(text, notified);
         }
+        return false;
+    }
+
+    private static String compactRuleForm(Component message, String t) {
+        String sf = ChatCompactRulesIslands.shortForm(message, t);
+        if (sf == null) sf = ChatCompactRules.apply(message, t);
+        return sf == ChatCompactRules.GREY ? null : sf;
+    }
+
+    private static Boolean fishingChat(String text, String t) {
+        String fishing = FishingChat.handle(t);
+        if (fishing == null) return null;
+        lastReason = "fishingChat";
+        if (fishing.isEmpty()) return true;
+        queue(text, Component.literal(fishing));
+        return false;
+    }
+
+    private static Boolean nucleusChat(Component message, String text, String t) {
+        String nucleus = com.teslamaps.features.mining.NucleusChatFilter.handle(message, text, t);
+        if (nucleus == null) return null;
+        lastReason = "nucleusChatFilter";
+        if (nucleus.isEmpty()) return true;
+        queue(text, Component.literal(nucleus));
         return false;
     }
 

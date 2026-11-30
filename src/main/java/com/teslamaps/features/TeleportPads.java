@@ -27,7 +27,7 @@ public class TeleportPads {
                     TeslaMapsConfig c = b.config();
                     b.label("Private Island Teleport Pads");
                     b.toggle("Compact Teleport Pad Names", () -> c.teleportPadCompactName, v -> c.teleportPadCompactName = v)
-                            .desc("\"Warp To X\" becomes \"X\", \"No Destination\" tags are hidden.")
+                            .desc("\"Warp To X\" becomes \"X\", \"No Destination\" tags are hidden")
                             .tags("teleport", "pad", "island");
                 });
     }

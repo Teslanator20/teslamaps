@@ -20,7 +20,7 @@ public final class ParticleHiders {
                 .config("Fishing", b -> {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.toggle("Hide Flaming Flay / Soul Whip Particles", () -> c.flamingFlayHider, v -> c.flamingFlayHider = v)
-                            .desc("Drops the dust particles of Flaming Flay and Soul Whip near you.");
+                            .desc("Drops the dust particles of Flaming Flay and Soul Whip near you");
                     b.slider("  Distance", 1f, 30f, () -> (float) c.flamingFlayHideDistance, v -> c.flamingFlayHideDistance = Math.round(v), 0);
                 });
     }

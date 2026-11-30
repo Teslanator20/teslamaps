@@ -2,17 +2,14 @@ package com.teslamaps.features.mining;
 
 // After SkyHanni's MineshaftDetection.kt and SkyOcean's MineshaftAnnouncement.kt
 import com.teslamaps.config.TeslaMapsConfig;
+import com.teslamaps.esp.CorpseFinder;
 import com.teslamaps.features.Announce;
 import com.teslamaps.registry.Feature;
-import com.teslamaps.utils.EntityCache;
-import com.teslamaps.utils.ItemUtil;
 import com.teslamaps.utils.ScoreboardUtils;
 import com.teslamaps.utils.SkyblockUtils;
 import com.teslamaps.utils.StringUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.decoration.ArmorStand;
 
 import java.util.Map;
 import java.util.regex.Matcher;
@@ -40,8 +37,7 @@ public final class MineshaftAnnounce {
             Map.entry("TUNG", new String[]{"Tungsten", "§8", ""}),
             Map.entry("FAIR", new String[]{"Vanguard", "§b", ""}),
             Map.entry("LITT", new String[]{"Littlefoot's Den", "§b", ""}));
-    // Lapis, Tungsten, Umber, Vanguard
-    private static final String[] CORPSE_HELMETS = {"LAPIS_ARMOR_HELMET", "MINERAL_HELMET", "ARMOR_OF_YOG_HELMET", "VANGUARD_HELMET"};
+    private static final String[] CORPSE_TYPES = {"Lapis", "Tungsten", "Umber", "Vanguard"};
     private static final String[] CORPSE_CODES = {"§9L", "§7T", "§6U", "§fV"};
     private static final String[] KEYS = {null, "§7Tungsten Key", "§6Umber Key", "§fSkeleton Key"};
 
@@ -62,7 +58,7 @@ public final class MineshaftAnnounce {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mineshaft Type Announce", () -> c.mineshaftAnnounce, v -> c.mineshaftAnnounce = v)
-                            .desc("On entering a Glacite Mineshaft: \"Mineshaft Entered | Topaz 1 | 2T, 1U\" with the type from the scoreboard and the corpses per type.")
+                            .desc("Announces the Mineshaft type and corpses on entering")
                             .tags("mineshaft", "type", "jasper", "vanguard", "corpse", "party");
                     b.toggle("  Show As Title", () -> c.mineshaftAnnounceTitle, v -> c.mineshaftAnnounceTitle = v);
                     b.toggle("    Keys As Subtitle", () -> c.mineshaftAnnounceKeys, v -> c.mineshaftAnnounceKeys = v)
@@ -107,12 +103,8 @@ public final class MineshaftAnnounce {
 
     private static void announce(Minecraft mc) {
         TeslaMapsConfig c = cfg();
-        int[] counts = new int[CORPSE_HELMETS.length];
-        for (ArmorStand as : EntityCache.armorStands()) {
-            if (as.isRemoved() || as.hasCustomName()) continue;
-            String id = ItemUtil.skyblockId(as.getItemBySlot(EquipmentSlot.HEAD));
-            for (int i = 0; i < CORPSE_HELMETS.length; i++) if (CORPSE_HELMETS[i].equals(id)) counts[i]++;
-        }
+        int[] counts = new int[CORPSE_TYPES.length];
+        for (int i = 0; i < CORPSE_TYPES.length; i++) counts[i] = CorpseFinder.count(CORPSE_TYPES[i]);
         StringBuilder corpses = new StringBuilder();
         StringBuilder keys = new StringBuilder();
         for (int i = 0; i < counts.length; i++) {

@@ -24,7 +24,7 @@ public final class FarmingToolTooltips {
         feature = Feature.of("FarmingToolTooltips").section("Garden").when(() -> cfg().compactFarmingTooltips)
                 .config("Garden", b -> b.toggle("Compact Farming Tool Tooltips",
                                 () -> cfg().compactFarmingTooltips, v -> cfg().compactFarmingTooltips = v)
-                        .desc("Hoes and other farming tools drop the reforge blurb, the generic counter text and the Farmhand explanation. Values stay.")
+                        .desc("Removes filler text from farming tool tooltips")
                         .tags("tooltip", "hoe", "reforge", "counter", "farmhand"));
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (!cfg().compactFarmingTooltips || lines.size() < 3 || feature == null) return;

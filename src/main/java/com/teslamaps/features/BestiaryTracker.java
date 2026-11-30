@@ -27,7 +27,7 @@ public class BestiaryTracker {
     private static final Pattern HEADER = Pattern.compile("^[A-Za-z][A-Za-z ]*:$");
 
     // the tab has no kills-to-max, so the Bestiary menu fills that in when it is opened
-    private static final Pattern MENU_TITLE = Pattern.compile("(?:\\(\\d+/\\d+\\) )?Bestiary ➜ .+");
+    private static final Pattern MENU_TITLE = Pattern.compile("(?:\\(\\d+/\\d+\\) )?(?:Bestiary|Fishing) ➜ .+|Search Results");
     private static final Pattern MENU_NAME = Pattern.compile("^(?<name>.+?)(?: (?:[IVXLC]+|\\d+))?$");
     private static final Pattern OVERALL = Pattern.compile("Overall Progress: [\\d.]+%(?: \\(MAX!\\))?");
     private static final Pattern BAR = Pattern.compile("([\\dkKmMbB,.]+)/([\\dkKmMbB,.]+)$");
@@ -569,7 +569,7 @@ public class BestiaryTracker {
 
     private static String goal(String label, long current, long target, double killsPerHour) {
         String left = "§8(" + fmt(current) + "/" + fmt(target) + ") "
-                + String.format("%.1f%%", target > 0 ? Math.min(100.0, current * 100.0 / target) : 0.0);
+                + String.format(java.util.Locale.ROOT, "%.1f%%", target > 0 ? Math.min(100.0, current * 100.0 / target) : 0.0);
         if (killsPerHour <= 0 || target <= current) return "§7" + label + ": " + left;
         return "§7" + label + ": §a" + fmtEta((target - current) / killsPerHour) + " " + left;
     }
@@ -682,10 +682,7 @@ public class BestiaryTracker {
     }
 
     private static String fmt(double v) {
-        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (v >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.format("%.0f", v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     // the menu bar abbreviates ("52k/1.2m")

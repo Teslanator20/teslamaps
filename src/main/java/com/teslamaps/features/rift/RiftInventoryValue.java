@@ -50,7 +50,7 @@ public final class RiftInventoryValue {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Rift Inventory Value", () -> c.riftInvValue, v -> c.riftInvValue = v)
-                            .desc("Panel next to open containers in the Rift: motes value per item and the total. Hover a row to see its slots.");
+                            .desc("Motes value per item and total next to containers");
                     b.toggle("  Long Numbers", () -> c.riftInvValueLong, v -> c.riftInvValueLong = v);
                 });
     }

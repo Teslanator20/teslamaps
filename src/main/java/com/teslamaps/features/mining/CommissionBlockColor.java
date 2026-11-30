@@ -62,7 +62,7 @@ public final class CommissionBlockColor {
                     TeslaMapsConfig c = cfg();
                     b.label("Commission Blocks");
                     b.toggle("Color Commission Blocks", () -> c.commissionBlocks, v -> c.commissionBlocks = v)
-                            .desc("Crystal Hollows / Glacite: ore blocks of your active commissions turn one color, other commission ores turn gray.")
+                            .desc("Active commission ores get one color, other ores turn gray")
                             .tags("commission", "gemstone", "glacite", "umber", "tungsten");
                     b.toggle("  Sneak To Toggle", () -> c.commissionBlocksSneak, v -> c.commissionBlocksSneak = v);
                     b.dropdown("  Color", COLORS, () -> c.commissionBlocksColor, v -> c.commissionBlocksColor = v);
@@ -116,9 +116,9 @@ public final class CommissionBlockColor {
         if (area.contains("mineshaft")) return MINESHAFT;
         if (!area.equals("dwarven mines")) return NONE;
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            String s = ScoreboardUtils.cleanLine(line);
-            if (s.startsWith("⏣") || s.startsWith("ф")) {
-                String sub = s.substring(1).trim();
+            String s = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (s != null) {
+                String sub = s;
                 return sub.equals("Glacite Tunnels") || sub.equals("Great Glacite Lake") ? TUNNELS : NONE;
             }
         }

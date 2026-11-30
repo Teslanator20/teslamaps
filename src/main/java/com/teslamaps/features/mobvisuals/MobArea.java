@@ -40,7 +40,7 @@ public enum MobArea {
             case SPIDERS_DEN -> area("Spider's Den");
             case CRIMSON_ISLE -> area("Crimson Isle");
             case CRYSTAL_HOLLOWS -> area("Crystal Hollows");
-            case SAFARI_CAVERN, SAFARI_FOREST, SAFARI_HAUNTED, SAFARI_ICY -> area("Safari");
+            case SAFARI_CAVERN, SAFARI_FOREST, SAFARI_HAUNTED, SAFARI_ICY -> com.teslamaps.safari.SafariData.inSafari();
             case MOONGLADE_MARSH -> area("Moonglade Marsh");
             // the canyon spans two named areas
             case TORRHUS_CANYON -> area("Torrhus Canyon") || area("Torrhus Heights");

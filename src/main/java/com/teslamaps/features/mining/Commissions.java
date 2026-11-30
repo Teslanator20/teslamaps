@@ -79,7 +79,7 @@ public final class Commissions {
                     TeslaMapsConfig c = b.config();
                     b.label("Commissions");
                     b.toggle("Commission HUD", () -> c.commissionHud, v -> c.commissionHud = v)
-                            .desc("Your commissions with a progress bar, read off the Commissions tab widget. Move it in /tmap gui.")
+                            .desc("Commissions with progress bars, from the tab widget")
                             .tags("commission", "dwarven", "glacite", "hollows", "king");
                     b.toggle("  Progress Bars", () -> c.commissionHudBars, v -> c.commissionHudBars = v);
                     b.toggle("  Hide Finished", () -> c.commissionHudHideDone, v -> c.commissionHudHideDone = v);

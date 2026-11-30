@@ -51,7 +51,7 @@ public final class AllSkillsDisplay {
                     TeslaMapsConfig c = cfg();
                     b.label("All Skills");
                     b.toggle("All Skills Display", () -> c.allSkillsDisplay, v -> c.allSkillsDisplay = v)
-                            .desc("Every skill at once: level, progress and xp, the one you are training highlighted. Open /skills once for exact xp. Position in /tmap gui.");
+                            .desc("Level and progress of every skill in one HUD");
                     b.toggle("  Show XP Numbers", () -> c.allSkillsXp, v -> c.allSkillsXp = v);
                     b.toggle("  Overflow Levels", () -> c.allSkillsOverflow, v -> c.allSkillsOverflow = v);
                     b.searchList("  Hidden Skills", () -> Arrays.asList(SkillTracker.skills()),
@@ -97,7 +97,7 @@ public final class AllSkillsDisplay {
             if (c.allSkillsXp) sb.append(" §8(MAX)");
         } else {
             double pct = lvl.needed() > 0 ? 100.0 * lvl.current() / lvl.needed() : 0;
-            sb.append(" §7").append(String.format("%.1f", pct)).append('%');
+            sb.append(" §7").append(String.format(java.util.Locale.ROOT, "%.1f", pct)).append('%');
             if (c.allSkillsXp) sb.append(" §8(").append(fmt(lvl.current())).append('/').append(fmt(lvl.needed())).append(')');
         }
         sb.append(SkillGoals.suffix(skill, total));
@@ -154,9 +154,7 @@ public final class AllSkillsDisplay {
     }
 
     private static String fmt(double v) {
-        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (v >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.valueOf((long) v);
+        return com.teslamaps.utils.ItemPrice.format(v);
+
     }
 }

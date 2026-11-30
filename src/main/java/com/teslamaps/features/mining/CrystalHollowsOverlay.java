@@ -65,7 +65,7 @@ public final class CrystalHollowsOverlay {
                     TeslaMapsConfig c = cfg();
                     b.label("Crystal Nucleus");
                     b.toggle("Parts & Crystals Overlay", () -> c.crystalHollowsOverlay, v -> c.crystalHollowsOverlay = v)
-                            .desc("Automaton and Divan parts (✔ handed in, ● carried, ◆ in storage, ✖ missing) and which crystals are found or placed")
+                            .desc("Robot parts and crystals found or placed")
                             .tags("nucleus", "robot", "divan", "automaton", "crystal", "precursor");
                     b.toggle("  Only In Crystal Hollows", () -> c.crystalHollowsOverlayOnlyHollows, v -> c.crystalHollowsOverlayOnlyHollows = v);
                     b.button("  Reset Parts & Crystals", () -> {
@@ -97,7 +97,7 @@ public final class CrystalHollowsOverlay {
             c.chCrystalStates.put(m.group(1), PLACED);
             changed = true;
         }
-        if (t.contains("Crystal Loot Bundle") && t.startsWith("You")) {
+        if (t.startsWith("CRYSTAL NUCLEUS LOOT BUNDLE") || (t.contains("Crystal Loot Bundle") && t.startsWith("You"))) {
             c.chCrystalStates.clear();
             changed = true;
         }

@@ -52,7 +52,7 @@ public final class CropMoneyDisplay {
                     TeslaMapsConfig c = cfg();
                     b.label("Money per Hour");
                     b.toggle("Money Per Hour Per Crop", () -> c.cropMoneyHud, v -> c.cropMoneyHud = v)
-                            .desc("Coins per hour every crop would make with your own measured speed (latest fortune and BPS per crop), best first, current crop yellow. Farm a crop once to add it. Position in /tmap gui.")
+                            .desc("Coins per hour of each crop at your own speed, best first")
                             .tags("money", "coins", "profit", "crop", "per hour");
                     b.slider("  Crops Listed", 1f, 13f, () -> (float) c.cropMoneyRows, v -> c.cropMoneyRows = Math.round(v), 0);
                     b.toggle("  Always Show Current Crop", () -> c.cropMoneyShowCurrent, v -> c.cropMoneyShowCurrent = v);

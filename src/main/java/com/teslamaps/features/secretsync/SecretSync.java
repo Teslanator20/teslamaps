@@ -50,7 +50,7 @@ public class SecretSync {
                     TeslaMapsConfig c = cfg();
                     b.label("Secret Sync");
                     b.toggle("Secret Sync", () -> c.secretSync, v -> c.secretSync = v)
-                            .desc("Shares room secret counts and mimic/prince/bat kills with TeslaMaps users in the same run")
+                            .desc("Shares secret counts and mimic/prince/bat kills with TeslaMaps users")
                             .tags("secret", "sync", "share", "party");
                 });
     }

@@ -52,7 +52,7 @@ public final class FishingBait {
                     TeslaMapsConfig c = b.config();
                     b.label("Bait");
                     b.toggle("Fishing Bait Display", () -> c.fishingBaitDisplay, v -> c.fishingBaitDisplay = v)
-                            .desc("With a rod in hand: current bait and how many are left, or No Bait. Position in /tmap gui")
+                            .desc("Current bait and amount left while holding a rod")
                             .tags("bait", "fishing");
                     b.toggle("  Bait Changed Title", () -> c.fishingBaitChanged, v -> c.fishingBaitChanged = v)
                             .desc("Title and chat line \"old -> new\" when the bait in use switches");

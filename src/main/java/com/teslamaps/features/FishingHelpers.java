@@ -43,8 +43,8 @@ public final class FishingHelpers {
     /** Scoreboard "⏣ <area>" line, "" when none. */
     public static String subArea() {
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            String s = ScoreboardUtils.cleanLine(line);
-            if (s.startsWith("⏣") || s.startsWith("ф")) return s.substring(1).trim();
+            String s = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (s != null) return s;
         }
         return "";
     }

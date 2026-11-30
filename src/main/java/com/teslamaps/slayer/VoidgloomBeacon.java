@@ -82,14 +82,13 @@ public final class VoidgloomBeacon {
     static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("Yang Glyph Alert", () -> c.voidgloomYangGlyphAlert, v -> c.voidgloomYangGlyphAlert = v)
-                .desc("Title \"Yang Glyph!\" with a pling the moment your Voidgloom throws its beacon.")
+                .desc("Title \"Yang Glyph!\" and pling when the beacon is thrown")
                 .tags("voidgloom", "enderman", "beacon", "yang", "glyph", "slayer");
         b.toggle("Voidgloom Beacon Highlight", () -> c.voidgloomBeaconHighlight, v -> c.voidgloomBeaconHighlight = v)
-                .desc("Red line along the flying beacon, the landed beacon filled red through walls "
-                        + "with a countdown to the explosion.")
+                .desc("Red beacon box through walls with explosion countdown")
                 .tags("voidgloom", "enderman", "beacon", "yang", "glyph", "slayer");
         b.toggle("  Ping On Land", () -> c.voidgloomBeaconPing, v -> c.voidgloomBeaconPing = v)
-                .desc("Plays a sound when the beacon lands.");
+                .desc("Plays a sound when the beacon lands");
     }
 
     private static void tick() {
@@ -136,7 +135,7 @@ public final class VoidgloomBeacon {
         beacons.removeIf(b -> now - b.placedMs > 15000);
         for (Beacon bc : beacons) {
             float left = (BEACON_MS - (now - bc.placedMs)) / 1000f;
-            bc.label = left >= 0 ? String.format("%.1fs", left) : "";
+            bc.label = left >= 0 ? String.format(java.util.Locale.ROOT, "%.1fs", left) : "";
         }
     }
 

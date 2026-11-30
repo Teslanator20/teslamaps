@@ -35,7 +35,7 @@ public class MagicalPowerStack {
     }
 
     private static boolean accepted(String title) {
-        return title.startsWith("Accessory Bag") || title.equals("Auctions Browser")
+        return com.teslamaps.utils.StringUtil.menuName(title).equals("Accessory Bag") || title.equals("Auctions Browser")
                 || title.equals("Manage Auctions") || title.startsWith("Auctions: \"");
     }
 

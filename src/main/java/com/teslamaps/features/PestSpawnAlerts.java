@@ -18,9 +18,10 @@ public final class PestSpawnAlerts {
 
     public record Spawn(int amount, List<String> plots) {}
 
-    private static final Pattern ONE = Pattern.compile("^\\w+! A .{0,4}Pest has appeared in (?:Plot - (?<plot>.+)|(?<barn>The Barn))!");
-    private static final Pattern MULTI = Pattern.compile("^\\w+! (?<amount>\\d+) .{0,4}Pests? have spawned in (?:Plot - (?<plot>.+)|(?<barn>The Barn))!");
-    private static final Pattern OFFLINE = Pattern.compile("^\\w+! While you were offline, .{0,4}Pests? spawned in Plots (?<plots>.+)!");
+    // icon before "Pest" is optional: old ൠ, now 
+    private static final Pattern ONE = Pattern.compile("^\\w+! A (?:\\S+ ?)?Pest ha(?:s|ve) (?:appeared|spawned) in (?:Plot - (?<plot>.+)|(?<barn>The Barn))!");
+    private static final Pattern MULTI = Pattern.compile("^\\w+! (?<amount>\\d+) (?:\\S+ ?)?Pests? ha(?:s|ve) (?:appeared|spawned) in (?:Plot - (?<plot>.+)|(?<barn>The Barn))!");
+    private static final Pattern OFFLINE = Pattern.compile("^\\w+! While you were offline, (?:\\S+ ?)?Pests? spawned in Plots? (?<plots>.+)!");
     private static final Pattern CLICK = Pattern.compile("^\\s*CLICK HERE to teleport to the plot!\\s*$");
 
     private static long lastSpawn;

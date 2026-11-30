@@ -43,7 +43,7 @@ public final class QuickCraftConfirm {
                 .tick(QuickCraftConfirm::tick)
                 .config("Inventory", b -> b.toggle("Quick Craft Confirmation",
                                 () -> cfg().quickCraftConfirm, v -> cfg().quickCraftConfirm = v)
-                        .desc("Craft Item / Quick Crafting: quick-craft results that eat materials by accident are greyed out and need ctrl+click"));
+                        .desc("Wasteful quick crafts are greyed out, need ctrl+click"));
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (type == NONE || !active()) return;
             Slot slot = hovered();

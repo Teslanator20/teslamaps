@@ -20,6 +20,25 @@ public class Mining {
                 || area.contains("deep cavern");
     }
 
+    public static boolean customMining() {
+        if (onMiningIsland()) return true;
+        String area = SkyblockUtils.getArea().toLowerCase();
+        return area.contains("the end") || area.contains("crimson isle") || area.contains("spider's den");
+    }
+
+    private static boolean mineshaft;
+    private static long mineshaftTime;
+
+    public static boolean inMineshaft() {
+        long now = System.currentTimeMillis();
+        if (now - mineshaftTime < 500) return mineshaft;
+        mineshaftTime = now;
+        for (String line : com.teslamaps.utils.ScoreboardUtils.getScoreboardLines()) {
+            if (com.teslamaps.utils.ScoreboardUtils.cleanLine(line).contains("Mineshaft")) return mineshaft = true;
+        }
+        return mineshaft = false;
+    }
+
     public static boolean inHollows() {
         return SkyblockUtils.isInArea("Crystal Hollows");
     }

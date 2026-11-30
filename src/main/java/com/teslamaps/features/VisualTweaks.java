@@ -40,7 +40,7 @@ public final class VisualTweaks {
                     TeslaMapsConfig c = cfg();
                     b.label("Held Item");
                     b.toggle("No Re-equip Animation", () -> c.noReequipAnimation, v -> c.noReequipAnimation = v)
-                            .desc("The held item no longer dips down and back up. Only On Item Data Updates (SkyBlock): when only its lore/data changes (kill counters, drill fuel, cooldowns), switching slots still animates. Always: also when you swap items.")
+                            .desc("No dip animation when the held item updates")
                             .tags("reequip", "animation", "bobbing", "book of stats");
                     b.dropdown("  Mode", new String[]{"Only On Item Data Updates", "Always"},
                             () -> c.noReequipMode, v -> c.noReequipMode = v);
@@ -55,7 +55,7 @@ public final class VisualTweaks {
                     TeslaMapsConfig c = cfg();
                     b.label("Low Health Vignette");
                     b.toggle("Low Health Vignette", () -> c.lowHealthVignette, v -> c.lowHealthVignette = v)
-                            .desc("Red screen edges below a health share (absorption included), stronger the lower you get.");
+                            .desc("Red screen edges at low health, stronger the lower");
                     b.slider("  Health Threshold", 0.05f, 1.0f,
                             () -> c.lowHealthVignetteThreshold, v -> c.lowHealthVignetteThreshold = v, 2);
                     b.color("  Color", () -> c.lowHealthVignetteColor, v -> c.lowHealthVignetteColor = v);
@@ -67,7 +67,7 @@ public final class VisualTweaks {
                     TeslaMapsConfig c = cfg();
                     b.label("Nametags");
                     b.toggle("Lower Nametags", () -> c.lowerNametags, v -> c.lowerNametags = v)
-                            .desc("Health tags of tall mobs (Giants etc.) float at normal height instead of far above.")
+                            .desc("Tall mobs' health tags float at normal height")
                             .tags("giant", "health", "nametag");
                 });
     }

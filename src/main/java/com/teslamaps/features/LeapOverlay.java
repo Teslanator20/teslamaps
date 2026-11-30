@@ -396,8 +396,8 @@ public class LeapOverlay {
     private static int keyFor(int quad, LeapPlayer p) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if ("Class".equals(c.leapKeybindMode)) {
-            if (p.dungeonClass == null) return -1;
-            return switch (p.dungeonClass) {
+            if (p.keyClass == null) return -1;
+            return switch (p.keyClass) {
                 case "Archer" -> c.leapKeyArcher; case "Berserk" -> c.leapKeyBerserk; case "Healer" -> c.leapKeyHealer;
                 case "Mage" -> c.leapKeyMage; case "Tank" -> c.leapKeyTank;
                 default -> -1;
@@ -425,11 +425,11 @@ public class LeapOverlay {
         long handle = mc.getWindow().handle();
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if ("Class".equals(c.leapKeybindMode)) {
-            pollKey(handle, c.leapKeyArcher, () -> leapToClass(screen, "Archer"));
-            pollKey(handle, c.leapKeyBerserk, () -> leapToClass(screen, "Berserk"));
-            pollKey(handle, c.leapKeyHealer, () -> leapToClass(screen, "Healer"));
-            pollKey(handle, c.leapKeyMage, () -> leapToClass(screen, "Mage"));
-            pollKey(handle, c.leapKeyTank, () -> leapToClass(screen, "Tank"));
+            pollKey(handle, c.leapKeyArcher, () -> leapToKeyClass(screen, "Archer"));
+            pollKey(handle, c.leapKeyBerserk, () -> leapToKeyClass(screen, "Berserk"));
+            pollKey(handle, c.leapKeyHealer, () -> leapToKeyClass(screen, "Healer"));
+            pollKey(handle, c.leapKeyMage, () -> leapToKeyClass(screen, "Mage"));
+            pollKey(handle, c.leapKeyTank, () -> leapToKeyClass(screen, "Tank"));
         } else {
             pollKey(handle, c.leapKeyTL, () -> leapToQuadrant(screen, 0));
             pollKey(handle, c.leapKeyTR, () -> leapToQuadrant(screen, 1));
@@ -528,6 +528,34 @@ public class LeapOverlay {
     private static void leapToClass(ContainerScreen screen, String clazz) {
         for (LeapPlayer p : leapPlayers) {
             if (p != null && !p.isDead && clazz.equals(p.dungeonClass)) { leapToPlayer(screen, p.name); return; }
+        }
+    }
+
+    private static void leapToKeyClass(ContainerScreen screen, String clazz) {
+        for (LeapPlayer p : leapPlayers) {
+            if (p == null || !clazz.equals(p.keyClass)) continue;
+            if (p.isDead || p.offline) cannotLeap(p); else leapToPlayer(screen, p.name);
+            return;
+        }
+    }
+
+    // duplicate or unknown classes take the key of a class nobody plays
+    private static void assignKeyClasses() {
+        Set<String> used = new HashSet<>();
+        for (LeapPlayer p : leapPlayers) {
+            if (p == null) continue;
+            p.keyClass = p.dungeonClass != null && used.add(p.dungeonClass) ? p.dungeonClass : null;
+        }
+        for (int q = 0; q < 4; q++) {
+            LeapPlayer p = leapPlayers[q];
+            if (p == null || p.keyClass != null) continue;
+            String pick = null;
+            for (String c : CLASSES) {
+                if (used.contains(c)) continue;
+                if (pick == null) pick = c;
+                if (CLASS_DEFAULT_QUADRANT.get(c) == q) { pick = c; break; }
+            }
+            if (pick != null) { p.keyClass = pick; used.add(pick); }
         }
     }
 
@@ -710,6 +738,7 @@ public class LeapOverlay {
         if (TeslaMapsConfig.get().leapStaticQuadrants) addPlaceholders(allPlayers);
         sortPlayers(allPlayers);
         for (int i = 0; i < 4; i++) if (leapPlayers[i] != null && leapPlayers[i].placeholder) leapPlayers[i] = null;
+        assignKeyClasses();
     }
 
     private static final String[] CLASSES = {"Archer", "Berserk", "Healer", "Mage", "Tank"};
@@ -850,6 +879,7 @@ public class LeapOverlay {
         String level;
         boolean offline;
         boolean placeholder;
+        String keyClass;
 
         LeapPlayer(String name, String dungeonClass, boolean isDead, int slotId, UUID uuid) {
             this.name = name;

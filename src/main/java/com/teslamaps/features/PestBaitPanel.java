@@ -39,7 +39,7 @@ public final class PestBaitPanel {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Pest Bait Overview", () -> c.pestBaitPanel, v -> c.pestBaitPanel = v)
-                            .desc("Panel next to Pest, Mouse and Vermin Trap menus: which spray/bait attracts which pests. Click a row to get 64 from your sacks (/gfs).")
+                            .desc("Which bait attracts which pest, click a row to /gfs 64")
                             .tags("pest", "bait", "spray", "trap", "gfs");
                 });
     }

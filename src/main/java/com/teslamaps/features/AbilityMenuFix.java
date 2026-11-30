@@ -27,7 +27,7 @@ public final class AbilityMenuFix {
     public static void register() {
         FEATURE.config("Inventory", b -> b.toggle("Ability Menu Fix", () -> TeslaMapsConfig.get().abilityMenuFix,
                         v -> TeslaMapsConfig.get().abilityMenuFix = v)
-                .desc("After using an item that opens a menu (Royal Pigeon, ...) the hotbar switch is only sent once the menu is closed, so switching items fast no longer closes it.")
+                .desc("Fast item switching no longer closes menu items like Royal Pigeon")
                 .cheat());
     }
 

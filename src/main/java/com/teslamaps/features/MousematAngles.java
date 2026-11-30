@@ -37,7 +37,7 @@ public final class MousematAngles {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mousemat Optimal Angles", () -> c.mousematAngles, v -> c.mousematAngles = v)
-                            .desc("Clickable crop list next to the Squeaky Mousemat sign: a click fills in yaw and pitch. The last farmed crop is gold.")
+                            .desc("Crop list at the Squeaky Mousemat: click to set yaw and pitch")
                             .tags("mousemat", "squeaky", "yaw", "pitch", "angle");
                     b.toggle("  Compact (Group Same Angles)", () -> c.mousematCompact, v -> c.mousematCompact = v);
                     b.dropdown("  Edit Crop", CROPS, () -> editCrop, v -> editCrop = v);

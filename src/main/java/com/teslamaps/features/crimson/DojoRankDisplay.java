@@ -43,7 +43,7 @@ public final class DojoRankDisplay {
                 .config("Crimson Isle", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Dojo Rank Display", () -> c.dojoRankDisplay, v -> c.dojoRankDisplay = v)
-                            .desc("Next to the Dojo \"Challenges\" menu: rank and points per test (red under 100), total, current belt and points to the next belt")
+                            .desc("Rank, points per test and belt progress in the Challenges menu")
                             .tags("dojo", "belt", "challenges", "rank", "crimson");
                 });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {

@@ -11,7 +11,8 @@ import net.minecraft.network.chat.Component;
 
 public class DungeonScore {
     private static final Pattern CLEARED_PATTERN = Pattern.compile("Cleared: (?<cleared>\\d+)%.*");
-    private static final Pattern FLOOR_PATTERN = Pattern.compile(".*Cata.*ombs.*\\((?<floor>[EFM]\\d+)\\)");
+    private static final Pattern FLOOR_PATTERN = Pattern.compile(".*Cata.*ombs.*\\((?<floor>E|[FM]\\d+)\\)");
+    private static final Pattern TIME_ELAPSED_PATTERN = Pattern.compile("Time Elapsed: (?:(\\d+)h)? ?(?:(\\d+)m)? ?(\\d+)s");
 
     private static final Pattern SECRETS_PATTERN = Pattern.compile("Secrets Found: (?<secper>\\d+\\.?\\d*)%");
     private static final Pattern PUZZLES_PATTERN = Pattern.compile("[^:\\[]+: \\[(?<state>[✔✖✦])](?: ?\\(\\w*\\))?");
@@ -19,12 +20,12 @@ public class DungeonScore {
     private static final Pattern CRYPTS_PATTERN = Pattern.compile("Crypts: (?<crypts>\\d+)");
     private static final Pattern COMPLETED_ROOMS_PATTERN = Pattern.compile("Completed Rooms: (?<rooms>\\d+)");
 
-    private static final Pattern DEATHS_PATTERN = Pattern.compile(" \u2620 (?<whodied>\\S+) .*");
+    private static final Pattern DEATHS_PATTERN = Pattern.compile("\u2620 (?<whodied>\\S+) .*");
     // mod announces: Odin "Mimic Killed!", SkyHanni "Mimic dead!", ours "Mimic Dead!", Skytils marker
     public static final Pattern MIMIC_PATTERN =
-            Pattern.compile("(?i).*\\bmimic (?:is )?(?:dead|died|killed|done)[.!]?\\s*$|.*\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$$");
+            Pattern.compile("(?i).*\\bmimic (?:is )?(?:dead|died|killed|slain|done)[.!]?\\s*$|.*\\$SKYTILS-DUNGEON-SCORE-MIMIC\\$$");
     // matches other mods' party announces (Odin "Prince Killed!", Devonian "Prince dead!", ours "Prince Dead!")
-    private static final Pattern PRINCE_PATTERN = Pattern.compile("(?i).*\\bprince (?:is )?(?:dead|died|killed)!\\s*$");
+    private static final Pattern PRINCE_PATTERN = Pattern.compile("(?i).*\\bprince (?:is )?(?:dead|died|killed|slain)[.!]?\\s*$");
     private static final String PRINCE_KILL_MESSAGE = "A Prince falls."; // "+1 Bonus Score" tail varies, match the prefix
     private static final Pattern BAT_PATTERN = Pattern.compile("(?i).*\\bbat (?:is )?(?:dead|died|killed|slain)[.!]?\\s*$");
     private static final String BAT_KILL_MESSAGE = "A Bat has been slain.";
@@ -35,10 +36,13 @@ public class DungeonScore {
     private static String currentFloor = "";
     private static boolean isCurrentFloorEntrance = false;
     private static boolean floorHasMimics = false;
-    private static boolean mimicKilled = false;
     private static boolean princeKilled = false;
     private static boolean princeDeadMessageSent = false;
-    private static boolean batKilled = false;
+    private static final java.util.Set<String> batKillers = new java.util.HashSet<>();
+    private static final Pattern PARTY_PATTERN = Pattern.compile("^Party > (?:\\[[^\\]]+] )*(\\w{1,16}): (.+)$");
+    private static long bloodPassAt = 0L;
+    private static int lastElapsedSec = -1;
+    private static long lastElapsedSeenMs = 0L;
     private static boolean cryptReminderSent = false;
     private static long cryptReminderAt = 0L;
     public static final String CRYPT_TRIGGER_BLOOD = "Blood Door +30s";
@@ -73,10 +77,13 @@ public class DungeonScore {
         currentFloor = "";
         isCurrentFloorEntrance = false;
         floorHasMimics = false;
-        mimicKilled = false;
+        MimicDetector.resetKilled();
         princeKilled = false;
         princeDeadMessageSent = false;
-        batKilled = false;
+        batKillers.clear();
+        bloodPassAt = 0L;
+        lastElapsedSec = -1;
+        lastElapsedSeenMs = 0L;
         cryptReminderSent = false;
         cryptReminderAt = 0L;
         dungeonStarted = false;
@@ -120,6 +127,10 @@ public class DungeonScore {
         long nowMs = System.currentTimeMillis();
         if (lastScoreCalcTime != 0L && nowMs - lastScoreCalcTime < 500) return score;
         lastScoreCalcTime = nowMs;
+        if (bloodPassAt != 0L && nowMs >= bloodPassAt) {
+            bloodPassAt = 0L;
+            bloodRoomCompleted = true;
+        }
 
         readTab();
 
@@ -226,7 +237,7 @@ public class DungeonScore {
 
     private static int calculateTimeScore() {
         int score = 100;
-        int timeSpent = (int) (System.currentTimeMillis() - startingTime) / 1000;
+        int timeSpent = elapsedSeconds();
         if (timeSpent < floorRequirement.timeLimit) return score;
 
         double timePastRequirement = ((double) (timeSpent - floorRequirement.timeLimit) / floorRequirement.timeLimit) * 100;
@@ -237,21 +248,36 @@ public class DungeonScore {
         return Math.clamp(score - (int) (18 + (2.0 / 3.0) + (timePastRequirement - 60) / 7), 0, 100);
     }
 
+    // sidebar "Time Elapsed", ticking on from the last seen value while the line is gone; wall clock before that
+    private static int elapsedSeconds() {
+        long now = System.currentTimeMillis();
+        for (String line : ScoreboardUtils.getScoreboardLines()) {
+            Matcher m = TIME_ELAPSED_PATTERN.matcher(ScoreboardUtils.cleanLine(line));
+            if (!m.find()) continue;
+            int h = m.group(1) == null ? 0 : Integer.parseInt(m.group(1));
+            int min = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
+            lastElapsedSec = h * 3600 + min * 60 + Integer.parseInt(m.group(3));
+            lastElapsedSeenMs = now;
+            return lastElapsedSec;
+        }
+        if (lastElapsedSec >= 0) return lastElapsedSec + (int) ((now - lastElapsedSeenMs) / 1000);
+        return (int) ((now - startingTime) / 1000);
+    }
+
     private static int calculateBonusScore() {
         int paulScore = paulBonus();
         int cryptsScore = Math.clamp(getCrypts(), 0, 5);
-        int mimicScore = mimicKilled ? 2 : 0;
+        int mimicScore = MimicDetector.isMimicKilled() ? 2 : 0;
         if (getSecretsPercentage() >= 100 && floorHasMimics) mimicScore = 2;
         int princeScore = princeKilled ? 1 : 0;
         return paulScore + cryptsScore + mimicScore + princeScore + batBonus();
     }
 
-    // hypixel floors the cleared %, so completed/pct only ever overshoots: keep the lowest guess (odin's +0.4)
+    // odin's estimate, fresh each time
     private static int getTotalRooms() {
         double clearPct = getClearPercentage();
         if (clearPct <= 0 || getCompletedRooms() <= 0) return totalRoomsGuess > 0 ? totalRoomsGuess : 36;
-        int guess = (int) Math.floor(getCompletedRooms() / clearPct + 0.4);
-        if (totalRoomsGuess <= 0 || guess < totalRoomsGuess) totalRoomsGuess = guess;
+        totalRoomsGuess = (int) Math.floor(getCompletedRooms() / clearPct + 0.4);
         return totalRoomsGuess;
     }
 
@@ -341,27 +367,23 @@ public class DungeonScore {
 
     public static void onChatMessage(String message) {
         if (!dungeonStarted) return;
+        String clean = com.teslamaps.utils.StringUtil.stripTrim(message);
 
-        if (message.equals("Starting in 1 second.")) {
+        if (clean.equals("Starting in 1 second.")) {
             startingTime = System.currentTimeMillis();
             return;
         }
 
-        if (message.length() > 1 && message.charAt(1) == '\u2620') {
-            Matcher matcher = DEATHS_PATTERN.matcher(message);
+        if (clean.startsWith("\u2620")) {
+            Matcher matcher = DEATHS_PATTERN.matcher(clean);
             if (matcher.matches()) {
                 deathCount++;
                 if (deathCount == 1 && TeslaMapsConfig.get().spiritPetCheck) checkSpiritPet(matcher.group("whodied"));
             }
         }
 
-        if (message.equals("[BOSS] The Watcher: You have proven yourself. You may pass.")) {
-            new Thread(() -> {
-                try {
-                    Thread.sleep(5500);
-                    bloodRoomCompleted = true;
-                } catch (InterruptedException ignored) {}
-            }).start();
+        if (clean.equals("[BOSS] The Watcher: You have proven yourself. You may pass.")) {
+            bloodPassAt = System.currentTimeMillis() + 5500;
 
             if (TeslaMapsConfig.get().watcherKillAlert) {
                 Minecraft mc = Minecraft.getInstance();
@@ -372,8 +394,6 @@ public class DungeonScore {
                 }
             }
         }
-
-        String clean = com.teslamaps.utils.StringUtil.stripTrim(message);
 
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         if (!cryptReminderSent && cfg.cryptReminder) {
@@ -387,12 +407,14 @@ public class DungeonScore {
             }
         }
 
-        if (floorHasMimics && MIMIC_PATTERN.matcher(clean).matches()) {
-            mimicKilled = true;
+        String batKiller = null;
+        if (clean.startsWith(BAT_KILL_MESSAGE)) {
+            batKiller = Minecraft.getInstance().getUser().getName();
+        } else if (BAT_PATTERN.matcher(clean).matches()) {
+            Matcher pm = PARTY_PATTERN.matcher(clean);
+            batKiller = pm.matches() ? pm.group(1) : batKillers.isEmpty() ? "#chat" : null;
         }
-
-        if (!batKilled && (clean.startsWith(BAT_KILL_MESSAGE) || BAT_PATTERN.matcher(clean).matches())) {
-            batKilled = true;
+        if (batKiller != null && addBatKiller(batKiller)) {
             lastScoreCalcTime = 0L;
             if (clean.startsWith(BAT_KILL_MESSAGE))
                 com.teslamaps.features.Announce.send(cfg.batKilledChannel, "Bat Killed!");
@@ -463,8 +485,8 @@ public class DungeonScore {
     }
 
     public static void markBatKilledManually() {
-        if (batKilled || !DungeonManager.isInDungeon() || DungeonManager.isInBossArea()) return;
-        batKilled = true;
+        if (!DungeonManager.isInDungeon() || DungeonManager.isInBossArea()) return;
+        if (!addBatKiller(Minecraft.getInstance().getUser().getName())) return;
         lastScoreCalcTime = 0L;
         com.teslamaps.features.Announce.send(TeslaMapsConfig.get().batKilledChannel, "Bat Killed!");
     }
@@ -487,7 +509,7 @@ public class DungeonScore {
     }
 
     public static void onMimicKilled() {
-        mimicKilled = true;
+        MimicDetector.markKilledSilently();
     }
 
     public static void setPrinceKilledFromSync() {
@@ -496,11 +518,17 @@ public class DungeonScore {
     }
 
     public static void setBatKilledFromSync() {
-        batKilled = true;
+        if (batKillers.isEmpty()) batKillers.add("#sync");
         lastScoreCalcTime = 0L;
     }
 
+    private static int scoreTick;
+
     public static void register() {
+        // alerts must fire with every score display off
+        com.teslamaps.registry.Feature.of("DungeonScore")
+                .when(() -> dungeonStarted && DungeonManager.isInDungeon())
+                .tick(() -> { if (++scoreTick % 10 == 0) calculateScore(); });
         com.teslamaps.registry.Feature.of("CryptReminder")
                 .when(() -> cryptReminderAt > 0L)
                 .tick(() -> {
@@ -572,7 +600,7 @@ public class DungeonScore {
     }
 
     public static boolean isMimicKilled() {
-        return mimicKilled;
+        return MimicDetector.isMimicKilled();
     }
 
     public static boolean isPrinceKilled() {
@@ -580,11 +608,21 @@ public class DungeonScore {
     }
 
     public static boolean isBatKilled() {
-        return batKilled;
+        return !batKillers.isEmpty();
     }
 
+    // a named killer replaces the anonymous sync/chat guess so one bat is not counted twice
+    private static boolean addBatKiller(String name) {
+        if (!name.startsWith("#") && (batKillers.remove("#sync") | batKillers.remove("#chat"))) {
+            batKillers.add(name);
+            return true;
+        }
+        return batKillers.add(name);
+    }
+
+    // +1 per player who killed a bat, at most 5 (Devonian)
     private static int batBonus() {
-        return batKilled ? 1 : 0;
+        return Math.min(batKillers.size(), 5);
     }
 
     public static double getNeededSecretsPercentFor300(int cryptsFound) {
@@ -592,7 +630,7 @@ public class DungeonScore {
 
         boolean max = TeslaMapsConfig.get().scoreSecretsMaxBonus;
         int cryptsBonus = max ? 5 : Math.clamp(cryptsFound, 0, 5);
-        int mimicBonus = mimicKilled || (max && floorHasMimics) ? 2 : 0;
+        int mimicBonus = MimicDetector.isMimicKilled() || (max && floorHasMimics) ? 2 : 0;
         int princeBonus = princeKilled || (max && com.teslamaps.render.MapRenderer.runHasPrinceRoom()) ? 1 : 0;
         int paulBonus = paulBonus();
         int totalBonus = cryptsBonus + mimicBonus + princeBonus + paulBonus + batBonus();

@@ -47,14 +47,14 @@ public final class KuudraRend {
                 .config("Kuudra", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Backbone Timer", () -> c.kuudraBackboneTimer, v -> c.kuudraBackboneTimer = v)
-                            .desc("After throwing a Bonemerang a bar fills until the backbone hit (22 ticks), then REND! and a chat line "
-                                    + "with your held item. Display only. Move it in /tmap gui.")
+                            .desc("Bar after a Bonemerang throw until the backbone hit, "
+                                    + "then REND!")
                             .tags("bonemerang", "rend", "backbone");
                     b.slider("  Advance Ticks", 0, 6, () -> (float) c.kuudraBackboneAdvance, v -> c.kuudraBackboneAdvance = Math.round(v), 0)
                             .desc("Ends the bar this many ticks early to cover your reaction time");
                     b.toggle("  Sound", () -> c.kuudraBackboneSound, v -> c.kuudraBackboneSound = v);
                     b.toggle("Rend Pull Damage", () -> c.kuudraRendDamage, v -> c.kuudraRendDamage = v)
-                            .desc("In Kuudra's lair (P4): 'Someone pulled for X damage' when Kuudra loses more than 1666 HP at once");
+                            .desc("P4: chat line when someone pulls Kuudra with Rend");
                 });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (level.isClientSide() && feature.active()) onUse(player.getItemInHand(hand));

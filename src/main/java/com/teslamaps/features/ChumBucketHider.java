@@ -33,7 +33,7 @@ public final class ChumBucketHider {
                 .config("Fishing", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Chum Bucket Hider", () -> c.chumBucketHider, v -> c.chumBucketHider = v)
-                            .desc("Hides the \"<name>'s Chum Bucket\" and \"/10 Chums\" name tags.");
+                            .desc("Hides the \"<name>'s Chum Bucket\" and \"/10 Chums\" name tags");
                     b.toggle("  Hide Bucket Too", () -> c.chumBucketHideBucket, v -> c.chumBucketHideBucket = v);
                     b.toggle("  Hide Own Buckets", () -> c.chumBucketHideOwn, v -> c.chumBucketHideOwn = v);
                 });

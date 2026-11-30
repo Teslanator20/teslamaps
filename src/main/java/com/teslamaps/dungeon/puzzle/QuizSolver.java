@@ -82,6 +82,7 @@ public class QuizSolver {
     public static void onChatMessage(String message) {
         if (!TeslaMapsConfig.get().solveQuiz) return;
         if (!DungeonManager.isInDungeon()) return;
+        message = com.teslamaps.utils.StringUtil.stripTrim(message);
 
         if (message.startsWith("[STATUE] Oruo the Omniscient:") && message.endsWith("correctly!")) {
             if (message.contains("answered the final question")) {
@@ -282,7 +283,7 @@ public class QuizSolver {
         if (!TeslaMapsConfig.get().solveQuiz) return QuizLine.NONE;
         if (currentAnswers == null) return QuizLine.NONE;
 
-        String trimmed = message.trim();
+        String trimmed = com.teslamaps.utils.StringUtil.stripTrim(message);
         int circleIdx = -1;
         if (trimmed.contains("ⓐ")) circleIdx = trimmed.indexOf("ⓐ");
         else if (trimmed.contains("ⓑ")) circleIdx = trimmed.indexOf("ⓑ");

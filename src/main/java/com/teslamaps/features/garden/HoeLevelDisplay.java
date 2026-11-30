@@ -32,7 +32,7 @@ import java.util.regex.Pattern;
 
 public final class HoeLevelDisplay {
 
-    private static final String URL = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/Garden.json";
+    private static final String URL = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/Garden.json";
     private static final Pattern LEVEL_UP = Pattern.compile("^OVERFLOW! Your (.+) has just dropped a Tool Exp Capsule!$");
     private static final int OVERCLOCK_THRESHOLD = 40;
     private static final int MAX_LEVEL = 50;
@@ -68,12 +68,12 @@ public final class HoeLevelDisplay {
                     TeslaMapsConfig c = cfg();
                     b.label("Farming Tool");
                     b.toggle("Hoe Level Display", () -> c.hoeLevelHud, v -> c.hoeLevelHud = v)
-                            .desc("Level and tool XP of the held farming tool, with UPGRADE / OVERCLOCK REQUIRED and a wrong-crop warning. Position in /tmap gui.")
+                            .desc("Level and XP of the held farming tool, wrong-crop warning")
                             .tags("hoe", "tool", "level", "xp", "overclock");
                     b.toggle("  Count Overflow Levels", () -> c.hoeLevelOverflow, v -> c.hoeLevelOverflow = v)
-                            .desc("Levels past 50 are counted per tool from the OVERFLOW chat line, which gets the level added. /tmap sethoelevel <level> corrects it.");
+                            .desc("Counts levels past 50 per tool, /tmap sethoelevel fixes it");
                     b.toggle("Mute Hoe Level-Up Sound", () -> c.muteHoeLevelUp, v -> c.muteHoeLevelUp = v)
-                            .desc("Silences the portal sound Hypixel plays on a tool level-up, only in the Garden.")
+                            .desc("Mutes the tool level-up portal sound in the Garden")
                             .tags("mute", "sound", "portal", "hoe");
                 });
         RepoCache.onReload("HoeLevelDisplay", () -> fetched = false);

@@ -70,16 +70,16 @@ public final class FloorDropDecoder {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = cfg();
                     b.label("Floor Drop Decoder");
-                    b.toggle("Floor Drop Decoder", () -> c.safariFloorDecoder, v -> c.safariFloorDecoder = v).cheat()
-                            .desc("Tells every floor drop apart before you pick it up (gem, bird food, incense, coin, icebreaker) from its entity ids. Boxes only the types you still need.")
+                    b.toggle("Floor Drop Decoder", () -> c.safariFloorDecoder, v -> c.safariFloorDecoder = v).legit()
+                            .desc("Labels each floor drop before pickup, boxes the types you need")
                             .tags("floor", "drop", "gem", "incense", "coin", "icebreaker", "food");
                     b.toggle("  Hide Types You Have", () -> c.safariFloorDecoderHideDone, v -> c.safariFloorDecoderHideDone = v)
-                            .desc("Off: types you already have enough of stay labeled in grey. On: they disappear");
+                            .desc("Off: owned types stay labeled grey. On: they vanish");
                     b.toggle("  Reward Drops", () -> c.safariFloorDecoderRewards, v -> c.safariFloorDecoderRewards = v)
                             .desc("Also the XP / Essence / Shard drops");
                     b.toggle("  Only In Your Biome", () -> c.safariFloorDecoderBiome, v -> c.safariFloorDecoderBiome = v);
                     b.toggle("  Biome Done Banner", () -> c.safariFloorDecoderBanner, v -> c.safariFloorDecoderBanner = v)
-                            .desc("\"<Biome> Floor Drops Done\" once every drop of the biome you stand in is gone");
+                            .desc("Banner once all drops of your biome are gone");
                     b.color("  Drop Color", () -> c.safariFloorDecoderColor, v -> c.safariFloorDecoderColor = v);
                     b.color("  Reward Color", () -> c.safariFloorDecoderRewardColor, v -> c.safariFloorDecoderRewardColor = v);
                     b.slider("  Label Size", 0.5f, 3.0f, () -> c.safariFloorDecoderScale, v -> c.safariFloorDecoderScale = v, 1);

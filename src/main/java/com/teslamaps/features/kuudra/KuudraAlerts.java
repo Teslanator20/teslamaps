@@ -19,7 +19,6 @@ public final class KuudraAlerts {
 
     static final Pattern PLACED = Pattern.compile("^(?:\\[[^]]+] )?(\\w{1,16}) recovered.*?\\((\\d)/6\\)");
     private static final Pattern DROPPED = Pattern.compile("^(?:\\[[^]]+] )?(\\w{1,16}) dropped Elle's supplies back into the lava! Oops!");
-    static final Pattern NO_SPOT = Pattern.compile("^Party > (?:\\[[^]]*] ?)?(\\w{1,16}): No ?(.+?)!?$", Pattern.CASE_INSENSITIVE);
 
     private static String lastSide = "";
 
@@ -40,7 +39,7 @@ public final class KuudraAlerts {
             b.label("Phases");
             b.info("Run and phase tracking is always on in Kuudra; the options below build on it");
             b.toggle("Kuudra Spawn Direction", () -> c.kuudraSpawnDirection, v -> c.kuudraSpawnDirection = v)
-                    .desc("P4: big RIGHT / LEFT / FRONT / BACK title where Kuudra comes up, ping on a change");
+                    .desc("P4 title showing where Kuudra comes up");
             b.toggle("Kuudra Alerts", () -> c.kuudraAlerts, v -> c.kuudraAlerts = v)
                     .desc("Titles for Kuudra events that get lost in chat");
             b.toggle("  Play Sound", () -> c.kuudraAlertSound, v -> c.kuudraAlertSound = v);
@@ -124,9 +123,7 @@ public final class KuudraAlerts {
 
     private static void onChat(String raw) {
         if (!cfg().kuudraAlertNoPre || Kuudra.phase() != Kuudra.Phase.SUPPLIES) return;
-        Matcher m = NO_SPOT.matcher(StringUtil.stripTrim(raw));
-        if (!m.matches()) return;
-        String spot = KuudraNoPre.canonical(m.group(2));
+        String spot = KuudraNoPre.missingSpot(StringUtil.stripTrim(raw));
         if (spot != null) alert("§4§lNO " + spot.toUpperCase(Locale.ROOT) + "!");
     }
 

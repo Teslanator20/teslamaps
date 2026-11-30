@@ -38,7 +38,7 @@ public final class ThunderSparks {
                     TeslaMapsConfig c = b.config();
                     b.label("Thunder Sparks");
                     b.toggle("Thunder Spark Highlight", () -> c.thunderSparkHighlight, v -> c.thunderSparkHighlight = v)
-                            .desc("Crimson Isle: box and label on the Thunder Sparks a killed Thunder drops. Up close also through lava")
+                            .desc("Box and label on Thunder Sparks, Crimson Isle")
                             .tags("thunder", "spark", "bottle", "crimson", "lava");
                     b.color("  Color", () -> c.colorThunderSpark, v -> c.colorThunderSpark = v);
                 });

@@ -21,9 +21,9 @@ public final class PlayerCosmetics {
                 .config("Render", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Player Size", () -> c.playerSize, v -> c.playerSize = v)
-                            .desc("Scales player models client-side. Negative height turns them upside down.");
+                            .desc("Scales player models, negative height flips them");
                     b.dropdown("  Players", TARGETS, () -> c.playerSizeTarget, v -> c.playerSizeTarget = v)
-                            .desc("Real Players skips Hypixel NPCs.");
+                            .desc("Real Players skips Hypixel NPCs");
                     b.slider("  Width", -1f, 3f, () -> c.playerSizeX, v -> c.playerSizeX = v, 2);
                     b.slider("  Height", -1f, 3f, () -> c.playerSizeY, v -> c.playerSizeY = v, 2);
                     b.slider("  Depth", -1f, 3f, () -> c.playerSizeZ, v -> c.playerSizeZ = v, 2);

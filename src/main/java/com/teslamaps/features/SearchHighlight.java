@@ -37,7 +37,7 @@ public class SearchHighlight {
                     TeslaMapsConfig c = cfg();
                     b.label("Item Search Highlight");
                     b.toggle("Highlight Search Hit In Menus", () -> c.searchHighlight, v -> c.searchHighlight = v)
-                            .desc("After clicking a hit in /tmap search the item is marked in every menu, storage icon and sack");
+                            .desc("Marks the /tmap search hit in menus, storage and sacks");
                     b.slider("  Duration (s)", 10f, 60f,
                             () -> (float) c.searchHighlightSeconds, v -> c.searchHighlightSeconds = Math.round(v), 0);
                     b.color("  Highlight Color", () -> c.colorSearchHighlight, v -> c.colorSearchHighlight = v);

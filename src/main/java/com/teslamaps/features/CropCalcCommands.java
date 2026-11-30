@@ -64,8 +64,7 @@ public final class CropCalcCommands {
                     TeslaMapsConfig c = b.config();
                     b.label("Crop Calculators");
                     b.toggle("Crop Calculator Commands", () -> c.cropCalcCommands, v -> c.cropCalcCommands = v)
-                            .desc("/tmap cropsin <time> <item>, /tmap croptime <amount> <item>, /tmap calccrop <crop> [tier] [target], "
-                                    + "/tmap calccroptime <crop> [tier] [target]. Speed comes from your last farming run and fortune.");
+                            .desc("/tmap cropsin, croptime, calccrop: farming time calculators");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("cropsin")

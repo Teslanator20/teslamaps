@@ -26,7 +26,7 @@ public final class ArrowVisuals {
                     TeslaMapsConfig c = b.config();
                     b.label("Arrows");
                     b.toggle("Arrow Hitboxes", () -> c.arrowHitboxes, v -> c.arrowHitboxes = v)
-                            .desc("Draws the hitbox of every arrow.");
+                            .desc("Draws the hitbox of every arrow");
                     b.color("  Hitbox Line Color", () -> c.arrowHitboxColor, v -> c.arrowHitboxColor = v);
                     b.color("  Hitbox Fill Color", () -> c.arrowHitboxFillColor, v -> c.arrowHitboxFillColor = v);
                     b.slider("  Hitbox Line Width", 0f, 10f, () -> c.arrowHitboxWidth, v -> c.arrowHitboxWidth = v, 1);

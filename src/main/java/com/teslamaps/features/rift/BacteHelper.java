@@ -59,10 +59,10 @@ public final class BacteHelper {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Bacte Tentacle Waypoints", () -> c.riftBacteTentacles, v -> c.riftBacteTentacles = v)
-                            .desc("Red beacon on every ground tentacle with its HP left (x/4, x/3 in phase 4), hit count in phase 5")
+                            .desc("Red beacon and HP left on every ground tentacle")
                             .tags("rift", "bacte", "colosseum", "tentacle");
                     b.toggle("Bacte Kill Zone Warning", () -> c.riftKillZoneWarning, v -> c.riftKillZoneWarning = v)
-                            .desc("Title with a countdown when Bacte's arena kicks you out: \"Get back in the arena!\"")
+                            .desc("Countdown title when Bacte's arena kicks you out")
                             .tags("rift", "bacte", "colosseum", "arena");
                     b.toggle("  Warning Sound", () -> c.riftKillZoneSound, v -> c.riftKillZoneSound = v);
                     b.toggle("Blobbercyst Highlight", () -> c.riftBlobbercystGlow, v -> c.riftBlobbercystGlow = v)

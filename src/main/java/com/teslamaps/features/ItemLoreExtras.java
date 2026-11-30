@@ -42,11 +42,11 @@ public final class ItemLoreExtras {
                     TeslaMapsConfig c = b.config();
                     b.label("Item Lore Extras");
                     b.toggle("Sack Stitches On Icon", () -> c.sackStitchOverlay, v -> c.sackStitchOverlay = v)
-                            .desc("Green number on a sack's icon: how many Pocket Sack-in-a-Sacks are applied.");
+                            .desc("Number on a sack's icon: Pocket Sack-in-a-Sacks applied");
                     b.toggle("  Stitched n/3 Lore Line", () -> c.sackStitchLore, v -> c.sackStitchLore = v)
-                            .desc("Replaces the sack's lore line with \"stitched 2/3 times\", green at 3/3.");
+                            .desc("Lore line \"stitched 2/3 times\", green at 3/3");
                     b.toggle("Midas Bid Breakdown", () -> c.midasBidBreakdown, v -> c.midasBidBreakdown = v)
-                            .desc("Original Bid and Added Coins under \"Price paid:\" on Midas weapons.");                });
+                            .desc("Original Bid and Added Coins under \"Price paid:\" on Midas weapons");                });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (!stack.isEmpty() && lines.size() > 1 && feature.active()) onTooltip(stack, lines);
         });

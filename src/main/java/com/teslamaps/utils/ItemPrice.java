@@ -65,10 +65,21 @@ public class ItemPrice {
 
     /** 655000000 -> "655M". */
     public static String format(double coins) {
-        if (coins >= 1_000_000_000L) return trim(coins / 1_000_000_000.0) + "B";
-        if (coins >= 1_000_000L) return trim(coins / 1_000_000.0) + "M";
+        if (coins < 0) return "-" + format(-coins);
+        if (coins >= 999_950_000_000L) return trim(coins / 1_000_000_000_000.0) + "T";
+        if (coins >= 999_950_000L) return trim(coins / 1_000_000_000.0) + "B";
+        if (coins >= 999_950L) return trim(coins / 1_000_000.0) + "M";
         if (coins >= 1_000L) return trim(coins / 1_000.0) + "k";
         return String.valueOf(Math.round(coins));
+    }
+
+    /** Green +1.2M / red -340k. */
+    public static String signed(double coins) {
+        return coins < 0 ? "§c-" + format(-coins) : "§a+" + format(coins);
+    }
+
+    public static String full(double value) {
+        return String.format(java.util.Locale.ROOT, "%,d", Math.round(value));
     }
 
     private static String trim(double value) {

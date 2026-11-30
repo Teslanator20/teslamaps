@@ -38,7 +38,7 @@ public final class ArmorStackHud {
                 .config("Combat", b -> {
                     b.label("Armor Stacks");
                     b.toggle("Armor Stack HUD", () -> cfg().armorStackHud, v -> cfg().armorStackHud = v)
-                            .desc("Crimson/Terror/Hollow/Fervor/Aurora stacks from the action bar, bold = max. Move it in /tmap gui.");
+                            .desc("Crimson, Terror, Hollow, Fervor, Aurora stacks");
                 });
     }
 

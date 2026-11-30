@@ -57,7 +57,7 @@ public final class ModChat {
                     TeslaMapsConfig c = cfg();
                     b.label("TeslaMaps Chat");
                     b.toggle("TeslaMaps User Chat", () -> c.modChat, v -> { c.modChat = v; if (!v) lastId = -1; })
-                            .desc("A chat channel between TeslaMaps users, outside of Hypixel. /tmc <message> or /tmap tmc <message>");
+                            .desc("Chat with other TeslaMaps users. /tmc <message>");
                     b.toggle("  Show Help Line On Join", () -> c.modChatJoinMessage, v -> c.modChatJoinMessage = v);
                 });
 

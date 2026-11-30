@@ -16,9 +16,9 @@ public final class TabWidgetHint {
                 .config("HUD Widgets", b -> {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Tab Widgets");
-                    b.toggle("Missing Tab Widget Hint", () -> c.tabWidgetHint, v -> c.tabWidgetHint = v)
-                            .desc("Pet, Pickaxe Ability and Bestiary HUDs say which tab widget is missing instead of staying empty. Add widgets with /tab.")
-                            .tags("widget", "tab list", "missing");
+                    b.toggle("Tab Widget Help", () -> c.tabWidgetHint, v -> c.tabWidgetHint = v)
+                            .desc("HUDs say which tab widget is missing, /tab guides you")
+                            .tags("widget", "tab list", "missing", "tutorial", "setup", "guide");
                     TabWidgetGuide.config(b, c);
                 });
     }

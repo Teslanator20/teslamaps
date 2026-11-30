@@ -41,7 +41,6 @@ public final class SeraphHelper {
 
     private static final String NUKEKUBI = "eb07594e2df273921a77c101d0bfdfa1115abed5b9b2029eb496ceba9bdbb4b3";
     private static final Pattern HITS = Pattern.compile("(\\d+) Hits?\\b");
-    private static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)❤");
     private static final Pattern TIER = Pattern.compile("Voidgloom Seraph (V|IV|III|II|I)\\b");
     public static final String[] LASER_MODES = {"All bosses", "Carries", "Mine", "Mine and carries", "Not mine/carries"};
     private static final List<String> SAMPLE = List.of("§5§lVoidgloom Seraph IV", "§fHit Phase: §d15 Hits",
@@ -82,20 +81,19 @@ public final class SeraphHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Voidgloom Seraph");
                     b.toggle("Voidgloom HUD", () -> c.voidgloomHud, v -> c.voidgloomHud = v)
-                            .desc("Boss HP or hits left in the hit phase, whether it holds or placed a beacon (with timer) "
-                                    + "and the Nukekubi skulls nearby. Move it with /tmap gui.")
+                            .desc("Boss HP or hits left, beacon state and nearby skulls")
                             .tags("slayer", "enderman", "eman", "beacon", "hits");
                     b.toggle("  Only Own Boss", () -> c.voidgloomHudOnlyOwn, v -> c.voidgloomHudOnlyOwn = v);
                     b.toggle("Nukekubi Skull Highlight", () -> c.voidgloomNukekubiGlow, v -> c.voidgloomNukekubiGlow = v)
-                            .desc("Nukekubi skulls near a Voidgloom fight glow so you can shoot them down.")
+                            .desc("Nukekubi skulls glow near a Voidgloom fight")
                             .tags("slayer", "enderman", "skull", "glow");
                     b.espStyle("Skull", () -> c.voidgloomNukekubiStyle);
                     b.toggle("Hide Voidgloom Laser", () -> c.voidgloomHideLaser, v -> c.voidgloomHideLaser = v)
-                            .desc("Hides the guardian beam of Voidgloom bosses picked below. \"Not mine/carries\" hides other players' Broken Heart Radiation.")
+                            .desc("Hides the guardian beam of the Voidgloom bosses picked below")
                             .tags("slayer", "enderman", "beam", "guardian");
                     b.dropdown("  Hide For", LASER_MODES, () -> c.voidgloomHideLaserFor, v -> c.voidgloomHideLaserFor = v);
                     b.toggle("Hide Mobs Near Voidgloom", () -> c.voidgloomHideSummons, v -> c.voidgloomHideSummons = v)
-                            .desc("Summons, pets and other players within 5 blocks of a Voidgloom Seraph are not drawn.")
+                            .desc("Hides summons, pets and players within 5 blocks of Voidgloom")
                             .tags("slayer", "enderman", "summons", "hide");
                     VoidgloomLaser.config(b);
                     VoidgloomBeacon.config(b);
@@ -211,7 +209,7 @@ public final class SeraphHelper {
         if (hits.find()) {
             out.add("§fHit Phase: §d" + hits.group(1) + " Hits");
         } else {
-            Matcher hp = HP.matcher(name);
+            Matcher hp = SlayerHUD.HP.matcher(name);
             out.add("§fHP: §c" + (hp.find() ? hp.group(1) + "❤" : "?"));
         }
         boolean holding = s.body() instanceof Enderman em && em.getCarriedBlock() != null

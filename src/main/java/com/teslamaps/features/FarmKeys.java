@@ -33,8 +33,7 @@ public final class FarmKeys {
                 .config("Garden", b -> {
                     b.label("Farming Keybinds");
                     b.toggle("Farming Keybinds", () -> cfg().farmKeys, v -> { cfg().farmKeys = v; if (!v) deactivate(); })
-                            .desc("While a farming tool is held in the Garden and no menu is open, these keys replace the vanilla ones. "
-                                    + "Unbound = vanilla key stays. The keys they replace do nothing meanwhile. Your vanilla binds are not changed.")
+                            .desc("Garden: own keys replace the vanilla ones with a tool held")
                             .tags("farm keys", "keybind", "remap", "controls");
                     b.keybind("  Attack", () -> cfg().farmKeysAttack, v -> cfg().farmKeysAttack = v);
                     b.keybind("  Use Item", () -> cfg().farmKeysUse, v -> cfg().farmKeysUse = v);

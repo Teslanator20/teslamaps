@@ -35,7 +35,7 @@ public final class PriceHistory {
                     TeslaMapsConfig c = b.config();
                     b.label("Price History");
                     b.toggle("Price History Website", () -> c.priceHistory, v -> c.priceHistory = v)
-                            .desc("Key over an item opens its price history on skyblock.bz (bazaar) or sky.coflnet.com (auction) in the browser. /tmap pricegraph <item>")
+                            .desc("Key over an item opens its price graph in the browser")
                             .tags("price graph", "history", "coflnet", "skyblock.bz", "trend");
                     b.keybind("  Website Key", () -> c.priceHistoryKey, v -> c.priceHistoryKey = v);
                 });

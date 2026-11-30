@@ -64,13 +64,13 @@ public class MenuSlotText {
                     TeslaMapsConfig c = b.config();
                     b.label("Slot Text");
                     b.toggle("Menu Slot Text", () -> c.menuSlotText, v -> c.menuSlotText = v)
-                            .desc("Small numbers and marks on slots, readable without hovering.");
+                            .desc("Small numbers and marks on slots, readable without hovering");
                     b.toggle("  Levels: Collections, Bestiary, Crops, Garden, Chips", () -> c.mstLevels, v -> c.mstLevels = v)
-                            .desc("Gold once maxed.");
+                            .desc("Gold once maxed");
                     b.toggle("  Minion Tier (everywhere)", () -> c.mstMinion, v -> c.mstMinion = v);
                     b.toggle("  Potion Level (everywhere)", () -> c.mstPotion, v -> c.mstPotion = v);
                     b.toggle("  Community Shop, Power Stones, SkyBlock Guide", () -> c.mstShopGuide, v -> c.mstShopGuide = v)
-                            .desc("Upgrade level, Max, running or claimable. Power Stones Guide and Guide entries get a tick or cross.");
+                            .desc("Upgrade level, Max or claimable; ticks and crosses in guides");
                     b.toggle("  Essence Shop Level, Essence Amounts", () -> c.mstEssence, v -> c.mstEssence = v);
                 });
     }
@@ -84,7 +84,7 @@ public class MenuSlotText {
             return;
         }
         TeslaMapsConfig c = cfg();
-        String t = StringUtil.stripTrim(cs.getTitle().getString());
+        String t = StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString()));
         int menu = menuOf(t, c);
         if (menu != 7) communityPage = -1;
 

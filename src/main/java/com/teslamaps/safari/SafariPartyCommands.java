@@ -125,9 +125,9 @@ public final class SafariPartyCommands {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Safari Party Commands", () -> c.safariPartyCommands, v -> c.safariPartyCommands = v)
-                            .desc("Answers !missing [ign], !tickets [ign], !mutuals, !m [biome] and !commands in party chat. With several TeslaMaps users in the party only one of them answers.");
+                            .desc("Answers !missing, !tickets, !mutuals and !m in party chat");
                     b.toggle("  Timesave Critters Only", () -> c.safariPartyCommandsTimesave, v -> c.safariPartyCommandsTimesave = v)
-                            .desc("!missing and !mutuals only list Rockmite, Snoozle, Gemzie, Honeybug, Gazer, Gimmiegold, Doomspiral, Wumpa and the birds.");
+                            .desc("!missing and !mutuals list only timesave critters");
                 });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> reset());
     }

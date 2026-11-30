@@ -38,7 +38,7 @@ public final class WiltedBerberisHelper {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Wilted Berberis Helper", () -> c.riftBerberisHelper, v -> c.riftBerberisHelper = v)
-                            .desc("Dreadfarm: boxes the dead bush the Wilted Berberis sparks sit on (within 20 blocks)")
+                            .desc("Boxes the dead bush where Berberis sparks are")
                             .tags("rift", "berberis", "dreadfarm", "farming");
                     b.color("  Color", () -> c.riftBerberisColor, v -> c.riftBerberisColor = v);
                 });

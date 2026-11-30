@@ -19,7 +19,7 @@ public final class FarmingRngTitles {
                     TeslaMapsConfig c = b.config();
                     b.label("Farming Titles");
                     b.toggle("Hide Farming RNG Titles", () -> c.hideFarmingRngTitles, v -> c.hideFarmingRngTitles = v)
-                            .desc("Hides the DROP! titles from the Melon and Pumpkin Dicer in the Garden. The chat line stays.")
+                            .desc("Hides Dicer DROP! titles, the chat line stays")
                             .tags("dicer", "title", "rare drop");
                 });
     }

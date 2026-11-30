@@ -207,8 +207,8 @@ public class SafariHistory {
 
         out.add("§b§lCritter Safari §7- §f" + all.size() + " runs");
         out.add("§7Total time: §f" + time(totalTime) + " §8| §7Dex avg: §f"
-                + String.format("%.1f", totalDex / (float) all.size())
-                + " §8| §7Own avg: §f" + String.format("%.1f", totalOwn / (float) all.size()));
+                + String.format(java.util.Locale.ROOT, "%.1f", totalDex / (float) all.size())
+                + " §8| §7Own avg: §f" + String.format(java.util.Locale.ROOT, "%.1f", totalOwn / (float) all.size()));
         out.add("§7Capsules: §f" + totalCapsules + " §8| §7Escapes: §c" + totalEscapes
                 + " §8(§7" + (totalCapsules == 0 ? "0" : Math.round(100.0 * totalEscapes / totalCapsules)) + "%§8)");
 

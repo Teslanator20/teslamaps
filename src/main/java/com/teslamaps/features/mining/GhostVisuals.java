@@ -31,8 +31,8 @@ public final class GhostVisuals {
                 .world(GhostVisuals::render)
                 .config("Mining", b -> {
                     b.toggle("Ghost Visuals", () -> cfg().ghostVisuals, v -> cfg().ghostVisuals = v)
-                            .desc("Ghosts in the Dwarven Mines' Mist: make them visible, drop the lightning layer, "
-                                    + "show a level/HP nametag (Runic ghosts in purple).")
+                            .desc("Dwarven Mist ghosts: visible, no lightning layer, "
+                                    + "HP nametag")
                             .tags("ghost", "mist", "creeper", "runic", "dwarven");
                     b.toggle("  Show Ghosts", () -> cfg().ghostShow, v -> cfg().ghostShow = v);
                     b.toggle("  Hide Charged Layer", () -> cfg().ghostHideCharged, v -> cfg().ghostHideCharged = v);

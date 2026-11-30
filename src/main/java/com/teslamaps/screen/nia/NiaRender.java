@@ -22,13 +22,52 @@ final class NiaRender {
     static final Style UNIFORM = Style.EMPTY.withFont(new FontDescription.Resource(
             Identifier.fromNamespaceAndPath("minecraft", "uniform")));
     static Style style = ADWAITA;
+    static Style title = ADWAITA;
+    /** Screen pixels per layout unit; fonts are baked for exactly this. */
+    static float px = 2f;
+
+    /** Window pixels per GUI unit (the vanilla GUI scale). */
+    static float guiScale = 2f;
+
+    static final float[] SCALES = {1f, 1.25f, 1.5f, 2f, 2.5f, 3f, 4f, 5f};
+
+    static String scaleTag() { return Integer.toString(Math.round(px * 100)); }
+
+    /** Moves the origin onto a whole window pixel, so text stays sharp at fractional scales. Pop afterwards. */
+    static void snap(GuiGraphicsExtractor g, float x, float y) {
+        org.joml.Matrix3x2fStack m = g.pose();
+        float ax = m.m00() * x + m.m20(), ay = m.m11() * y + m.m21();
+        float sx = Math.round(ax * guiScale) / guiScale, sy = Math.round(ay * guiScale) / guiScale;
+        m.pushMatrix();
+        m.translate(x + (sx - ax) / m.m00(), y + (sy - ay) / m.m11());
+    }
+
+    private static Style font(String name) {
+        return Style.EMPTY.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath("teslamaps", "nia/" + name + "_" + scaleTag())));
+    }
 
     static Style fontStyle(String name) {
         return switch (name == null ? "" : name) {
             case "Minecraft Default" -> Style.EMPTY;
             case "Minecraft Uniform" -> UNIFORM;
-            default -> ADWAITA;
+            default -> font("adwaita");
         };
+    }
+
+    static Style titleStyle(String name) {
+        return switch (name == null ? "" : name) {
+            case "Minecraft Default" -> Style.EMPTY;
+            case "Minecraft Uniform" -> UNIFORM;
+            default -> font("adwaita_title");
+        };
+    }
+
+    static void title(GuiGraphicsExtractor g, Font font, String text, int x, int y, int color) {
+        text(g, font, FormattedCharSequence.forward(text, title), x, y, color);
+    }
+
+    static int titleWidth(Font font, String text) {
+        return font.width(FormattedCharSequence.forward(text, title));
     }
 
     static void applyFont(net.minecraft.client.gui.components.EditBox box) {
@@ -52,11 +91,13 @@ final class NiaRender {
     }
 
     static void text(GuiGraphicsExtractor g, Font font, String text, int x, int y, int color) {
-        g.text(font, seq(text), x, y, color, false);
+        text(g, font, seq(text), x, y, color);
     }
 
     static void text(GuiGraphicsExtractor g, Font font, FormattedCharSequence text, int x, int y, int color) {
-        g.text(font, text, x, y, color, false);
+        snap(g, x, y);
+        g.text(font, text, 0, 0, color, false);
+        g.pose().popMatrix();
     }
 
     static List<FormattedCharSequence> wrap(Font font, String text, int maxWidth) {
@@ -93,6 +134,11 @@ final class NiaRender {
     }
 
     static void roundedRect(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color) {
+        ring(g, x, y, w, h, radius, 0f, color);
+    }
+
+    /** Outline of a rounded rect; thickness 0 fills it. */
+    static void ring(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, float thickness, int color) {
         if (w <= 0 || h <= 0 || (color >>> 24) == 0) return;
         ScreenRectangle clip = CLIPS.peek();
         if (clip != null) {
@@ -101,18 +147,13 @@ final class NiaRender {
             if (!clip.intersects(r)) return;
         }
         g.guiRenderState.addGuiElement(new SdfRectRenderState(NiaPipelines.ROUNDED_RECT, g.pose(),
-                x, y, w, h, Math.max(0, radius), 0f, 1f, color, color, CLIPS.peek()));
+                x, y, w, h, Math.max(0, radius), thickness, 1f, color, color, CLIPS.peek()));
     }
 
     static void surface(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int fill, int border) {
         if (w <= 0 || h <= 0) return;
-        if ((border >>> 24) > 0) {
-            roundedRect(g, x, y, w, h, radius, border);
-            if (w <= 2 || h <= 2) return;
-            roundedRect(g, x + 1, y + 1, w - 2, h - 2, Math.max(0, radius - 1), fill);
-            return;
-        }
         roundedRect(g, x, y, w, h, radius, fill);
+        ring(g, x, y, w, h, radius, 0.75f, border);
     }
 
     static void circle(GuiGraphicsExtractor g, float cx, float cy, float diameter, int color) {

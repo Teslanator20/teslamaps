@@ -49,7 +49,7 @@ public final class ChocoReminder {
                     TeslaMapsConfig c = cfg();
                     b.label("Chocolate Factory Goal");
                     b.toggle("Chocolate Goal Reminder", () -> c.cfReminder, v -> c.cfReminder = v)
-                            .desc("Click an upgrade or milestone in the factory to make it your goal (click again to clear). HUD shows the time left; chat line and beep once it is affordable. Position in /tmap gui");
+                            .desc("Click an upgrade in the factory to set it as goal, with HUD timer");
                     b.toggle("  Show Outside The Factory", () -> c.cfReminderOutside, v -> c.cfReminderOutside = v);
                     b.toggle("  Hide 'Not Enough Chocolate' Messages", () -> c.cfReminderHideChat, v -> c.cfReminderHideChat = v);
                     b.button("  Clear Goal", ChocoReminder::reset);

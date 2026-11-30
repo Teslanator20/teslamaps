@@ -39,13 +39,12 @@ public final class ManageAuctions {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("ManageAuctions").when(() -> cfg().manageAuctionsHelper)
+        Feature.of("ManageAuctions").section("Inventory").when(() -> cfg().manageAuctionsHelper)
                 .tick(ManageAuctions::tick)
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Manage Auctions Helper", () -> c.manageAuctionsHelper, v -> c.manageAuctionsHelper = v)
-                            .desc("Manage Auctions: sold / expired auctions get colored, a panel shows coins to collect, "
-                                    + "value if everything sells and the expired / open count")
+                            .desc("Colors sold and expired auctions, shows coins to collect")
                             .tags("auction", "manage", "sold", "expired", "ah");
                     b.toggle("  Summary Panel", () -> c.manageAuctionsPanel, v -> c.manageAuctionsPanel = v);
                     b.toggle("  Mark Listed Above Value", () -> c.manageAuctionsOverpriced, v -> c.manageAuctionsOverpriced = v)

@@ -122,7 +122,7 @@ public class PestRoutine {
         if (step == Step.WARP_GARDEN) {
             long left = warpCooldownLeft();
             return left > 0
-                    ? String.format("/warp garden (%.1fs)", left / 1000.0f)
+                    ? String.format(java.util.Locale.ROOT, "/warp garden (%.1fs)", left / 1000.0f)
                     : "/warp garden";
         }
         if (pendingLoadout != null) return "page " + (pageFlips + 1) + " -> " + pendingLoadout;
@@ -131,17 +131,6 @@ public class PestRoutine {
         if (step == Step.FIGHT_LOADOUT_CLICK) return "click " + TeslaMapsConfig.get().roseDragLoadout;
         return step.label;
     }
-
-    /**
-     * Spawn announcements, all five wordings Hypixel uses. Ours only matched the
-     * plural "spawned" one before, so single spawns went unnoticed.
-     */
-    private static final java.util.regex.Pattern[] SPAWN_PATTERNS = {
-            java.util.regex.Pattern.compile("^\\w+! \\d .*Pests? have spawned in Plot - (?<plot>.*)!"),
-            java.util.regex.Pattern.compile("^\\w+! A .*Pest has appeared in Plot - (?<plot>.*)!"),
-            java.util.regex.Pattern.compile("^\\w+! \\d .*Pests? have spawned in (?<plot>The Barn)!"),
-            java.util.regex.Pattern.compile("^\\w+! A .*Pest has appeared in (?<plot>The Barn)!"),
-    };
 
     private static final java.util.regex.Pattern SPRAY_EXPIRED = java.util.regex.Pattern.compile(
             "SPRAYONATOR! The smell of .+ on Plot - (?<plot>.+) ran out!");
@@ -183,19 +172,15 @@ public class PestRoutine {
             return;
         }
 
-        for (java.util.regex.Pattern pattern : SPAWN_PATTERNS) {
-            java.util.regex.Matcher matcher = pattern.matcher(text);
-            if (!matcher.find()) continue;
-
-            pestPlot = matcher.group("plot").trim();
-            pestPlotTime = System.currentTimeMillis();
-            PestData.onPestSpawn();
-            PestOverlay.onPestSpawn(pestPlot);
-            // Don't rewind if the fight half is already running.
-            if (step == Step.WAIT_COOLDOWN || step.ordinal() <= Step.WAIT_PEST.ordinal()) {
-                step = Step.SETSPAWN;
-            }
-            return;
+        PestSpawnAlerts.Spawn spawn = PestSpawnAlerts.parse(text);
+        if (spawn == null || spawn.amount() < 0) return;
+        pestPlot = spawn.plots().get(0);
+        pestPlotTime = System.currentTimeMillis();
+        PestData.onPestSpawn();
+        PestOverlay.onPestSpawn(pestPlot);
+        // Don't rewind if the fight half is already running.
+        if (step == Step.WAIT_COOLDOWN || step.ordinal() <= Step.WAIT_PEST.ordinal()) {
+            step = Step.SETSPAWN;
         }
     }
 
@@ -288,7 +273,7 @@ public class PestRoutine {
                 long left = warpCooldownLeft();
                 if (left > 0) {
                     mc.player.sendSystemMessage(Component.literal(
-                            String.format("§b[TeslaMaps] §fWait §e%.1fs§f before warping", left / 1000.0f)));
+                            String.format(java.util.Locale.ROOT, "§b[TeslaMaps] §fWait §e%.1fs§f before warping", left / 1000.0f)));
                     return;
                 }
                 mc.getConnection().sendCommand("warp garden");

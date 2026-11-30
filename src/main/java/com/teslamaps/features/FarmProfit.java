@@ -41,7 +41,7 @@ public class FarmProfit {
      * RARE CROP! is deliberately not matched: those do go into sacks.
      */
     private static final Pattern RARE_DROP =
-            Pattern.compile("RARE DROP! (.+?)(?: \\(\\+[\\d,]+.*\\))?$");
+            Pattern.compile("RARE DROP! (.+?)(?: x([\\d,]+))?(?: \\((?:\\+[\\d.,]+.*|Cocoaleech)\\))?$");
 
     /** "You received 101x Enchanted Wild Rose for killing a Praying Mantis!" */
     private static final Pattern PEST_DROP =
@@ -226,8 +226,9 @@ public class FarmProfit {
         if (plain.startsWith("RARE DROP!")) {
             Matcher matcher = RARE_DROP.matcher(plain);
             if (matcher.matches()) {
-                record(matcher.group(1).trim(), 1, true);
-                credit(matcher.group(1).trim(), 1);
+                long n = matcher.group(2) == null ? 1 : Long.parseLong(matcher.group(2).replace(",", ""));
+                record(matcher.group(1).trim(), n, true);
+                credit(matcher.group(1).trim(), n);
             }
             return;
         }
@@ -814,8 +815,7 @@ public class FarmProfit {
         for (Entry entry : entries) {
             total += entry.coins();
             double each = entry.amount() > 0 ? entry.coins() / entry.amount() : 0;
-            mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(String.format(
-                    "§7  %s x%,d  §f%s  §8(%.1f each)",
+            mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT, "§7  %s x%,d  §f%s  §8(%.1f each)",
                     entry.item(), entry.amount(), shortCoins(entry.coins()), each)));
         }
 
@@ -831,17 +831,13 @@ public class FarmProfit {
             List<Map.Entry<String, Long>> sorted = new ArrayList<>(pestKills.entrySet());
             sorted.sort(Map.Entry.<String, Long>comparingByValue().reversed());
             for (Map.Entry<String, Long> e : sorted) {
-                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(String.format(
-                        "§7  %s §f%d §8(%.1f%%)", e.getKey(), e.getValue(), e.getValue() * 100.0 / kills)));
+                mc.player.sendSystemMessage(net.minecraft.network.chat.Component.literal(String.format(java.util.Locale.ROOT, "§7  %s §f%d §8(%.1f%%)", e.getKey(), e.getValue(), e.getValue() * 100.0 / kills)));
             }
         }
     }
 
     public static String shortCoins(double coins) {
-        if (coins >= 1_000_000_000) return String.format("%.2fB", coins / 1_000_000_000);
-        if (coins >= 1_000_000) return String.format("%.2fM", coins / 1_000_000);
-        if (coins >= 1_000) return String.format("%.1fk", coins / 1_000);
-        return String.format("%.0f", coins);
+        return com.teslamaps.utils.ItemPrice.format(coins);
     }
 
     // Skysoft's ProfitTrackerItemCustomizations: price source per item, excluded items

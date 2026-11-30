@@ -6,8 +6,8 @@ import com.teslamaps.config.TeslaMapsConfig;
 record NiaTheme(int background, int secondary, int textColor, int secondaryText, int trinaryText,
                 int overlay, int accentColor, int shadowColor, int sliderTrack, int scrollbarColor) {
 
-    static final NiaTheme DEFAULT = new NiaTheme(0xFF171A21, 0xFF11141B, 0xFFFFFFFF, 0xDCFFFFFF, 0x82FFFFFF,
-            0x26000000, 0xFF4794FD, 0x18000000, 0xFF171A21, 0x30FFFFFF);
+    static final NiaTheme DEFAULT = new NiaTheme(0xFF0D1016, 0xFF141820, 0xFFFFFFFF, 0xDCFFFFFF, 0x82FFFFFF,
+            0x26000000, 0xFF4C8DFF, 0x18000000, 0xFF0D1016, 0x30FFFFFF);
     static final NiaTheme OCEAN = new NiaTheme(0xFF0F172A, 0xFF1E293B, 0xFFF8FAFC, 0xFFCBD5E1, 0xFF94A3B8,
             0x26000000, 0xFF0EA5E9, 0x18000000, 0xFF0F172A, 0x30FFFFFF);
     static final NiaTheme CHERRY = new NiaTheme(0xFF2D1B2E, 0xFF3D263F, 0xFFFDF2F8, 0xFFFBCFE8, 0xFFF472B6,
@@ -28,6 +28,12 @@ record NiaTheme(int background, int secondary, int textColor, int secondaryText,
             default -> DEFAULT;
         };
     }
+
+    int card() { return 0x0AFFFFFF; }
+
+    int line() { return 0x14FFFFFF; }
+
+    int inset() { return 0x38000000; }
 
     NiaTheme configured(float opacity, double opacityMultiplier) {
         int alpha = Math.clamp((int) (opacity * 255 * opacityMultiplier), 0, 255);

@@ -45,7 +45,7 @@ public final class Notifications {
                     TeslaMapsConfig c = cfg();
                     b.label("Notification Popups");
                     b.toggle("Notification Popups", () -> c.notificationPopups, v -> c.notificationPopups = v)
-                            .desc("Important warnings (No Bits, effects running out) also show as a popup that stays until closed or timed out. /tmap notify <text> to test");
+                            .desc("Important warnings also show as a popup. /tmap notify <text>");
                     b.toggle("  Show Over Inventory", () -> c.notificationOverInventory, v -> c.notificationOverInventory = v);
                     b.keybind("  Close Key", () -> c.notificationCloseKey, v -> c.notificationCloseKey = v);
                 });

@@ -48,7 +48,7 @@ public final class SphinxHelper {
                 .config("Events", b -> {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.toggle("Sphinx Answer Helper", () -> c.sphinxHelper, v -> c.sphinxHelper = v)
-                            .desc("Highlights the correct answer line of the Sphinx question in chat (Hub, Diana). You still click it yourself.");
+                            .desc("Highlights the right Sphinx answer in chat, you click it");
                 });
     }
 

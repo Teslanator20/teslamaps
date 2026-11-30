@@ -61,8 +61,7 @@ public final class CropFeverTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Crop Fever");
                     b.toggle("Crop Fever Tracker", () -> c.cropFeverTracker, v -> c.cropFeverTracker = v)
-                            .desc("Counts Crop Fevers, their time, blocks broken during and outside a fever and "
-                                    + "every fever drop with blocks per drop. Move it in /tmap gui.")
+                            .desc("Counts fevers, their time and fever drops")
                             .tags("fever", "rng", "drops");
                     b.toggle("  Only With Crop Fever Tool", () -> c.cropFeverOnlyTool, v -> c.cropFeverOnlyTool = v);
                     b.toggle("  Only During A Fever", () -> c.cropFeverOnlyDuring, v -> c.cropFeverOnlyDuring = v);

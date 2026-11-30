@@ -27,7 +27,7 @@ public final class SkyblockXpChat {
     public static void register() {
         Feature.of("SkyblockXpChat").section("Chat").when(() -> cfg().skyblockXpChat)
                 .config("Chat", b -> b.toggle("SkyBlock XP In Chat", () -> cfg().skyblockXpChat, v -> cfg().skyblockXpChat = v)
-                        .desc("Copies the short \"+N SkyBlock XP\" action bar message into chat so it stays readable"));
+                        .desc("Copies the SkyBlock XP action bar message into chat"));
     }
 
     /** From InGameHudMixin. */

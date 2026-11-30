@@ -30,7 +30,7 @@ public final class WindowTweaks {
                     TeslaMapsConfig c = b.config();
                     b.label("Window");
                     b.toggle("Borderless Window", () -> c.borderlessWindow, v -> c.borderlessWindow = v)
-                            .desc("Borderless fullscreen on the monitor the window is on; off restores the old size");
+                            .desc("Borderless fullscreen, off restores the old size");
                 });
     }
 

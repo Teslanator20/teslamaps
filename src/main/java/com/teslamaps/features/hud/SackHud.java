@@ -57,7 +57,7 @@ public final class SackHud {
                     TeslaMapsConfig c = cfg();
                     b.label("Sacks Tracker");
                     b.toggle("Sacks Tracker HUD", () -> c.sackHud, v -> c.sackHud = v)
-                            .desc("Shows the sack amount of the items you pick below, kept live by [Sacks] messages. Needs Live Sack Contents. Position in /tmap gui");
+                            .desc("Sack amounts of the items you pick. Needs Live Sack Contents");
                     b.searchList("  Tracked Items", SackHud::options,
                             n -> c.sackHudItems.stream().anyMatch(s -> s.equalsIgnoreCase(n)),
                             n -> { if (!c.sackHudItems.removeIf(s -> s.equalsIgnoreCase(n))) c.sackHudItems.add(n); });

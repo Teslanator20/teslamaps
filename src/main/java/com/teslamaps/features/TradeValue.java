@@ -48,7 +48,7 @@ public final class TradeValue {
                 .config("Tooltips & Value", b -> {
                     b.label("Trade Menu");
                     b.toggle("Trade Value Panel", () -> cfg().tradeValue, v -> cfg().tradeValue = v)
-                            .desc("Trade menu: value of each side next to the menu, price on every traded item")
+                            .desc("Value of each side and price per item in the trade menu")
                             .tags("trade", "scam", "value");
                     b.toggle("  Mark Their Changes", () -> cfg().tradeValueChanges, v -> cfg().tradeValueChanges = v)
                             .desc("Items the other player adds or swaps get a yellow box for 10s");

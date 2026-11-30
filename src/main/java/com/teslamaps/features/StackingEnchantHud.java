@@ -55,7 +55,7 @@ public final class StackingEnchantHud {
         String tier = p.tier() < ROMAN.length ? ROMAN[p.tier()] : String.valueOf(p.tier());
         String cur = compact ? NumberUtil.formatSuffixed(p.progress()) : String.format(Locale.US, "%,d", p.progress());
         String progress = p.next() < 0 ? "§e" + cur
-                : "§c" + cur + " §f/ §a" + NumberUtil.formatSuffixed(p.next());
+                : "§c" + cur + " §f/ §a" + (compact ? NumberUtil.formatSuffixed(p.next()) : String.format(Locale.US, "%,d", p.next()));
         line = "§b" + p.name() + " §e" + tier + " §f(" + progress + "§f)";
         lineWidth = Minecraft.getInstance().font.width(line);
     }

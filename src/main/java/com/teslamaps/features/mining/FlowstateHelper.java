@@ -6,6 +6,7 @@ import com.teslamaps.features.hud.TextHud;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.utils.HudVisibility;
+import com.teslamaps.utils.ItemPrice;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,19 +58,19 @@ public final class FlowstateHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Flowstate Helper");
                     b.toggle("Flowstate Helper", () -> c.flowstateHelper, v -> c.flowstateHelper = v)
-                            .desc("While holding a Flowstate tool: time until the streak breaks, streak x/200, mining speed bonus and your best streak. Position in /tmap gui.")
+                            .desc("Flowstate streak timer, count and mining speed bonus")
                             .tags("flowstate", "streak", "mining speed", "enchant");
                     b.toggle("  Compact (One Line)", () -> c.flowstateCompact, v -> c.flowstateCompact = v);
                     b.toggle("  Colored Timer", () -> c.flowstateColorTimer, v -> c.flowstateColorTimer = v);
                     b.slider("  Auto Hide After (s, -1 = never)", -1, 10, () -> (float) c.flowstateAutoHide,
                             v -> c.flowstateAutoHide = Math.round(v), 0);
                     b.toggle("  Personal Best Message", () -> c.flowstatePbMessage, v -> c.flowstatePbMessage = v)
-                            .desc("Chat line when a streak beats your best (only once the best is above 200)");
+                            .desc("Chat line when a streak beats your best");
                 });
     }
 
     public static boolean tracking() {
-        return level > 0 && cfg().flowstateHelper && cfg().section("Mining") && Mining.onMiningIsland();
+        return level > 0 && cfg().flowstateHelper && cfg().section("Mining") && Mining.customMining();
     }
 
     /** Block update, main thread. The crosshair block plus whatever breaks right after it. */
@@ -101,7 +102,7 @@ public final class FlowstateHelper {
         if (++ticks % 10 == 0) level = flowstate(mc.player.getMainHandItem());
         long now = System.currentTimeMillis();
         if (streak > 0 && now > streakEnd) endStreak();
-        if (!Mining.onMiningIsland() || (level == 0 && streak == 0)) {
+        if (!Mining.customMining() || (level == 0 && streak == 0)) {
             lines = List.of();
             return;
         }
@@ -119,7 +120,7 @@ public final class FlowstateHelper {
             Minecraft mc = Minecraft.getInstance();
             if (c.flowstateBest > 200 && c.flowstatePbMessage && mc.player != null) {
                 mc.player.sendSystemMessage(Component.literal("§6[TeslaMaps] §d§lNEW FLOWSTATE PERSONAL BEST! §fStreak: "
-                        + streak + ". You beat your old best by " + (streak - c.flowstateBest) + " blocks!"));
+                        + ItemPrice.full(streak) + ". You beat your old best by " + ItemPrice.full(streak - c.flowstateBest) + " blocks!"));
             }
             c.flowstateBest = streak;
             TeslaMapsConfig.save();
@@ -134,14 +135,14 @@ public final class FlowstateHelper {
         int bonus = Math.min(streak, 200) * Math.max(level, 1);
         List<String> out = new ArrayList<>(5);
         if (cfg().flowstateCompact) {
-            out.add("§7x" + sc + streak + " §6+" + bonus + "⸕ " + timer);
+            out.add("§7x" + sc + ItemPrice.full(streak) + " §6+" + ItemPrice.full(bonus) + "⸕ " + timer);
         } else {
             out.add("§d§lFlowstate Helper");
             out.add("§7Time Remaining: " + timer);
-            out.add("§7Streak: " + sc + streak + (streak < 200 ? "§8/200" : ""));
-            out.add("§6+" + bonus + "⸕");
+            out.add("§7Streak: " + sc + ItemPrice.full(streak) + (streak < 200 ? "§8/200" : ""));
+            out.add("§6+" + ItemPrice.full(bonus) + "⸕");
             int best = cfg().flowstateBest;
-            out.add(streak <= best ? "§7Personal Best: " + sc + streak + "§8/§d" + best : "§d§lNew Personal Best " + sc + streak);
+            out.add(streak <= best ? "§7Personal Best: " + sc + ItemPrice.full(streak) + "§8/§d" + ItemPrice.full(best) : "§d§lNew Personal Best " + sc + ItemPrice.full(streak));
         }
         lines = out;
         width = TextHud.width(out);

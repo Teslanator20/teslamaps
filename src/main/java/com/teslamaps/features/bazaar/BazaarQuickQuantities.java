@@ -23,7 +23,7 @@ public final class BazaarQuickQuantities {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Bazaar Quick Quantities", () -> c.bzQuickQuantities, v -> c.bzQuickQuantities = v)
-                            .desc("Amount buttons next to the bazaar \"to order\" sign, plus one with the clipboard number")
+                            .desc("Amount buttons on the bazaar order sign")
                             .tags("bazaar", "amount", "sign", "quantity", "clipboard");
                     b.slider("  Amount 1", 1, 2240, () -> (float) c.bzQuickQty1, v -> c.bzQuickQty1 = Math.round(v), 0);
                     b.slider("  Amount 2", 1, 2240, () -> (float) c.bzQuickQty2, v -> c.bzQuickQty2 = Math.round(v), 0);

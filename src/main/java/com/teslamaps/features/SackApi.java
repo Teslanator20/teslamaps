@@ -83,7 +83,7 @@ public class SackApi {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Live Sack Contents", () -> c.sackApi, v -> c.sackApi = v)
-                            .desc("Open each sack once, after that [Sacks] messages keep the amounts current. /tmap sacks lists them.");
+                            .desc("Tracks sack amounts from [Sacks] messages, /tmap sacks");
                     b.info("Item search and Craft Helper use the live amounts");
                 });
         com.teslamaps.utils.SbProfile.onChange(() -> {

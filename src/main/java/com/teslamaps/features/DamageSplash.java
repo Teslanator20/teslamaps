@@ -37,7 +37,7 @@ public final class DamageSplash {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("DamageSplash").section("Combat").when(() -> cfg().damageSplash)
+        Feature.of("DamageSplash").section("Combat").when(() -> cfg().damageSplash || M4MapMode.focus())
                 .tick(DamageSplash::tick)
                 .config("Combat", b -> {
                     TeslaMapsConfig c = cfg();
@@ -53,14 +53,15 @@ public final class DamageSplash {
                     b.color("    Crit Gradient Start", () -> c.damageSplashCritStart, v -> c.damageSplashCritStart = v);
                     b.color("    Crit Gradient End", () -> c.damageSplashCritEnd, v -> c.damageSplashCritEnd = v);
                     b.dropdown("  Hide", HIDE_MODES, () -> c.damageSplashHide, v -> c.damageSplashHide = v)
-                            .desc("Hide splashes everywhere, in all of a dungeon, only during the clear or only in the boss");
+                            .desc("Where damage splashes are hidden");
                     b.toggle("    Only Non-Crits", () -> c.damageSplashHideNonCrit, v -> c.damageSplashHideNonCrit = v)
                             .desc("Crits stay visible, plain hits are hidden");
                 });
     }
 
     public static boolean shouldHide(Entity e) {
-        return e instanceof ArmorStand && !hidden.isEmpty() && hidden.contains(e.getId()) && cfg().damageSplash;
+        return e instanceof ArmorStand && !hidden.isEmpty() && hidden.contains(e.getId())
+                && (cfg().damageSplash || M4MapMode.focus());
     }
 
     /** EntityRendererNameMixin: the compact version of a damage stand's name, or the tag unchanged. */
@@ -73,6 +74,7 @@ public final class DamageSplash {
     }
 
     private static boolean hideHere(TeslaMapsConfig c) {
+        if (M4MapMode.focus()) return true;
         return switch (c.damageSplashHide) {
             case "Always" -> true;
             case "Dungeons" -> DungeonManager.isInDungeon();
@@ -101,7 +103,7 @@ public final class DamageSplash {
                 if (en == null) continue;
             }
             next.put(s.getId(), en);
-            if (hide && (!c.damageSplashHideNonCrit || !en.crit)) hid.add(s.getId());
+            if (hide && (M4MapMode.focus() || !c.damageSplashHideNonCrit || !en.crit)) hid.add(s.getId());
         }
         entries = next;
         hidden = hid;
@@ -185,6 +187,6 @@ public final class DamageSplash {
             long p = POW[used - precision];
             return String.valueOf(Math.round(n / p) * p);
         }
-        return String.format("%." + rest + "f", n);
+        return String.format(java.util.Locale.ROOT, "%." + rest + "f", n);
     }
 }

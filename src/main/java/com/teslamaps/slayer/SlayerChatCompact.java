@@ -29,13 +29,13 @@ public final class SlayerChatCompact {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("SlayerChatCompact").section("Combat").when(() -> cfg().compactSlayerChat)
+        Feature.of("SlayerChatCompact").section("Chat").when(() -> cfg().compactSlayerChat)
                 .tick(SlayerChatCompact::tick);
     }
 
     /** From ChatFilter.process. null = untouched, "" = drop, else the replacement. */
     public static String handle(String stripped) {
-        if (emitting || !cfg().compactSlayerChat || !cfg().section("Combat") || PlayerChat.current() != null) return null;
+        if (emitting || !cfg().compactSlayerChat || PlayerChat.current() != null) return null;
         String t = stripped.trim();
         if (t.isEmpty()) return null;
         if (t.equals("SLAYER QUEST STARTED!")) {

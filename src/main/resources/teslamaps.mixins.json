@@ -177,6 +177,7 @@
     "MouseScrollMixin",
     "MultiPlayerGameModeAccessor",
     "NoArrowsMixin",
+    "OwnArrowsMixin",
     "NoBlockBreakingMixin",
     "NoCloudsMixin",
     "NoCursorResetMixin",

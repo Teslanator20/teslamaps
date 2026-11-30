@@ -54,10 +54,11 @@ public final class LootshareSphere {
                     TeslaMapsConfig c = cfg();
                     b.label("Lootshare");
                     b.toggle("Lootshare Range Sphere", () -> c.lootshareSphere, v -> c.lootshareSphere = v)
-                            .desc("30-block wireframe sphere around rare sea creatures. Green = your own catch or you are in range, else white.")
+                            .desc("30-block sphere around rare sea creatures, green when in range")
                             .tags("lootshare", "sphere", "range", "sea creature", "fishing");
                     b.dropdown("  Creatures", new String[] { "Rare Flag", "Epic+", "Legendary+" },
-                            () -> c.lootshareSphereRarity, v -> c.lootshareSphereRarity = v);
+                            () -> c.lootshareSphereRarity, v -> c.lootshareSphereRarity = v)
+                            .desc("Which sea creatures get a sphere");
                 });
     }
 
@@ -142,7 +143,7 @@ public final class LootshareSphere {
     }
 
     private static String lookup(String tag) {
-        if (!tag.endsWith("❤")) return null;
+        if (!tag.endsWith("❤") && !tag.endsWith("\uE010")) return null;
         int br = tag.indexOf("] ");
         if (br >= 0) tag = tag.substring(br + 2);
         int sp = tag.lastIndexOf(' ');

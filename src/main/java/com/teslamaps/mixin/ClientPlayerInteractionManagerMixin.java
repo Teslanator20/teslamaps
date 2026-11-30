@@ -81,7 +81,7 @@ public class ClientPlayerInteractionManagerMixin {
         }
         BlockState state = mc.level.getBlockState(pos);
         Block block = state.getBlock();
-        com.teslamaps.features.KingRelics.onUseBlock(state, hand);
+        com.teslamaps.features.KingRelics.onUseBlock(pos, state, hand);
         com.teslamaps.dungeon.puzzle.BoulderSolver.onBlockInteract(pos);
 
         if (state.is(Blocks.JUKEBOX)) com.teslamaps.features.mining.MiningEvents.onJukeboxClick(pos);

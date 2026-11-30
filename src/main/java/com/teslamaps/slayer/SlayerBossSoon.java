@@ -31,7 +31,7 @@ public final class SlayerBossSoon {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Boss Spawn Soon Warning", () -> c.slayerBossSoon, v -> c.slayerBossSoon = v)
-                            .desc("Title, beep and chat \"Slayer boss soon!\" once the quest progress passes the percentage below")
+                            .desc("Title, beep and chat when quest progress passes the percentage")
                             .tags("slayer", "boss", "soon", "warning");
                     b.slider("  Warn At (%)", 50, 99, () -> (float) c.slayerBossSoonPercent, v -> c.slayerBossSoonPercent = Math.round(v), 0);
                     b.toggle("  Repeat On Every Kill", () -> c.slayerBossSoonRepeat, v -> c.slayerBossSoonRepeat = v);

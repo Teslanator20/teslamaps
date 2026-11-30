@@ -96,13 +96,12 @@ public final class HoppityEventStats {
                     TeslaMapsConfig c = cfg();
                     b.label("Hoppity's Hunt");
                     b.toggle("Hoppity Live Stats", () -> c.hoppityLiveStats, v -> c.hoppityLiveStats = v)
-                            .desc("Eggs per meal, new/duplicate rabbits, strays and chocolate of this Hoppity year (/tmap gui).");
+                            .desc("Eggs, new/duplicate rabbits and chocolate this year (/tmap gui)");
                     b.toggle("  Show Outside The Event", () -> c.hoppityLiveAlways, v -> c.hoppityLiveAlways = v);
                     b.toggle("Hoppity Event Summary", () -> c.hoppityEventSummary, v -> c.hoppityEventSummary = v)
                             .desc("Chat summary when the event ends. Past years: /tmap hoppity <year>");
                     b.toggle("  Server Switch Reminder", () -> c.hoppityCfReminder, v -> c.hoppityCfReminder = v)
-                            .desc("During the hunt, reminds you to switch lobbies and open /cf: Hypixel only updates your "
-                                    + "Chocolate Factory leaderboard position on a server change. The summary shows the rank change")
+                            .desc("Reminds you to switch lobbies and open /cf for leaderboard rank")
                             .tags("hoppity", "leaderboard", "chocolate factory", "lobby");
                     b.slider("    Interval (min)", 1f, 120f, () -> (float) c.hoppityCfReminderInterval,
                             v -> c.hoppityCfReminderInterval = Math.round(v), 0);

@@ -52,9 +52,10 @@ public final class HealerFairyEsp {
         EspStyle style = EspStyle.of(cfg().healerFairyStyle);
         List<ArmorStand> out = new ArrayList<>();
         for (ArmorStand as : EntityCache.armorStands()) {
+            ItemStack hand = as.getItemBySlot(EquipmentSlot.MAINHAND);
             ItemStack head = as.getItemBySlot(EquipmentSlot.HEAD);
-            if (head.isEmpty()) continue;
-            if (!HEADS.computeIfAbsent(head, SoulweaverHider::isHealerFairy)) continue;
+            boolean inHand = !hand.isEmpty() && HEADS.computeIfAbsent(hand, SoulweaverHider::isHealerFairy);
+            if (!inHand && (head.isEmpty() || !HEADS.computeIfAbsent(head, SoulweaverHider::isHealerFairy))) continue;
             out.add(as);
             style.tickEntity(as);
         }

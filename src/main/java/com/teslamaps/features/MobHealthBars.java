@@ -54,11 +54,11 @@ public final class MobHealthBars {
                     TeslaMapsConfig c = b.config();
                     b.label("Mob Health Bars");
                     b.toggle("Mob Health Bars", () -> c.mobHealthBars, v -> c.mobHealthBars = v)
-                            .desc("A bar under every mob nametag with a health value, colored full / half / empty")
+                            .desc("A health bar under mob nametags")
                             .tags("health", "hp", "bar", "nametag");
                     b.toggle("  Hide At Full Health", () -> c.mobHealthBarsHideFull, v -> c.mobHealthBarsHideFull = v);
                     b.toggle("  Mobs Without Max HP", () -> c.mobHealthBarsHealthOnly, v -> c.mobHealthBarsHealthOnly = v)
-                            .desc("Tags showing only \"a❤\": the first value seen counts as full");
+                            .desc("Tags with only \"a❤\": first value seen counts as full");
                     b.slider("  Bar Size", 0.5f, 3f, () -> c.mobHealthBarsScale, v -> c.mobHealthBarsScale = v, 1);
                     b.color("  Full Color", () -> c.colorHealthBarFull, v -> c.colorHealthBarFull = v);
                     b.color("  Half Color", () -> c.colorHealthBarHalf, v -> c.colorHealthBarHalf = v);

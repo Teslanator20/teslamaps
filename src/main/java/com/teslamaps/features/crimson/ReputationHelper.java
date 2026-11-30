@@ -65,7 +65,7 @@ public final class ReputationHelper {
     private static final Pattern TAB_QUEST = Pattern.compile("^\\s*([✖✔]) (.+?)(?: x(\\d+))?$");
     private static final Pattern COMPLETED = Pattern.compile("^You completed your (\\w+) quest! Visit the Town Board to claim the rewards.*");
     private static final Pattern KUUDRA_QUEST = Pattern.compile("^Kill Kuudra (\\w+) Tier$");
-    private static final Pattern TROPHY = Pattern.compile("TROPHY \\w+! You caught an? (.+?) (BRONZE|SILVER|GOLD|DIAMOND)!");
+    private static final Pattern TROPHY = Pattern.compile("TROPHY \\w+! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)(?: x(\\d+))?!");
     private static final Pattern MINI_AMOUNT = Pattern.compile("miniboss (\\d)");
     private static final String[] MINIBOSSES = {"Bladesoul", "Mage Outlaw", "Barbarian Duke X", "Ashfang", "Magma Boss"};
     private static final BlockPos[] MINI_POS = {new BlockPos(-295, 82, -518), new BlockPos(-181, 106, -860),
@@ -115,12 +115,12 @@ public final class ReputationHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Reputation Helper");
                     b.toggle("Reputation Helper", () -> c.crimsonRepHelper, v -> c.crimsonRepHelper = v)
-                            .desc("Daily quests from the Faction Quests tab widget with progress, sack stock for fetch quests, "
-                                    + "daily bosses x/5 and daily Kuudra x/5. Saved per profile. Move it in /tmap gui")
+                            .desc("Daily faction quests with progress, "
+                                    + "bosses and Kuudra x/5")
                             .tags("reputation", "faction", "daily", "quest", "town board", "crimson", "mage", "barbarian");
                     b.toggle("  Hide Done", () -> c.crimsonRepHideDone, v -> { c.crimsonRepHideDone = v; dirty = true; });
                     b.toggle("  Waypoints", () -> c.crimsonRepWaypoints, v -> c.crimsonRepWaypoints = v)
-                            .desc("Quest spots, open minibosses, Kuudra and the Town Board when something is ready");
+                            .desc("Quest spots, minibosses, Kuudra and Town Board when ready");
                     b.toggle("  Only While Key Held", () -> c.crimsonRepHotkeyOnly, v -> c.crimsonRepHotkeyOnly = v)
                             .desc("HUD and waypoints only while the key below is held");
                     b.keybind("    Key", () -> c.crimsonRepKey, v -> c.crimsonRepKey = v);
@@ -285,7 +285,7 @@ public final class ReputationHelper {
         if (t.contains("TROPHY")) {
             Matcher m = TROPHY.matcher(t);
             Quest q = quest("FISHING");
-            if (m.find() && q != null && q.state.equals("ACCEPTED") && q.name.equals(m.group(1))) progress(q, q.have + 1);
+            if (m.find() && q != null && q.state.equals("ACCEPTED") && q.name.equals(m.group(1))) progress(q, q.have + (m.group(3) == null ? 1 : Integer.parseInt(m.group(3))));
         }
     }
 

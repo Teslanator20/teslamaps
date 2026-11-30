@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 
 public final class GreatSpook {
 
-    private static final String REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/Events.json";
+    private static final String REPO = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/Events.json";
     private static final Pattern FEAR = Pattern.compile("^\\s*Fear: \\D*([\\d,.]+)");
     private static final Pattern SPEAKING = Pattern.compile("^\\[FEAR] Public Speaking Demon: (?:Speak|Say something interesting) (.+)!$");
     private static final String[] SPEECHES = {
@@ -71,18 +71,17 @@ public final class GreatSpook {
                     TeslaMapsConfig c = b.config();
                     b.label("The Great Spook");
                     b.toggle("Quick Maths Solver", () -> c.primalFearMathSolver, v -> c.primalFearMathSolver = v)
-                            .desc("Answers the QUICK MATHS! Primal Fear in chat with a clickable [Click to send] that sends /ac <answer>.")
+                            .desc("Clickable chat answer for the Quick Maths fear")
                             .tags("primal", "fear", "spook", "math", "solver");
                     b.toggle("Public Speaking Solver", () -> c.primalFearSpeakingSolver, v -> c.primalFearSpeakingSolver = v)
-                            .desc("For the Public Speaking Demon: a clickable chat line that sends a random sentence to /ac.")
+                            .desc("Clickable chat line for the Public Speaking Demon")
                             .tags("primal", "fear", "spook", "speaking", "solver");
                     b.toggle("Primal Fear Timer", () -> c.primalFearTimer, v -> c.primalFearTimer = v)
-                            .desc("HUD with the time until the next Primal Fear can spawn (6 min minus 3s per Fear). "
-                                    + "Needs the Fear stat in the tab list Stats widget. Move it in /tmap gui.")
+                            .desc("Time until the next Primal Fear can spawn")
                             .tags("primal", "fear", "spook", "cooldown");
                     b.toggle("  Show Fear Stat", () -> c.primalFearShowFear, v -> c.primalFearShowFear = v);
                     b.toggle("Primal Fear Ready Sound", () -> c.primalFearPling, v -> c.primalFearPling = v)
-                            .desc("Pling when the Primal Fear cooldown runs out, also with the HUD off.");
+                            .desc("Pling when the Primal Fear cooldown runs out, also with the HUD off");
                 });
     }
 

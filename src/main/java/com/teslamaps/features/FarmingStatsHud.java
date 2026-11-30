@@ -54,7 +54,7 @@ public final class FarmingStatsHud {
                 .config("Garden", b -> {
                     b.label("Farming HUD");
                     b.toggle("Farming HUD", () -> cfg().farmingStatsHud, v -> cfg().farmingStatsHud = v)
-                            .desc("Cultivating counter, crops per minute from the tool counter and a Jacob contest estimate. Move it in /tmap gui.")
+                            .desc("Tool counter, crops per minute and contest estimate")
                             .tags("cultivating", "counter", "contest", "jacob");
                     b.toggle("  Tool Counter", () -> cfg().farmingStatsCounter, v -> cfg().farmingStatsCounter = v);
                     b.toggle("  Crops Per Minute", () -> cfg().farmingStatsCropsMin, v -> cfg().farmingStatsCropsMin = v);

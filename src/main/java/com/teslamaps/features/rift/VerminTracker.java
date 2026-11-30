@@ -53,7 +53,7 @@ public final class VerminTracker {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Vermin Tracker", () -> c.riftVerminTracker, v -> c.riftVerminTracker = v)
-                            .desc("Counts vacuumed Silverfish, Spiders and Flies; opening the Vermin Bin syncs the totals. Move it in /tmap gui.")
+                            .desc("Counts vacuumed vermin; the Vermin Bin syncs totals")
                             .tags("vermin", "vacuum", "turbomax", "west village", "silverfish", "fly", "spider");
                     b.toggle("  Show Outside West Village", () -> c.riftVerminOutsideVillage, v -> c.riftVerminOutsideVillage = v);
                     b.toggle("  Show Without Vacuum", () -> c.riftVerminWithoutVacuum, v -> c.riftVerminWithoutVacuum = v)

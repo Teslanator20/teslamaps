@@ -41,7 +41,7 @@ public final class VisitorRewardGuard {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Visitor Accept/Refuse Guard", () -> c.visitorRewardGuard, v -> c.visitorRewardGuard = v)
-                            .desc("Blocks Refuse Offer (or Accept Offer) by the rules below: the blocked button is greyed out, the other one outlined, the tooltip says why. Hold the bypass key to click anyway.")
+                            .desc("Blocks Accept or Refuse by the rules below, bypass key overrides")
                             .tags("visitor", "refuse", "accept", "rare reward", "protect");
                     b.toggle("  Block Refusing Rare Rewards", () -> c.visitorGuardRare, v -> c.visitorGuardRare = v);
                     b.toggle("  Block Refusing Never-Accepted Visitors", () -> c.visitorGuardNew, v -> c.visitorGuardNew = v);

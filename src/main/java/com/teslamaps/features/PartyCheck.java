@@ -113,13 +113,13 @@ public final class PartyCheck {
             JsonElement members = g.get("members");
             int count = members != null && members.isJsonArray() ? members.getAsJsonArray().size() : 0;
             sb.append("\n §7Members: §f").append(count);
-            if (g.has("exp")) sb.append("\n §7Guild EXP: §f").append(String.format("%,d", g.get("exp").getAsLong()));
+            if (g.has("exp")) sb.append("\n §7Guild EXP: §f").append(String.format(java.util.Locale.ROOT, "%,d", g.get("exp").getAsLong()));
             if (g.has("created")) sb.append("\n §7Created: §f").append(date(g.get("created").getAsLong()));
             JsonObject me = member(g, name);
             if (me != null) {
                 sb.append("\n §7").append(name).append(": §f").append(str(me, "rank"));
                 if (me.has("joined")) sb.append(" §7since §f").append(date(me.get("joined").getAsLong()));
-                sb.append(" §7| weekly GXP §f").append(String.format("%,d", weekly(me)));
+                sb.append(" §7| weekly GXP §f").append(String.format(java.util.Locale.ROOT, "%,d", weekly(me)));
             }
             say(sb.toString());
         }).exceptionally(e -> { say(P + "§cGuild lookup failed"); return null; });
@@ -141,12 +141,12 @@ public final class PartyCheck {
                 JsonObject m = list.get(i);
                 String n = HypixelApi.uuidToName(str(m, "uuid"));
                 sb.append("\n §7").append(i + 1).append(". §f").append(n != null ? n : str(m, "uuid").substring(0, 8))
-                        .append(" §8(").append(str(m, "rank")).append(") §a").append(String.format("%,d", weekly(m)));
+                        .append(" §8(").append(str(m, "rank")).append(") §a").append(String.format(java.util.Locale.ROOT, "%,d", weekly(m)));
             }
             JsonObject me = member(g, name);
             if (me != null) {
                 int rank = list.indexOf(me) + 1;
-                sb.append("\n §7").append(name).append(": §e#").append(rank).append(" §a").append(String.format("%,d", weekly(me)));
+                sb.append("\n §7").append(name).append(": §e#").append(rank).append(" §a").append(String.format(java.util.Locale.ROOT, "%,d", weekly(me)));
             }
             say(sb.toString());
         }).exceptionally(e -> { say(P + "§cGuild lookup failed"); return null; });

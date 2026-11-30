@@ -67,7 +67,7 @@ public final class RareCropTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Rare Crops");
                     b.toggle("Rare Crop Tracker", () -> c.rareCropTracker, v -> c.rareCropTracker = v)
-                            .desc("Counts RARE CROP! drops (Cropie, Squash, Fermento, Helianthus, pest crop items) with their value, per session and all time (/tmap gui)")
+                            .desc("Counts RARE CROP! drops with value, session and total")
                             .tags("cropie", "squash", "fermento", "helianthus", "rare crop", "armor drop");
                     b.toggle("  Only With Farming Tool", () -> c.rareCropOnlyWithTool, v -> c.rareCropOnlyWithTool = v);
                     b.toggle("  Hide RARE CROP! Chat", () -> c.rareCropHideChat, v -> c.rareCropHideChat = v)

@@ -35,7 +35,8 @@ public class ObtainedDate {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Obtained Date");
-                    b.toggle("Obtained Date In Tooltip", () -> c.obtainedDate, v -> c.obtainedDate = v);
+                    b.toggle("Obtained Date In Tooltip", () -> c.obtainedDate, v -> c.obtainedDate = v)
+                            .desc("Shows when the item was created");
                     b.info("When the item was created, read from its item data");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

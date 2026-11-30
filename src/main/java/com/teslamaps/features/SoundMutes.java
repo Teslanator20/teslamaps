@@ -13,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 
 public final class SoundMutes {
     private static long backpackOpenMs = 0L;
+    private static long lastChestDiscoverMs = 0L;
     // Skyblocker's MuteEndermenSounds
     private static final java.util.Set<String> ENDERMAN = java.util.Set.of(
             "minecraft:entity.enderman.ambient", "minecraft:entity.enderman.death", "minecraft:entity.enderman.hurt",
@@ -29,7 +30,7 @@ public final class SoundMutes {
         com.teslamaps.registry.Feature.of("HighHeatMute").section("Mining").config("Mining", b -> {
             TeslaMapsConfig c = b.config();
             b.toggle("Mute High Heat Sound", () -> c.muteHighHeat, v -> c.muteHighHeat = v)
-                    .desc("Drops the Crystal Hollows heat warning (low wolf panting) below y 66.")
+                    .desc("Drops the Crystal Hollows heat warning (low wolf panting) below y 66")
                     .tags("heat", "crystal hollows", "wolf", "pant", "mute", "sound");
         });
         com.teslamaps.registry.Feature.of("FishingMutes").section("Fishing").config("Fishing", b -> {
@@ -71,10 +72,17 @@ public final class SoundMutes {
         // SkyHanni's muteVacuum
         if (c.muteVacuum && id.equals("minecraft:entity.wither.shoot") && (com.teslamaps.utils.SkyblockUtils.isInGarden() || com.teslamaps.features.foraging.Foraging.inTorrhus())) return true;
         // SkyHanni's PowderChestTimer muteChestDiscover / muteChestOpen
-        if (c.muteTreasureChest && (id.equals("minecraft:entity.player.levelup") || id.equals("minecraft:block.chest.open"))
-                && approx(s.getPitch(), 1f) && approx(s.getVolume(), 1f) && c.section("Mining")
+        if (c.muteTreasureChest && approx(s.getVolume(), 1f) && c.section("Mining")
                 && com.teslamaps.utils.SkyblockUtils.isInArea("Crystal Hollows")) {
-            if (id.equals("minecraft:entity.player.levelup") ? c.muteTreasureChestDiscover : c.muteTreasureChestOpen) return true;
+            if (id.equals("minecraft:entity.player.levelup") && approx(s.getPitch(), 1f)) {
+                lastChestDiscoverMs = System.currentTimeMillis();
+                if (c.muteTreasureChestDiscover) return true;
+            } else if (c.muteTreasureChestOpen && System.currentTimeMillis() - lastChestDiscoverMs <= 60_000) {
+                if (id.equals("minecraft:block.chest.open") && approx(s.getPitch(), 1f)) return true;
+                if (id.equals("minecraft:entity.experience_orb.pickup")
+                        && (approx(s.getPitch(), 1.4920635f) || approx(s.getPitch(), 0f)
+                        || approx(s.getPitch(), 0.4920635f) || approx(s.getPitch(), 1f))) return true;
+            }
         }
         // SkyHanni's HighHeatSound
         if (c.muteHighHeat && id.equals("minecraft:entity.wolf.pant") && s.getPitch() < 0.55f && mc.player.getY() <= 65

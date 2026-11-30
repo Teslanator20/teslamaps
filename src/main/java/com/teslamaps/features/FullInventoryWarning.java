@@ -26,7 +26,7 @@ public final class FullInventoryWarning {
                 .config("Inventory", b -> {
                     b.label("Full Inventory Warning");
                     b.toggle("Full Inventory Warning", () -> cfg().fullInventoryWarning, v -> cfg().fullInventoryWarning = v)
-                            .desc("Big red title when your inventory runs out of free slots.");
+                            .desc("Big red title when your inventory runs out of free slots");
                     b.slider("  Warn At Free Slots", 0f, 9f,
                             () -> (float) cfg().fullInventorySlots, v -> cfg().fullInventorySlots = Math.round(v), 0);
                     b.toggle("  Play Sound", () -> cfg().fullInventorySound, v -> cfg().fullInventorySound = v);

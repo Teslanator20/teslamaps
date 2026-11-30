@@ -34,6 +34,7 @@ public class ThreeWeirdos {
     private static AABB correctChestBox = null;
     private static String targetNpcName = null;
     private static boolean disabled = false;
+    private static boolean roomDone = false;
     private static long lastSearchTime = 0;
     private static final java.util.Set<BlockPos> clickedChests = new java.util.HashSet<>();
     private static final java.util.Set<String> npcNames = new java.util.LinkedHashSet<>();
@@ -47,6 +48,13 @@ public class ThreeWeirdos {
         if (!TeslaMapsConfig.get().solveThreeWeirdos || disabled) {
             return;
         }
+        roomDone = false;
+        for (com.teslamaps.map.DungeonRoom r : DungeonManager.getGrid().getAllRooms()) {
+            if (!"Three Weirdos".equalsIgnoreCase(r.getName())) continue;
+            var st = r.getCheckmarkState();
+            roomDone = st == com.teslamaps.map.CheckmarkState.WHITE || st == com.teslamaps.map.CheckmarkState.GREEN;
+        }
+        if (roomDone) return;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) {
@@ -68,20 +76,18 @@ public class ThreeWeirdos {
 
         if (!npcNames.isEmpty()) {
             npcBoxes.clear();
-            for (var entity : com.teslamaps.utils.EntityCache.armorStands()) {
-                if (!(entity instanceof ArmorStand as)) continue;
-                String name = ChatFormatting.stripFormatting(as.getName().getString());
-                if (name != null && npcNames.contains(name)) {
-                    npcBoxes.put(name, new AABB(as.getX() - 0.4, as.getY(), as.getZ() - 0.4,
-                            as.getX() + 0.4, as.getY() + 2.0, as.getZ() + 0.4));
-                }
+            for (var entity : mc.level.entitiesForRendering()) {
+                String name = cleanName(entity);
+                if (name == null || !npcNames.contains(name) || npcBoxes.containsKey(name)) continue;
+                npcBoxes.put(name, new AABB(entity.getX() - 0.4, entity.getY(), entity.getZ() - 0.4,
+                        entity.getX() + 0.4, entity.getY() + 2.0, entity.getZ() + 0.4));
             }
         }
     }
 
     public static void render(PoseStack matrices, Vec3 cameraPos) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        if (!c.solveThreeWeirdos) return;
+        if (!c.solveThreeWeirdos || roomDone) return;
 
         try {
             int correct = TeslaMapsConfig.parseColor(c.colorWeirdosCorrect);
@@ -143,27 +149,29 @@ public class ThreeWeirdos {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
 
-        ArmorStand targetNpc = null;
+        net.minecraft.world.entity.Entity targetNpc = null;
         for (var entity : mc.level.entitiesForRendering()) {
-            if (entity instanceof ArmorStand armorStand) {
-                String name = ChatFormatting.stripFormatting(armorStand.getName().getString());
-                if (name != null && name.equals(npcName)) {
-                    targetNpc = armorStand;
-                    break;
-                }
+            if (npcName.equals(cleanName(entity))) {
+                targetNpc = entity;
+                if (entity instanceof ArmorStand) break;
             }
         }
 
         if (targetNpc == null) {
-            TeslaMaps.LOGGER.debug("[ThreeWeirdos] NPC '{}' not found", npcName);
+            if (!warnedMissing) {
+                warnedMissing = true;
+                StringBuilder near = new StringBuilder();
+                for (var e : mc.level.entitiesForRendering()) {
+                    if (e.distanceToSqr(mc.player) > 400) continue;
+                    near.append(e.getType().toShortString()).append("='")
+                            .append(e.getName().getString().replace("§", "&")).append("' ");
+                }
+                TeslaMaps.LOGGER.warn("[ThreeWeirdos] NPC '{}' not found, nearby: {}", npcName, near);
+            }
             return;
         }
 
-        BlockPos npcBlockPos = new BlockPos(
-            (int) Math.floor(targetNpc.getX()),
-            69, // NPCs are always at Y=69 in this puzzle
-            (int) Math.floor(targetNpc.getZ())
-        );
+        BlockPos npcBlockPos = BlockPos.containing(targetNpc.getX(), targetNpc.getY(), targetNpc.getZ());
 
         TeslaMaps.debug("[ThreeWeirdos] Found NPC '{}' at entity pos ({}, {}, {}), block pos {}",
             npcName, targetNpc.getX(), targetNpc.getY(), targetNpc.getZ(), npcBlockPos);
@@ -173,7 +181,7 @@ public class ThreeWeirdos {
 
         for (int dx = -3; dx <= 3; dx++) {
             for (int dz = -3; dz <= 3; dz++) {
-                for (int dy = -1; dy <= 1; dy++) {
+                for (int dy = -3; dy <= 1; dy++) {
                     BlockPos checkPos = npcBlockPos.offset(dx, dy, dz);
                     if (mc.level.getBlockState(checkPos).getBlock() == Blocks.CHEST) {
                         double dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
@@ -229,7 +237,17 @@ public class ThreeWeirdos {
         }
     }
 
+    private static boolean warnedMissing = false;
+
+    private static String cleanName(net.minecraft.world.entity.Entity e) {
+        String n = ChatFormatting.stripFormatting(e.getName().getString());
+        if (n == null) return null;
+        n = n.replaceAll("[\uE000-\uF8FF]", "").trim();
+        return n.isEmpty() ? null : n;
+    }
+
     public static void reset() {
+        warnedMissing = false;
         correctChestPos = null;
         correctChestBox = null;
         targetNpcName = null;

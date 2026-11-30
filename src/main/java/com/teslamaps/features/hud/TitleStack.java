@@ -55,7 +55,7 @@ public final class TitleStack {
                     TeslaMapsConfig c = cfg();
                     b.label("Title Stack");
                     b.toggle("Title Stack", () -> c.titleStack, v -> { c.titleStack = v; ENTRIES.clear(); })
-                            .desc("Titles (server and TeslaMaps alerts) stack with their own timer instead of replacing each other, also over open inventories. Position in /tmap gui.");
+                            .desc("Titles stack with their own timers instead of replacing each other");
                     b.toggle("  Stack Upwards", () -> c.titleStackUp, v -> c.titleStackUp = v);
                     b.toggle("  Clear On World Change", () -> c.titleStackClearOnWorld, v -> c.titleStackClearOnWorld = v);
                 });

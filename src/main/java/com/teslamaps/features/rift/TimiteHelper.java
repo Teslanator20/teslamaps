@@ -59,12 +59,12 @@ public final class TimiteHelper {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Timite Helper", () -> c.riftTimiteHelper, v -> c.riftTimiteHelper = v)
-                            .desc("Mountaintop: helps timing Timite with the Time Gun.")
+                            .desc("Mountaintop: helps timing Timite with the Time Gun")
                             .tags("rift", "timite", "time gun", "mountaintop");
                     b.toggle("  Evolution Timer", () -> c.riftTimiteEvolution, v -> c.riftTimiteEvolution = v)
-                            .desc("Countdown while shooting a blue pane with the Time Gun (2s, 1.8s when double-shooting). Move it in /tmap gui.");
+                            .desc("Countdown while shooting a blue pane with the Time Gun");
                     b.toggle("  Expiry Timer", () -> c.riftTimiteExpiry, v -> c.riftTimiteExpiry = v)
-                            .desc("Tracks blue panes within 15 blocks for 31s, the last 6s show in red above the block.");
+                            .desc("Blue pane expiry timer, red for the last 6s");
                 });
     }
 

@@ -56,7 +56,7 @@ public final class PositionalMessages {
                     TeslaMapsConfig c = cfg();
                     b.label("Positional Messages");
                     b.toggle("Positional Messages", () -> c.posMessages, v -> c.posMessages = v)
-                            .desc("Sends /pc <text> when you walk into a zone. /posmsg add | list | remove | clear");
+                            .desc("Sends /pc text when you enter a zone, see /posmsg");
                     b.toggle("  Only In Dungeons", () -> c.posMessagesOnlyDungeons, v -> c.posMessagesOnlyDungeons = v);
                     b.toggle("  Once Per World", () -> c.posMessagesOncePerWorld, v -> c.posMessagesOncePerWorld = v);
                     b.toggle("  Show Zones", () -> c.posMessagesShow, v -> c.posMessagesShow = v);

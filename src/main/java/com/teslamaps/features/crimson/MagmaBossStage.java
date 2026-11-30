@@ -50,7 +50,7 @@ public final class MagmaBossStage {
                 .config("Crimson Isle", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Magma Boss Stages", () -> c.magmaBossStage, v -> c.magmaBossStage = v)
-                            .desc("Reads the Magma Chamber sidebar (Boss %, Kill the Magmas, Boss Health). Its HP goes onto the Mob Visuals nameplate of the Magma Boss")
+                            .desc("Magma Boss stage from the sidebar, HP on its nameplate")
                             .tags("magma boss", "magma chamber", "sidebar", "hp");
                     b.toggle("  Title On Stage Change", () -> c.magmaBossTitle, v -> c.magmaBossTitle = v);
                     b.toggle("  Stage HUD", () -> c.magmaBossHud, v -> c.magmaBossHud = v)

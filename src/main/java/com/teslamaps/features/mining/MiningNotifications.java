@@ -41,7 +41,7 @@ public final class MiningNotifications {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mining Notifications", () -> c.miningNotify, v -> c.miningNotify = v)
-                            .desc("Title and sound for rare mining events: mineshaft portal, Suspicious Scrap, Golden/Diamond Goblin, Powder Ghast, Titanium, cold, Sky Mall.")
+                            .desc("Titles and sounds for rare mining events")
                             .tags("golden goblin", "diamond goblin", "titanium", "scrap", "powder ghast", "cold", "sky mall", "ascension rope");
                     b.toggle("  Mineshaft Portal", () -> c.miningNotifyMineshaft, v -> c.miningNotifyMineshaft = v);
                     b.toggle("  Suspicious Scrap", () -> c.miningNotifyScrap, v -> c.miningNotifyScrap = v);
@@ -53,7 +53,7 @@ public final class MiningNotifications {
                     b.toggle("  Cold", () -> c.miningNotifyCold, v -> c.miningNotifyCold = v);
                     b.slider("    Cold Threshold", 1, 100, () -> (float) c.miningNotifyColdAt, v -> c.miningNotifyColdAt = Math.round(v), 0);
                     b.toggle("  Ascension Rope Message", () -> c.miningNotifyRope, v -> c.miningNotifyRope = v)
-                            .desc("In a mineshaft at this much cold: a chat line you click to take an Ascension Rope from your sacks");
+                            .desc("Clickable chat line to take an Ascension Rope from sacks");
                     b.slider("    Rope At Cold", 1, 100, () -> (float) c.miningNotifyRopeAt, v -> c.miningNotifyRopeAt = Math.round(v), 0);
                     b.toggle("  Sky Mall Changed", () -> c.miningNotifySkyMall, v -> c.miningNotifySkyMall = v);
                     b.toggle("  Sky Mall Reset Reminder", () -> c.miningNotifySkyMallReset, v -> c.miningNotifySkyMallReset = v)

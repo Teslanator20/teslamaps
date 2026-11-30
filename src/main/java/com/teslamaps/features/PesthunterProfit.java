@@ -50,7 +50,7 @@ public final class PesthunterProfit {
                 .config("Garden", b -> {
                     b.label("Pesthunter Shop");
                     b.toggle("Pesthunter Shop Profit", () -> cfg().pesthunterProfit, v -> cfg().pesthunterProfit = v)
-                            .desc("Pesthunter's Wares: table of item value minus material cost, per pest spent, best first. Hover a row for details and the slot.")
+                            .desc("Pesthunter shop profit per pest spent, best first")
                             .tags("pest", "pesthunter", "phillip", "wares", "profit");
                 });
     }

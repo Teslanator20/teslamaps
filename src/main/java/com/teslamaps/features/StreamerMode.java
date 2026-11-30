@@ -46,7 +46,7 @@ public final class StreamerMode {
                 .config("Hide", b -> {
                     b.label("Streamer Mode");
                     b.toggle("Hide Server ID", () -> cfg().hideServerId, v -> cfg().hideServerId = v)
-                            .desc("Replaces Hypixel server ids (mini123A, m45DE after the scoreboard date, Sending to server...) in all text");
+                            .desc("Replaces server ids like mini123A in all text");
                     b.dropdown("  Replace With", MODES, () -> cfg().hideServerIdMode, v -> {
                         cfg().hideServerIdMode = v;
                         synchronized (RANDOM) { RANDOM.clear(); }

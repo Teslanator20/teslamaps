@@ -18,8 +18,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class KuudraPearls {
 
@@ -52,7 +50,6 @@ public final class KuudraPearls {
                     new BlockPos[]{new BlockPos(-65, 109, -162)}, 0x5555FF),
     };
 
-    private static final Pattern PICKUP = Pattern.compile("\\[\\|+]\\s*(\\d+)%");
     private static final double GRAV = 0.05, E_VEL = 1.67;
     private static final long THROW_AT_MS = 4250;
 
@@ -85,7 +82,7 @@ public final class KuudraPearls {
                     TeslaMapsConfig c = cfg();
                     b.label("Pearls");
                     b.toggle("Kuudra Pearl Waypoints", () -> c.kuuPearlSpots, v -> c.kuuPearlSpots = v)
-                            .desc("Supply phase: pearl start spots and lineup blocks per drop-off, colored per supply");
+                            .desc("Supply phase pearl spots and lineup blocks");
                     b.toggle("  Preset Lineups", () -> c.kuuPearlPresets, v -> c.kuuPearlPresets = v);
                     b.toggle("  Only Closest", () -> c.kuuPearlClosest, v -> c.kuuPearlClosest = v)
                             .desc("Only the lineup set nearest to you");
@@ -93,10 +90,10 @@ public final class KuudraPearls {
                             .desc("Aim points for the high and the flat throw from where you stand");
                     b.color("    Dynamic Color", () -> c.kuuPearlDynamicColor, v -> c.kuuPearlDynamicColor = v);
                     b.toggle("    Throw Timer", () -> c.kuuPearlTimer, v -> c.kuuPearlTimer = v)
-                            .desc("Time left until the throw lands as the pickup finishes, from the pickup bar title");
+                            .desc("Time left until the throw lands");
                     b.slider("    Timer Offset (ms)", -500f, 500f, () -> c.kuuPearlTimerOffset, v -> c.kuuPearlTimerOffset = v, 0);
                     b.toggle("Pearls Ignore Block Clicks", () -> c.kuuPearlInteract, v -> c.kuuPearlInteract = v).cheat()
-                            .desc("Right-clicking a block with an Ender Pearl throws the pearl instead of using the block (supply phase)");
+                            .desc("Ender Pearls throw instead of clicking blocks, supply phase");
                     b.toggle("  Everywhere", () -> c.kuuPearlInteractEverywhere, v -> c.kuuPearlInteractEverywhere = v)
                             .desc("Not only in the Kuudra supply phase");
                 });
@@ -115,21 +112,16 @@ public final class KuudraPearls {
     public static void onTitle(net.minecraft.network.chat.Component title) {
         TeslaMapsConfig c = cfg();
         if (!c.kuuPearlSpots || !c.kuuPearlDynamic || !c.kuuPearlTimer) return;
-        String text = title.getString();
-        if (text.indexOf('[') < 0 || !text.contains("|")) return;
-        Matcher m = PICKUP.matcher(StringUtil.strip(text));
-        if (!m.find()) return;
+        int pct = KuudraSupplyProgress.pickupPercent(title.getString());
+        if (pct < 0) return;
         long now = System.currentTimeMillis();
-        int pct = Integer.parseInt(m.group(1));
         if (pct >= 100) pickupStart = 0;
         else if (pct == 0 && (pickupStart == 0 || now - lastPickupTitle > 750)) pickupStart = now;
         lastPickupTitle = now;
     }
 
     private static void onChat(String raw) {
-        Matcher m = KuudraAlerts.NO_SPOT.matcher(StringUtil.stripTrim(raw));
-        if (!m.matches()) return;
-        String name = KuudraNoPre.canonical(m.group(2));
+        String name = KuudraNoPre.missingSpot(StringUtil.stripTrim(raw));
         if (name != null) missing = Drop.valueOf(name);
     }
 

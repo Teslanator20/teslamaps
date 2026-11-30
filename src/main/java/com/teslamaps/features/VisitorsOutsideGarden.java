@@ -36,7 +36,7 @@ import java.util.concurrent.CompletableFuture;
 public final class VisitorsOutsideGarden {
 
     public static final String[] BLOCK_MODES = {"Don't", "Always", "Only On Bingo"};
-    private static final String URL = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/Garden.json";
+    private static final String URL = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/Garden.json";
 
     private record Visitor(BlockPos pos, String skinOrType) {}
 
@@ -61,10 +61,10 @@ public final class VisitorsOutsideGarden {
                     TeslaMapsConfig c = b.config();
                     b.label("Visitors Elsewhere");
                     b.toggle("Highlight Visitors Outside Garden", () -> c.visitorsOutsideHighlight, v -> c.visitorsOutsideHighlight = v)
-                            .desc("Garden visitor NPCs on other islands (Hub, Park, Mines ...) glow dark red.")
+                            .desc("Garden visitors on other islands glow dark red")
                             .tags("visitor", "npc", "bingo");
                     b.dropdown("  Block Clicking Them", BLOCK_MODES, () -> c.visitorsOutsideBlock, v -> c.visitorsOutsideBlock = v)
-                            .desc("Stops you from talking to a visitor by accident. Sneak to click anyway.");
+                            .desc("Blocks talking to them by accident, sneak to click");
                 });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
                 level.isClientSide() && block(entity) ? InteractionResult.FAIL : InteractionResult.PASS);

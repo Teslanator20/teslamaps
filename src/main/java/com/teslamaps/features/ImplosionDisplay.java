@@ -46,7 +46,7 @@ public final class ImplosionDisplay {
                     TeslaMapsConfig c = b.config();
                     b.label("Wither Blades");
                     b.toggle("Implosion Damage HUD", () -> c.implosionDisplay, v -> c.implosionDisplay = v)
-                            .desc("While a wither blade or Spirit Sceptre is in hand: enemies hit and damage of the last Implosion / Guided Bat. Move it in /tmap gui.")
+                            .desc("Enemies hit and damage of the last Implosion / Guided Bat")
                             .tags("implosion", "hyperion", "spirit sceptre", "damage", "aoe");
                     b.toggle("  Hide Chat Message", () -> c.implosionDisplayHideChat, v -> c.implosionDisplayHideChat = v);
                 });

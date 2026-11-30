@@ -21,7 +21,7 @@ import java.util.regex.Pattern;
 public final class TeammateHealth {
 
     private static final Pattern TEAMMATE = Pattern.compile(
-            "(?:§.)*\\[(?<cls>\\w)] (?:§.)*(?<name>\\w{2,16}) (?:(?:§.)*\\[Lvl?[\\w,.]*]?|(?:§(?<color>.))*(?<health>[\\w,.]+))");
+            "(?:§.)*\\[(?<cls>\\w)] (?:§.)*(?<name>\\w{2,16}) (?:(?:§.)*\\[Lvl?[\\w,.]*]?|(?:§(?<color>.)(?:§.)*)?(?<health>[\\w,.]+))");
 
     private record State(String label, int level) {}
 

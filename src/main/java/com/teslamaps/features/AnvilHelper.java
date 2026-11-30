@@ -40,7 +40,7 @@ public final class AnvilHelper {
                 .config("Inventory", b -> {
                     b.label("Anvil Helper");
                     b.toggle("Anvil Helper", () -> cfg().anvilHelper, v -> cfg().anvilHelper = v)
-                            .desc("Marks inventory items that combine with the one in the anvil, warns on unequal books.");
+                            .desc("Marks items that combine with the one in the anvil");
                     b.toggle("  Mark Matching Items (green)", () -> cfg().anvilHelperMatches, v -> cfg().anvilHelperMatches = v);
                     b.toggle("  Warn On Unequal Books (red)", () -> cfg().anvilHelperMismatch, v -> cfg().anvilHelperMismatch = v);
                 });

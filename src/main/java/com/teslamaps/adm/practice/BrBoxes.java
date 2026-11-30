@@ -136,32 +136,32 @@ public final class BrBoxes {
                 .chat(BrBoxes::onChatLine)
                 .config("ADM Highlight & BR", b -> {
                     b.label("BR Roles");
-                    b.toggle("BR Roles", () -> cfg().admBrRoles, v -> cfg().admBrRoles = v).cheat()
-                            .desc("Boxes that group a room's starred mobs, shown while any of them is alive, through walls. Boxes and roles from undonecoffee.com/brroles (bundled).");
+                    b.toggle("BR Roles", () -> cfg().admBrRoles, v -> cfg().admBrRoles = v).legit()
+                            .desc("Boxes around each room's starred mobs, through walls");
                     b.dropdown("  My Role", MY_ROLES, () -> cfg().admBrMyRole, v -> cfg().admBrMyRole = v)
-                            .desc("Your blood rush role: only your boxes show, numbered in kill order, the next one filled in; your stack once yours are dead. Door shows none. All Boxes (or a role past the number of killers) turns roles off. In master mode the M7 roles are used and your class picks the role (Archer 1, Mage 2, Berserk 3, Tank 4, Healer the door). Party chat (!br 2, !br d) overrides it for a run.");
+                            .desc("Your blood rush role: only your boxes, numbered in kill order");
                     b.dropdown("  Killers", KILLERS, () -> cfg().admBrKillers, v -> cfg().admBrKillers = v)
-                            .desc("How many kill on blood rush, not counting the door runner. Party chat (!3br 2) overrides it for a run.");
+                            .desc("Killers on blood rush, not counting the door runner");
                     b.dropdown("  Door Kills", DOOR_KILLS, () -> cfg().admBrDoorKills, v -> cfg().admBrDoorKills = v)
-                            .desc("When the door runner kills too, with the Doorer kills roles: one more role than Killers (the door runner's, the last), and each room's plan goes by its wither door as well as the door the rush came in by. Never, Always, or After Fairy: only in the rooms the rush reaches after fairy.");
+                            .desc("When the door runner kills too: Never, Always or After Fairy");
                     b.toggle("  Drop Bottom After Fairy", () -> cfg().admBrDropBottom, v -> cfg().admBrDropBottom = v)
-                            .desc("Door Kills After Fairy: once the rush reaches fairy, the killer with the highest role number gets a Clear! alert and leaves the rush to clear. The rest go on with one killer fewer and the door runner killing.");
+                            .desc("After Fairy: last killer gets a Clear! alert and leaves");
                     b.toggle("  Recolor Done Boxes", () -> cfg().admBrRecolorDone, v -> cfg().admBrRecolorDone = v)
-                            .desc("A done box stays up as a normal box in Done Color, its number greyed, instead of disappearing.");
+                            .desc("Done boxes stay up in the Done Color");
                     b.color("  Done Color", () -> cfg().admBrDoneColor, v -> cfg().admBrDoneColor = v)
-                            .desc("Colour of a done box with Recolor Done Boxes on. Its alpha fades the outline; Fill Opacity still sets the faces.");
+                            .desc("Colour of done boxes");
                     b.slider("  Fill Opacity", 0f, 1f, () -> cfg().admBrOpacity, v -> cfg().admBrOpacity = Math.round(v * 100f) / 100f, 2)
-                            .desc("How solid the boxes' faces are. The next of yours to kill is filled in more.");
+                            .desc("How solid the box faces are");
                     b.toggle("  Starred Mobs Spawn", () -> cfg().admBrSpawnMarkers, v -> cfg().admBrSpawnMarkers = v)
-                            .desc("Marks where each starred mob was first seen, flat on the floor in the starred mob colour.");
+                            .desc("Marks where each starred mob was first seen");
                     b.toggle("  All Rooms", () -> cfg().admBrAllRooms, v -> cfg().admBrAllRooms = v)
-                            .desc("Shows boxes in every room. Off, only in rooms the blood rush went through. Edit Mode always shows them.");
+                            .desc("Off: only rooms the rush went through");
                     b.toggle("  Debug", () -> cfg().admBrDebug, v -> cfg().admBrDebug = v)
-                            .desc("Says in chat, for each room the rush comes into: the door it came in by, your role, and the boxes it shows you.");
+                            .desc("Chat line per room: entry door, your role, boxes shown");
                     b.toggle("  Edit Mode", () -> cfg().admBrEditMode, v -> cfg().admBrEditMode = v)
-                            .desc("Box editor with the wand: drop places a box at your feet (or deletes the one you look at), left click / scroll up pushes the selected face out, right click / scroll down pulls it in, sneak moves the whole box up or down. Edits are saved locally.");
+                            .desc("Box editor: drop places or deletes, click or scroll moves faces");
                     b.keybind("    Edit Mode Keybind", () -> cfg().admBrEditKey, v -> cfg().admBrEditKey = v)
-                            .desc("Toggles Edit Mode.");
+                            .desc("Toggles Edit Mode");
                     b.buttonRow(new String[]{"Make Held Item Wand", "Clear Room"}, new Runnable[]{BrBoxes::makeWand, BrBoxes::clearRoom});
                 });
 

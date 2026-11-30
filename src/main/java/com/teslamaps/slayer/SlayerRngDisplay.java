@@ -5,6 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.teslamaps.TeslaMaps;
 import com.teslamaps.config.TeslaMapsConfig;
+import com.teslamaps.features.RngMeterHelper;
 import com.teslamaps.features.hud.TextHud;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
@@ -40,7 +41,6 @@ public final class SlayerRngDisplay {
     }
 
     private static final Pattern STORED = Pattern.compile("^RNG Meter - ([\\d,.kKmM]+) Stored XP$");
-    private static final Pattern PROGRESS = Pattern.compile("([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)$");
     private static final List<String> SAMPLE = List.of("§dWarden Heart §7in §e1,234 §7bosses! §8(12.3%)");
 
     private static final Gson GSON = new Gson();
@@ -76,8 +76,7 @@ public final class SlayerRngDisplay {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Slayer RNG Meter Display", () -> c.slayerRngDisplay, v -> c.slayerRngDisplay = v)
-                            .desc("During a quest: \"<item> in N bosses!\" for the selected RNG Meter drop, and \"RNG Meter dropped at X%\" in chat. "
-                                    + "Open the slayer's RNG Meter menu (/rng) once to read the item. Position in /tmap gui")
+                            .desc("Bosses left until your selected RNG Meter drop")
                             .tags("slayer", "rng", "meter", "bosses");
                     b.toggle("  Warn Without Selected Item", () -> c.slayerRngDisplayWarnEmpty, v -> c.slayerRngDisplayWarnEmpty = v);
                     b.toggle("  Hide RNG Meter Chat Lines", () -> c.slayerRngDisplayHideChat, v -> c.slayerRngDisplayHideChat = v);
@@ -191,10 +190,10 @@ public final class SlayerRngDisplay {
             for (String l : ItemUtil.loreLines(selected)) {
                 String p = l.trim();
                 if (next || p.startsWith("Slayer XP:")) {
-                    Matcher m = PROGRESS.matcher(p);
-                    if (m.find()) {
-                        mt.current = (long) NumberUtil.parseSuffixed(m.group(1).replace(",", ""));
-                        mt.goal = (long) NumberUtil.parseSuffixed(m.group(2).replace(",", ""));
+                    long[] pr = RngMeterHelper.progress(p);
+                    if (pr != null) {
+                        mt.current = pr[0];
+                        mt.goal = pr[1];
                         break;
                     }
                 }

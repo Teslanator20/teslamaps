@@ -21,7 +21,9 @@ public class MiddleClickGui {
 
     private static final List<String> AVOID_GUIS = List.of(
             "Wardrobe", "Drill Anvil", "Anvil", "Storage", "The Hex", "Composter", "Auctions", "Abiphone",
-            "Chest", "Large Chest", "Stats Tuning", "Ender Chest", "Personal Vault", "You    ");
+            "Chest", "Large Chest", "Stats Tuning", "Ender Chest", "Personal Vault", "You    ",
+            "Exp Sharing", "Convert to Dungeon Item", "Upgrade Item", "Enchant Item", "Craft Item", "Brewing Stand",
+            "Beacon", "Pet Sitter", "Offer Pets", "Pet Training", "Loadout ", "Armor Sets", "Equipment Sets");
     private static final Pattern TERMINALS = Pattern.compile(
             "^(Click in order!|Select all the .+? items!|What starts with: '.+?'\\?|Change all to same color!|Correct all the panes!|Click the button on time!)$");
     private static final Set<String> AVOID_ITEMS = Set.of("Reforge Item", "Salvage Items", "Experience Bottles");
@@ -36,7 +38,7 @@ public class MiddleClickGui {
         ItemStack stack = slot.getItem();
         if (stack.isEmpty() || !ItemUtil.skyblockId(stack).isEmpty()) return false;
 
-        String title = StringUtil.stripTrim(cs.getTitle().getString());
+        String title = StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString()));
         if (title.contains(" Minion ") || title.contains("Backpack") || TERMINALS.matcher(title).matches()) return false;
         for (String g : AVOID_GUIS) if (title.startsWith(g)) return false;
         for (String g : c.middleClickGuiBlacklist) if (title.startsWith(g)) return false;

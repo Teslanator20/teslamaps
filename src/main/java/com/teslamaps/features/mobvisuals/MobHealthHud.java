@@ -3,6 +3,7 @@ package com.teslamaps.features.mobvisuals;
 // Ported from Bax's features/combat/ElusiveHealthBar.java + utils/EntityUtils.java
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.CropStats;
+import com.teslamaps.features.fishing.NearbySeaCreatures;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.utils.EntityCache;
@@ -32,7 +33,6 @@ public final class MobHealthHud {
     private static final Pattern STRIP = Pattern.compile("[\\d,.]+[kKmMbB]?\\s*/\\s*[\\d,.]+[kKmMbB]?\\s*[❤♥\\uE010]?");
     private static final Pattern STRIP_ALT = Pattern.compile("[❤♥\\uE010]\\s*[\\d,.]+[kKmMbB]?\\s*/\\s*[\\d,.]+[kKmMbB]?");
     private static final Pattern NON_ALNUM = Pattern.compile("[^a-zA-Z0-9\\s']");
-    private static final int MAX = 5;
     private static final List<String> SAMPLE = List.of("§cInquisitor  §a31.2M§8/§a40M", "§cJawbus  §e21M§8/§e45M");
 
     /** Parsed "cur/max❤" nametag; name is plain, without level and health. */
@@ -91,30 +91,41 @@ public final class MobHealthHud {
             Parsed p = cache.get(s.getId());
             if (p == null || p.src != name) {
                 String raw = name.getString();
-                if (raw.indexOf('❤') < 0 && raw.indexOf('♥') < 0 && raw.indexOf('') < 0) continue;
+                if (raw.indexOf('❤') < 0 && raw.indexOf('♥') < 0 && raw.indexOf('\uE010') < 0) continue;
                 String clean = StringUtil.strip(raw);
                 double[] hp = parseHealth(clean);
                 if (hp == null) continue;
                 p = new Parsed(name, parseName(clean), hp[0], hp[1]);
             }
             next.put(s.getId(), p);
-            if (p.cur > 0 && matches(tracked, p.name)) hits.add(s);
+            if (p.cur > 0 && (matches(tracked, p.name) || seaCreature(c, s.getId()) != null)) hits.add(s);
         }
         cache = next;
         hits.sort((a, b) -> Double.compare(a.distanceToSqr(mc.player), b.distanceToSqr(mc.player)));
-        List<String> out = new ArrayList<>(MAX);
+        int max = Math.max(1, c.mobHealthHudLimit);
+        List<String> out = new ArrayList<>(max);
         int w = 0;
         for (ArmorStand s : hits) {
             Parsed p = next.get(s.getId());
             double pct = p.cur / p.max;
             String col = pct > 0.5 ? "§a" : pct > 0.25 ? "§e" : "§c";
-            String l = "§c" + p.name + "  " + col + NumberUtil.formatSuffixed(p.cur) + "§8/" + col + NumberUtil.formatSuffixed(p.max);
+            String sea = seaCreature(c, s.getId());
+            String name = sea != null && NearbySeaCreatures.own(s.getId()) ? "§a" + p.name : "§c" + p.name;
+            String l = name + "  " + col + NumberUtil.formatSuffixed(p.cur) + "§8/" + col + NumberUtil.formatSuffixed(p.max);
             out.add(l);
             w = Math.max(w, mc.font.width(l));
-            if (out.size() >= MAX) break;
+            if (out.size() >= max) break;
         }
         linesW = w + 8;
         lines = out;
+    }
+
+    // sea creature preset: name from the fishing tracker, own = green
+    private static String seaCreature(TeslaMapsConfig c, int id) {
+        if (!c.mobHealthHudSeaCreatures) return null;
+        String sea = NearbySeaCreatures.seaCreature(id);
+        if (sea == null || (c.seaCreatureHealthRareOnly && !NearbySeaCreatures.countsRare(sea))) return null;
+        return sea;
     }
 
     private static boolean matches(List<String> tracked, String name) {

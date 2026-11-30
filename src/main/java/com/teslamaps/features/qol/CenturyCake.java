@@ -69,10 +69,10 @@ public class CenturyCake {
                 .config("Timers", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Century Cake Timer", () -> c.centuryCakeTimer, v -> c.centuryCakeTimer = v)
-                            .desc("HUD countdown until your first Century Cake buff runs out, move it in /tmap gui.");
+                            .desc("Countdown until your first Century Cake buff ends");
                     b.toggle("  Only When Expired", () -> c.centuryCakeOnlyExpired, v -> c.centuryCakeOnlyExpired = v);
                     b.toggle("Century Cake Glow", () -> c.centuryCakeGlow, v -> c.centuryCakeGlow = v)
-                            .desc("On your Private Island, cakes whose buff ran out (or was never eaten) glow.");
+                            .desc("Cakes with an expired buff glow on your island");
                     b.color("  Ready Color", () -> c.colorCenturyCakeReady, v -> c.colorCenturyCakeReady = v);
                 });
     }

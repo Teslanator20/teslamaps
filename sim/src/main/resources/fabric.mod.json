@@ -1,0 +1,22 @@
+{
+    "schemaVersion": 1,
+    "id": "teslamaps-sim",
+    "version": "${version}",
+    "name": "TeslaMaps Simulator",
+    "description": "Dungeon simulator (ADS) for TeslaMaps: F7 boss and clear practice in singleplayer",
+    "authors": ["Tesla"],
+    "license": "GPL-3.0-or-later",
+    "contact": {},
+    "environment": "client",
+    "entrypoints": {
+        "teslamaps-sim": ["com.teslamaps.adm.sim.SimMod"]
+    },
+    "mixins": ["teslamaps-adm-sim.mixins.json"],
+    "depends": {
+        "fabricloader": ">=${loader_version}",
+        "minecraft": "~${minecraft_version}",
+        "java": ">=25",
+        "fabric-api": "*",
+        "teslamaps": ">=${version}"
+    }
+}

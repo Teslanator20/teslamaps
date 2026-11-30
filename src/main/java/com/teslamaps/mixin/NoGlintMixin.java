@@ -14,7 +14,7 @@ public class NoGlintMixin {
     private void teslamaps$noGlint(CallbackInfoReturnable<Boolean> cir) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         boolean colors = c.customGlintColors && !c.customGlintColor.isEmpty();
-        boolean hideAll = c.noEnchantGlint && !c.noEnchantGlintArmorOnly;
+        boolean hideAll = c.noEnchantGlint && !c.noEnchantGlintArmorOnly && !inTerminal();
         if (!hideAll && !colors) {
             if (c.forceEnchantGlint && com.teslamaps.features.RenderHiders.forceGlint((ItemStack) (Object) this)) cir.setReturnValue(true);
             return;
@@ -31,5 +31,12 @@ public class NoGlintMixin {
             }
         }
         if (hideAll) cir.setReturnValue(false);
+    }
+
+    // terminals mark clicked items with glint
+    private static boolean inTerminal() {
+        if (com.teslamaps.dungeon.terminals.TerminalUtils.getCurrentTerm() != null) return true;
+        var mc = net.minecraft.client.Minecraft.getInstance();
+        return mc != null && mc.gui != null && mc.gui.screen() instanceof com.teslamaps.dungeon.termsim.TermSimGUI;
     }
 }

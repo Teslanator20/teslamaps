@@ -39,7 +39,7 @@ public final class SlayerSpawnHiders {
     static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("Hide Slayer Spawn Particles", () -> c.hideSlayerSpawnParticles, v -> c.hideSlayerSpawnParticles = v)
-                .desc("With a slayer quest in its area: drops spawn particles within 5 blocks of mobs that just died")
+                .desc("On a slayer quest: hides particles near freshly dead mobs")
                 .tags("slayer", "particles", "spawn", "lag");
         b.toggle("  White (Enchant)", () -> c.hideSlayerParticlesEnchant, v -> c.hideSlayerParticlesEnchant = v);
         b.toggle("  Purple (Witch)", () -> c.hideSlayerParticlesWitch, v -> c.hideSlayerParticlesWitch = v);

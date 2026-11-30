@@ -49,13 +49,13 @@ public final class GardenSafety {
                     TeslaMapsConfig c = b.config();
                     b.label("Garden Extras");
                     b.toggle("Mute Composter", () -> c.gardenMuteComposter, v -> c.gardenMuteComposter = v)
-                            .desc("Silences the composter's piston, water, growl and plop sounds while in the Garden.")
+                            .desc("Mutes composter sounds in the Garden")
                             .tags("composter", "sound", "mute");
                     b.toggle("Confirm Deleting Plot Presets", () -> c.plotPresetWarning, v -> c.plotPresetWarning = v)
-                            .desc("Plot Modification menus: the right click that deletes a preset has to be done twice within 3 seconds.")
+                            .desc("Deleting a plot preset needs a second right click")
                             .tags("preset", "plot", "delete", "protect");
                     b.toggle("Sprayonator Cooldown Bar", () -> c.sprayonatorCooldownBar, v -> c.sprayonatorCooldownBar = v)
-                            .desc("The Sprayonator's durability bar shows its cooldown after spraying a plot.")
+                            .desc("Sprayonator durability bar shows its cooldown")
                             .tags("sprayonator", "spray", "cooldown", "durability");
                 });
     }

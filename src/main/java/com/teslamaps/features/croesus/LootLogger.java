@@ -324,11 +324,7 @@ public final class LootLogger {
     }
 
     private static String fmt(double v) {
-        double a = Math.abs(v);
-        if (a >= 1_000_000_000) return String.format(Locale.US, "%.2fB", v / 1_000_000_000);
-        if (a >= 1_000_000) return String.format(Locale.US, "%.2fM", v / 1_000_000);
-        if (a >= 1_000) return String.format(Locale.US, "%.1fk", v / 1_000);
-        return String.format(Locale.US, "%.0f", v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static double parse(String s) {

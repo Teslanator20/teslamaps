@@ -231,7 +231,7 @@ public final class HudEditElement {
     }
 
     public String title() {
-        return plainLabel ? label : String.format("%s (%.1fx)", label, scale());
+        return plainLabel ? label : String.format(java.util.Locale.ROOT, "%s (%.1fx)", label, scale());
     }
 
     // GUI-005: edge anchors + render clamp, applied as an offset; the stored position never changes
@@ -295,7 +295,7 @@ public final class HudEditElement {
             java.util.Map.entry("charmedvisitors", "charmedVisitor"), java.util.Map.entry("feastseason", "feastSeason"),
             java.util.Map.entry("safari", "safariHud"), java.util.Map.entry("hotfperks", "hotfPerkDisplay"),
             java.util.Map.entry("lasso", "lassoDisplay"), java.util.Map.entry("lather", "latherOverlay"),
-            java.util.Map.entry("contesttimers", "contestTimer"), java.util.Map.entry("deployables", "deployable"),
+            java.util.Map.entry("deployables", "deployable"),
             java.util.Map.entry("dragontimer", "witherDragonHud"),
             java.util.Map.entry("perfhud", "perfHud"));
 

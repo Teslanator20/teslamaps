@@ -54,8 +54,7 @@ public final class CoralFishHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Coral Fish");
                     b.toggle("Coral Fish Helper", () -> c.coralFishHelper, v -> c.coralFishHelper = v)
-                            .desc("In Galatea's \"Fish Family\" menu: list of the fish you still miss, cheapest lowest BIN first. "
-                                    + "Click a row for /ahs, scroll with the wheel, the container search bar filters the list.")
+                            .desc("Fish Family menu: missing fish by lowest BIN, click for /ahs")
                             .tags("coral", "fish family", "galatea", "the fish", "lowest bin");
                 });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {

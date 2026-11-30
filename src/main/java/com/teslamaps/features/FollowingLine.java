@@ -34,7 +34,7 @@ public final class FollowingLine {
                     TeslaMapsConfig c = cfg();
                     b.label("Walked Path Trail");
                     b.toggle("Walked Path Trail", () -> c.followingLine, v -> c.followingLine = v)
-                            .desc("Draws a line along the path you walked. It gets thinner with age and fades out.");
+                            .desc("Line along your walked path that fades with age");
                     b.color("  Color", () -> c.followingLineColor, v -> c.followingLineColor = v);
                     b.slider("  Width", 1f, 10f, () -> c.followingLineWidth, v -> c.followingLineWidth = v, 1);
                     b.slider("  Seconds Alive", 1f, 120f, () -> (float) c.followingLineSeconds, v -> c.followingLineSeconds = Math.round(v), 0);

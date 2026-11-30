@@ -14,16 +14,16 @@ public final class InventoryCategory {
         b.label("Container Helpers");
         b.toggle("Salvage Helper", () -> config.salvageHelper, v -> config.salvageHelper = v);
         b.toggle("  Block Unsalvageable Items", () -> config.salvageBlockOthers, v -> config.salvageBlockOthers = v).fresh()
-                .desc("Salvage menu: clicks on inventory items without a base stat boost do nothing. Hold ctrl to override.");
+                .desc("Blocks salvaging gear with no stat boost, ctrl overrides");
         b.toggle("Salvage: Mark Undonated Museum Items", () -> config.salvageMuseumGuard, v -> config.salvageMuseumGuard = v).fresh()
-                .desc("Salvage menu: items the museum still wants get a red background (museum API data).");
+                .desc("Red background on items the museum still needs");
         b.toggle("  Block Salvaging Them", () -> config.salvageMuseumBlock, v -> config.salvageMuseumBlock = v).fresh()
-                .desc("Clicking such an item plays an anvil sound instead. Hold ctrl to override.");
+                .desc("Anvil sound instead of salvaging, ctrl overrides");
         b.toggle("Sellable Items Highlighter", () -> config.sellableHighlighter, v -> config.sellableHighlighter = v);
         b.toggle("  More Junk + Trades Menu", () -> config.sellableExtended, v -> config.sellableExtended = v);
         b.color("  Sellable Color", () -> config.colorSellable, v -> config.colorSellable = v);
         b.toggle("  Trash Highlighter (every menu)", () -> config.trashHighlighter, v -> config.trashHighlighter = v).fresh()
-                .desc("Marks items matching your own trash filter list in every container, inventory included.");
+                .desc("Marks items from your trash filter list in every menu");
         b.button("    Edit Trash Filters",
                 () -> Minecraft.getInstance().gui.setScreen(new TrashFilterScreen(Minecraft.getInstance().gui.screen()))).fresh();
         b.color("    Trash Color", () -> config.colorTrash, v -> config.colorTrash = v).fresh();
@@ -32,7 +32,7 @@ public final class InventoryCategory {
         b.dropdown("  Ophelia Potion Lock", com.teslamaps.features.OpheliaPotLock.LEVELS,
                 () -> config.opheliaPotLock, v -> config.opheliaPotLock = v).fresh();
         b.info("  Ophelia: only this Dungeon Potion can be bought, other shop clicks are blocked").fresh();
-        b.toggle("Stat Boost Quality Highlight", () -> config.salvageQuality, v -> config.salvageQuality = v);
+        b.toggle("Stat Boost Quality Highlight", () -> config.salvageQuality, v -> config.salvageQuality = v).desc("Colors dungeon gear by base stat boost quality");
         b.info("Dungeon gear in any menu: below 50% vs perfect 50% base stat boost");
         b.color("  Below 50% Color", () -> config.colorStatBoostLow, v -> config.colorStatBoostLow = v);
         b.color("  50% Color", () -> config.colorStatBoostMax, v -> config.colorStatBoostMax = v);
@@ -42,60 +42,62 @@ public final class InventoryCategory {
         b.info("Open your Abiphone once so Abicases count its contacts").fresh();
         b.toggle("Show Selected Pet", () -> config.showSelectedPet, v -> config.showSelectedPet = v);
         b.toggle("Mark Disabled Potion Effects", () -> config.highlightDisabledPotions, v -> config.highlightDisabledPotions = v).fresh()
-                .desc("Toggle Potion Effects menu: disabled effects get a red background.");
+                .desc("Toggle Potion Effects menu: disabled effects get a red background");
         b.toggle("Bingo Card Tips", () -> config.bingoCardTips, v -> config.bingoCardTips = v).fresh()
-                .desc("Bingo Card goals tinted by difficulty, tooltip shows the difficulty, a guide and who found it.");
+                .desc("Goals tinted by difficulty, tooltip with guide");
         b.toggle("  Skip Finished Goals", () -> config.bingoHideDoneDifficulty, v -> config.bingoHideDoneDifficulty = v).fresh();
         b.toggle("Bingo Card Display", () -> config.bingoCardDisplay, v -> config.bingoCardDisplay = v).fresh()
-                .desc("Bingo profile: HUD with the open personal and community goals from /bingo. Move it in /tmap gui.");
+                .desc("Bingo HUD with open goals from /bingo, move in /tmap gui");
         b.toggle("  Hide Community Goals", () -> config.bingoHideCommunity, v -> config.bingoHideCommunity = v).fresh();
         b.toggle("  Next Hint Timer", () -> config.bingoNextHint, v -> config.bingoNextHint = v).fresh();
         b.toggle("  Community % Change in Chat", () -> config.bingoCommunityChange, v -> config.bingoCommunityChange = v).fresh();
         b.toggle("  Sneak Quick Toggle", () -> config.bingoQuickToggle, v -> config.bingoQuickToggle = v).fresh()
-                .desc("Sneak with the SkyBlock Menu item in hand: full card, step helper only, hidden.");
+                .desc("Sneak with SkyBlock Menu: full, steps only, hidden");
         b.toggle("  Next Step Helper", () -> config.bingoStepHelper, v -> config.bingoStepHelper = v).fresh()
-                .desc("Breaks goals into steps (islands, skills, items) and shows what to do next");
-        b.toggle("Pet Menu Shift Right-Click", () -> config.petShiftTakeOut, v -> config.petShiftTakeOut = v);
+                .desc("Splits goals into steps, shows what to do next");
+        b.toggle("Pet Menu Shift Right-Click", () -> config.petShiftTakeOut, v -> config.petShiftTakeOut = v).desc("Pets menu right-click needs shift held");
         b.info("Pets menu: right-click only works with shift held");
         b.toggle("Middle-Click Menu Buttons", () -> config.middleClickGui, v -> config.middleClickGui = v).fresh()
-                .desc("SkyBlock menus: a left-click on a menu button is sent as a middle-click, so nothing sticks to the cursor. Hold Ctrl for a normal click.");
+                .desc("Left-click on menu buttons is sent as middle-click");
         b.keybind("  Blacklist Menu Key", () -> config.middleClickGuiBlacklistKey, v -> config.middleClickGuiBlacklistKey = v).fresh();
         b.info("  Press it in a menu to add or remove that menu from the blacklist").fresh();
         b.button("  Clear Blacklist", () -> { config.middleClickGuiBlacklist.clear(); TeslaMapsConfig.save(); }).fresh();
-        b.toggle("Page Keybinds (A/D, W/S)", () -> config.pageKeybinds, v -> config.pageKeybinds = v);
+        b.toggle("Page Keybinds (A/D, W/S)", () -> config.pageKeybinds, v -> config.pageKeybinds = v).desc("A/D flip pages, W/S scroll in menus");
         b.info("A/D = Previous/Next Page, W/S = Scroll Up/Down");
         b.toggle("  Mouse Wheel Pages", () -> config.pageScrollWheel, v -> config.pageScrollWheel = v).fresh()
-                .desc("Wheel clicks Next/Previous Page and Scroll Up/Down. Off in plain chests, hold Shift over an item.");
+                .desc("Wheel flips menu pages, shift over an item scrolls normally");
         b.toggle("    Invert Wheel", () -> config.pageScrollInvert, v -> config.pageScrollInvert = v).fresh();
         b.toggle("Ignore Filler Items", () -> config.hideFillerItems, v -> config.hideFillerItems = v).fresh()
-                .desc("No tooltip on blank glass panes, no clicks on fillers and locked backpack slots (off in dungeons and experiments)");
+                .desc("No tooltip or clicks on glass-pane fillers and locked slots");
         b.toggle("Enter Confirms Signs", () -> config.signEnterKey, v -> config.signEnterKey = v);
         b.toggle("  Shift+Enter = New Line", () -> config.signEnterShiftNewline, v -> config.signEnterShiftNewline = v).fresh();
-        b.toggle("No Cursor Reset", () -> config.noCursorReset, v -> config.noCursorReset = v);
+        b.toggle("No Cursor Reset", () -> config.noCursorReset, v -> config.noCursorReset = v).desc("Cursor keeps its position when a menu reopens");
+        b.toggle("  Only In Storage Overlay", () -> config.noCursorResetStorageOnly, v -> config.noCursorResetStorageOnly = v)
+                .desc("Other menus centre the cursor as usual");
         b.slider("  Hold Time (s)", 0.5f, 30f,
                 () -> config.noCursorResetHold, v -> config.noCursorResetHold = v);
         b.toggle("  Ignore Hold Time", () -> config.noCursorResetForever, v -> config.noCursorResetForever = v);
         b.info("Also restores after closing a menu, walking and reopening");
         b.toggle("Own Nametag (3rd person)", () -> config.ownNameTag, v -> config.ownNameTag = v);
-        b.toggle("Inventory Search Bar", () -> config.searchbar, v -> config.searchbar = v);
+        b.toggle("Inventory Search Bar", () -> config.searchbar, v -> config.searchbar = v).desc("Search box that highlights matching slots");
         b.toggle("  Ctrl+F To Search", () -> config.searchbarCtrlF, v -> config.searchbarCtrlF = v);
         b.toggle("    Hide Until Ctrl+F", () -> config.searchbarHidden, v -> config.searchbarHidden = v);
         b.dropdown("  Highlight", com.teslamaps.features.Searchbar.MODES, () -> config.searchbarMode, v -> config.searchbarMode = v);
         b.color("  Match Color", () -> config.colorSearchbarMatch, v -> config.colorSearchbarMatch = v);
         b.toggle("  Name Only (skip lore)", () -> config.searchbarNameOnly, v -> config.searchbarNameOnly = v);
         b.toggle("  Calculator In Signs", () -> config.signCalculator, v -> config.signCalculator = v).fresh()
-                .desc("Bazaar/AH/craft amount signs: shows 1.5k*3 = 4,500 live and puts the result in on confirm. k/m/b/t, s=64, e=160, x, purse");
+                .desc("Math in amount signs, e.g. 1.5k*3 shows 4,500 live");
         b.toggle("    Only With = Prefix", () -> config.signCalculatorEquals, v -> config.signCalculatorEquals = v).fresh();
-        b.toggle("Backpack / Ender Chest Preview", () -> config.backpackPreview, v -> config.backpackPreview = v);
+        b.toggle("Backpack / Ender Chest Preview", () -> config.backpackPreview, v -> config.backpackPreview = v).desc("Hover a backpack or ender chest to see its items");
         b.toggle("  Only While Shift Held", () -> config.backpackPreviewShift, v -> config.backpackPreviewShift = v);
         b.keybind("  Freeze Preview Key", () -> config.backpackPreviewFreezeKey, v -> config.backpackPreviewFreezeKey = v);
         b.info("Freeze pins the preview, hover its items for their tooltip");
         b.dropdown("  Preview Style", com.teslamaps.features.BackpackPreview.STYLES,
                 () -> config.backpackPreviewStyle, v -> config.backpackPreviewStyle = v).fresh();
         b.toggle("  Backpack Dye Colors", () -> config.backpackPreviewColors, v -> config.backpackPreviewColors = v).fresh()
-                .desc("Tints previews and opened backpacks in the backpack's dye colour.");
+                .desc("Tints previews and opened backpacks in the backpack's dye colour");
         b.toggle("  New Year Cake Bag", () -> config.backpackPreviewCakeBag, v -> config.backpackPreviewCakeBag = v).fresh()
-                .desc("Open the cake bag once, then hover it to see its cakes.");
+                .desc("Open the cake bag once, then hover it to see its cakes");
         b.toggle("Backpack Slot Next To Hotbar", () -> config.backpackSlot, v -> config.backpackSlot = v).fresh();
         b.info("Select it, arrow keys switch backpack, Enter opens it. Uses cached storage").fresh();
         b.keybind("  Select Key", () -> config.backpackSlotKey, v -> config.backpackSlotKey = v).fresh();
@@ -105,19 +107,19 @@ public final class InventoryCategory {
         b.slider("  Background Opacity", 0.1f, 1f,
                 () -> config.backpackSlotOpacity, v -> config.backpackSlotOpacity = v, 2).fresh();
         b.toggle("  Preview From Item Data", () -> config.itemDataPreview, v -> config.itemDataPreview = v).fresh()
-                .desc("Cake bags, Builder's Wand and backpack items show their contents, even never opened");
+                .desc("Cake bags, Builder's Wand, backpacks show contents unopened");
         b.toggle("    Cake Bag From Item Data", () -> config.itemDataPreviewCakeBag, v -> config.itemDataPreviewCakeBag = v).fresh();
         b.toggle("    Also In Auction House", () -> config.itemDataPreviewInAh, v -> config.itemDataPreviewInAh = v).fresh();
         b.label("Item Search");
-        b.toggle("Index Opened Containers", () -> config.itemSearchIndex, v -> config.itemSearchIndex = v);
+        b.toggle("Index Opened Containers", () -> config.itemSearchIndex, v -> config.itemSearchIndex = v).desc("Remembers opened containers for /tmap search");
         b.info("/tmap search finds items in museum, sacks, vault, chests, storage");
         b.toggle("  Island Chest Tracker", () -> config.islandChestTracker, v -> config.islandChestTracker = v);
         b.info("Private Island: large chests per half, minion chests skipped, broken chests removed");
         b.toggle("    Warp To Island On Click", () -> config.itemSearchWarpIsland, v -> config.itemSearchWarpIsland = v).fresh()
-                .desc("Clicking an island chest hit away from your island sends /warp island");
-        b.keybind("Item Search Key", () -> config.itemSearchKey, v -> config.itemSearchKey = v);
+                .desc("Sends /warp island when clicking a chest hit elsewhere");
+        b.keybind("Item Search Key", () -> config.itemSearchKey, v -> config.itemSearchKey = v).desc("Opens the item search screen");
         b.toggle("  Search Hovered Item", () -> config.itemSearchFromHover, v -> config.itemSearchFromHover = v).fresh()
-                .desc("The search key over an item in a menu opens the search with its name");
+                .desc("Search key over an item opens search with its name");
         b.keybind("  Highlight Hovered Item Key", () -> config.itemHighlightKey, v -> config.itemHighlightKey = v).fresh();
         b.info("Marks that item in every menu for 30s, plus waypoints on chests holding it").fresh();
         b.toggle("Right-Click Sack Item: /gfs", () -> config.itemSearchGfsClick, v -> config.itemSearchGfsClick = v);
@@ -132,11 +134,11 @@ public final class InventoryCategory {
         b.dropdown("  Mode",
                 new String[]{"Normal", "Undercut"}, () -> config.auctionDefaultMode, v -> config.auctionDefaultMode = v);
         b.toggle("  Copy Lowest BIN - 1", () -> config.auctionCopyUnderbid, v -> config.auctionCopyUnderbid = v).fresh()
-                .desc("Putting an item into Create BIN Auction copies its lowest BIN minus one coin to the clipboard. Works without the price input too.");
+                .desc("Copies lowest BIN minus 1 coin when creating a BIN auction");
         b.toggle("Escrow Fix (Reopen AH/BZ)", () -> config.escrowFix, v -> config.escrowFix = v).fresh().cheat()
-                .desc("After an escrow message closed the menu (expired auction, invalid bid, BIN claim, bazaar refund) /ah or /bz is sent once. 5s cooldown, never while another menu is open.");
+                .desc("Reopens /ah or /bz after an escrow message closes the menu");
         b.label("Auction Price Comparison");
-        b.toggle("Highlight Value Deals", () -> config.auctionPriceCompare, v -> config.auctionPriceCompare = v);
+        b.toggle("Highlight Value Deals", () -> config.auctionPriceCompare, v -> config.auctionPriceCompare = v).desc("Green below estimated item value, red above");
         b.info("Green when it sells below the estimated item value, red above");
         b.toggle("  Only Good Deals", () -> config.auctionCompareOnlyGood, v -> config.auctionCompareOnlyGood = v);
         b.slider("  Threshold (%)", 1f, 50f,
@@ -151,28 +153,28 @@ public final class InventoryCategory {
         b.color("  Very Bad Color", () -> config.colorAuctionVeryBad, v -> config.colorAuctionVeryBad = v);
         b.toggle("  Toggle Button In Auction House", () -> config.auctionCompareButton, v -> config.auctionCompareButton = v);
         b.label("Auction / Bazaar Search");
-        b.toggle("Custom Search Input", () -> config.searchOverlay, v -> config.searchOverlay = v);
+        b.toggle("Custom Search Input", () -> config.searchOverlay, v -> config.searchOverlay = v).desc("Textbox with suggestions instead of the search sign");
         b.info("Textbox with item name suggestions instead of the search sign");
         b.slider("  Suggestions", 0f, 12f,
                 () -> (float) config.searchOverlaySuggestions, v -> config.searchOverlaySuggestions = Math.round(v));
         b.toggle("  Every \"Enter query\" Sign", () -> config.searchOverlayAllSigns, v -> config.searchOverlayAllSigns = v).fresh()
-                .desc("Also replaces search signs outside AH / Bazaar / recipes (museum, other menus). Their searches get their own history.");
+                .desc("Replaces search signs in other menus too");
         b.toggle("  Keep Previous Text", () -> config.searchOverlayKeepText, v -> config.searchOverlayKeepText = v);
         b.toggle("  Recent Searches", () -> config.searchOverlayHistory, v -> config.searchOverlayHistory = v);
         b.toggle("  Paste Copied Name", () -> config.searchPasteCopied, v -> config.searchPasteCopied = v);
         b.toggle("  Also In /recipes", () -> config.searchOverlayRecipes, v -> config.searchOverlayRecipes = v).fresh();
         b.toggle("  Also In The Museum", () -> config.searchOverlayMuseum, v -> config.searchOverlayMuseum = v).fresh()
-                .desc("Museum search sign: suggestions from your donations (armor sets by name), own history. Without Museum Donation Tooltip on it suggests every museum item.");
+                .desc("Item suggestions on the museum search sign");
         b.slider("  History Size", 1f, 30f,
                 () -> (float) config.searchOverlayHistorySize, v -> config.searchOverlayHistorySize = Math.round(v)).fresh();
         b.toggle("  /ahs, /bzs Commands", () -> config.searchOverlayCommands, v -> config.searchOverlayCommands = v).fresh()
-                .desc("/ahs, /ahsearch and /bzs open the search from anywhere, with item suggestions. Off: the command goes to the server unchanged. Switching needs a rejoin.");
+                .desc("Open the search box from anywhere, rejoin after changing");
         b.toggle("    Ctrl+F In AH / Bazaar", () -> config.searchOverlayCtrlF, v -> config.searchOverlayCtrlF = v).fresh();
         b.toggle("  Pet Level / Star Filters", () -> config.searchOverlayFilters, v -> config.searchOverlayFilters = v).fresh()
-                .desc("Auction search buttons: Max Lvl puts [Lvl 100/200] before pet names (off: \"] \" so only pets show), the star button adds ✪ / master stars to starrable items.");
-        b.toggle("Middle Click Copies Item Name", () -> config.middleClickCopyName, v -> config.middleClickCopyName = v);
+                .desc("Max Lvl and star buttons in the auction search");
+        b.toggle("Middle Click Copies Item Name", () -> config.middleClickCopyName, v -> config.middleClickCopyName = v).desc("Middle-click copies the item name");
         b.toggle("Price Lookup Key", () -> config.priceLookup, v -> config.priceLookup = v).fresh()
-                .desc("Press the key over an item in any menu: /bz for bazaar items, /ahs for auction items. Pets and enchanted books are looked up by their real name.");
+                .desc("Key over an item runs /bz or /ahs for it");
         b.keybind("  Lookup Key", () -> config.priceLookupKey, v -> config.priceLookupKey = v).fresh();
         b.keybind("  Recipe Key (/viewrecipe)", () -> config.priceLookupRecipeKey, v -> config.priceLookupRecipeKey = v).fresh();
         b.label("Storage Overlay");
@@ -184,14 +186,14 @@ public final class InventoryCategory {
                 () -> config.storageOverlayScale, v -> config.storageOverlayScale = v);
         b.toggle("  Vanilla Menu After Backpack Swap", () -> config.storageVanillaAfterSwap, v -> config.storageVanillaAfterSwap = v);
         b.toggle("  GUI Scale Override", () -> config.storageGuiScaleOverride, v -> config.storageGuiScaleOverride = v).fresh()
-                .desc("Own GUI scale while ender chest / backpack / storage menus are open, restored on close.");
+                .desc("Own GUI scale while storage menus are open");
         b.slider("    Storage GUI Scale", 1f, 5f,
                 () -> (float) config.storageGuiScale, v -> config.storageGuiScale = Math.round(v), 0).fresh();
         b.toggle("  Prefill Empty Storage From API", () -> config.storageApiFill, v -> config.storageApiFill = v);
         b.toggle("  Toolkit / Home / Hide Buttons", () -> config.storageQuickButtons, v -> config.storageQuickButtons = v).fresh()
-                .desc("Header buttons: Farming Toolkit, Hunting Toolkit, Home (back to /storage, also reloads) and Hide (vanilla menu until reopened).");
+                .desc("Header buttons: toolkits, Home and Hide");
         b.toggle("  Vanilla Textures", () -> config.storageVanillaTextures, v -> config.storageVanillaTextures = v).fresh()
-                .desc("Pages drawn with the chest texture, so resource packs apply.");
+                .desc("Pages drawn with the chest texture, so resource packs apply");
         b.slider("  Columns", 1f, 10f,
                 () -> (float) config.storageColumns, v -> config.storageColumns = Math.round(v), 0);
         b.slider("  Scroll Speed", 5f, 80f,
@@ -202,16 +204,16 @@ public final class InventoryCategory {
         b.toggle("  Remember Last Page", () -> config.storageRememberLast, v -> config.storageRememberLast = v).fresh()
                 .desc("/storage opens the page you used last (/ec n or /bp n)");
         b.toggle("  Settle Page Swaps", () -> config.storageSettleSwap, v -> config.storageSettleSwap = v).fresh()
-                .desc("WASD and clicks move a local selection first, one command once you stop on a page");
+                .desc("Sends one page command once you stop on a page");
         b.toggle("  Show Cached Items While Loading", () -> config.storageCachedWhileLoading, v -> config.storageCachedWhileLoading = v).fresh();
         b.slider("  Overlay Width (%)", 40f, 100f,
                 () -> (float) config.storageWidthPercent, v -> config.storageWidthPercent = Math.round(v), 0).fresh();
         b.toggle("  Show Never Opened Pages", () -> config.storageShowUnopened, v -> config.storageShowUnopened = v).fresh()
-                .desc("Open /storage once: unlocked pages show up even without cached content, empty slots are hidden");
+                .desc("Unlocked pages show even without cached items");
         b.toggle("  Search Result List", () -> config.storageSearchResults, v -> config.storageSearchResults = v).fresh()
-                .desc("All hits with page name; click one to open its page and mark the slot. Ctrl+A/C/V/X in the search box");
+                .desc("Hit list with page names, click opens the page");
         b.label("Hovered Slot");
-        b.toggle("Hovered Slot Outline", () -> config.hoveredSlotOutline, v -> config.hoveredSlotOutline = v);
+        b.toggle("Hovered Slot Outline", () -> config.hoveredSlotOutline, v -> config.hoveredSlotOutline = v).desc("Outline around the slot under the cursor");
         b.color("  Outline Color", () -> config.colorHoveredSlot, v -> config.colorHoveredSlot = v);
         b.slider("  Thickness", 1f, 3f,
                 () -> (float) config.hoveredSlotThickness, v -> config.hoveredSlotThickness = Math.round(v));
@@ -224,24 +226,24 @@ public final class InventoryCategory {
                 () -> config.slotLockStyle, v -> config.slotLockStyle = v);
         b.color("  Locked Slot Color", () -> config.colorSlotLock, v -> config.colorSlotLock = v);
         b.toggle("  Per SkyBlock Profile", () -> config.slotLockPerProfile, v -> config.slotLockPerProfile = v).fresh()
-                .desc("Each SkyBlock profile keeps its own locks. A new profile starts from the shared set.");
+                .desc("Each SkyBlock profile keeps its own locks");
         b.toggle("  Separate Rift Locks", () -> config.slotLockRiftSet, v -> config.slotLockRiftSet = v).fresh()
-                .desc("The Rift inventory gets its own lock set.");
+                .desc("The Rift inventory gets its own lock set");
         b.toggle("  Bound Slots Count As Locked", () -> config.slotLockBinds, v -> config.slotLockBinds = v).fresh()
-                .desc("Slots in a Slot Bind are locked too. Shift still swaps them.");
+                .desc("Slots in a Slot Bind are locked too. Shift still swaps them");
         b.slider("  Drop Delay After Slot Change (ms)", 0f, 500f,
                 () -> (float) config.slotLockDropDelay, v -> config.slotLockDropDelay = Math.round(v / 10f) * 10, 0).fresh()
-                .desc("Q does nothing for this long after scrolling to another hotbar slot. 0 = off.");
+                .desc("Q blocked this long after switching hotbar slot, 0 = off");
         b.button("  Reset All Locks", com.teslamaps.features.SlotLock::resetAll).fresh();
         b.toggle("  Lock Icon In Hotbar", () -> config.slotLockHotbarIcon, v -> config.slotLockHotbarIcon = v).fresh();
         b.keybind("  Lock Selected Hotbar Slot Key", () -> config.slotLockWorldKey, v -> config.slotLockWorldKey = v).fresh()
-                .desc("Locks or unlocks the selected hotbar slot without opening the inventory");
+                .desc("Lock or unlock the selected hotbar slot");
         b.toggle("  Block Item Frames", () -> config.slotLockItemFrames, v -> config.slotLockItemFrames = v).fresh()
-                .desc("Items from locked slots can't go into empty item frames on your island or garden");
+                .desc("Locked items can't go into item frames");
         b.toggle("  Drop Shining Coins In Haunted Biome", () -> config.slotLockShiningCoins, v -> config.slotLockShiningCoins = v).fresh()
-                .desc("Critter Safari, Haunted biome only: Q still throws a Shining Coin from a locked slot");
+                .desc("Q still drops Shining Coins from locked slots, Haunted biome");
         b.label("Item Protection");
-        b.toggle("Protect Valuable Items", () -> config.itemProtection, v -> config.itemProtection = v);
+        b.toggle("Protect Valuable Items", () -> config.itemProtection, v -> config.itemProtection = v).desc("Blocks dropping items above a coin value");
         b.slider("  Min Value (million)", 1f, 500f,
                 () -> (float) config.itemProtectionValue, v -> config.itemProtectionValue = Math.round(v), 0);
         b.toggle("  Block Salvage & Selling", () -> config.itemProtectionSell, v -> config.itemProtectionSell = v);
@@ -250,30 +252,30 @@ public final class InventoryCategory {
         b.toggle("  Also Guard Trade, AH & Shops", () -> config.itemProtectionMenus, v -> config.itemProtectionMenus = v);
         b.info("Trade menu, auction house, dungeon chests, any NPC shop");
         b.toggle("Protect By Rarity", () -> config.itemProtectionRarity, v -> config.itemProtectionRarity = v).fresh()
-                .desc("Protects items from a minimum rarity on, also untradables without a price. Hold ctrl to override");
+                .desc("Protects items from a minimum rarity up, ctrl overrides");
         b.dropdown("  Hotbar Min Rarity", com.teslamaps.features.ItemProtection.RARITY_OPTIONS,
                 () -> config.itemProtectionHotbarRarity, v -> config.itemProtectionHotbarRarity = v).fresh();
         b.dropdown("  Inventory Min Rarity", com.teslamaps.features.ItemProtection.RARITY_OPTIONS,
                 () -> config.itemProtectionInvRarity, v -> config.itemProtectionInvRarity = v).fresh();
         b.toggle("  Inventory: Drop After 3 Tries", () -> config.itemProtectionConfirm, v -> config.itemProtectionConfirm = v).fresh()
-                .desc("From the inventory the drop goes through on the 3rd try within 3s instead of a hard block");
+                .desc("Inventory drop works on the 3rd try within 3s");
         b.toggle("  Block Drop Right After Slot Switch", () -> config.itemProtectionSwitchGuard, v -> config.itemProtectionSwitchGuard = v).fresh()
-                .desc("A Q within 200ms after scrolling onto a protected hotbar item is always blocked");
+                .desc("Q within 200ms of switching to a protected item is blocked");
         b.toggle("  Also Block NPC Selling", () -> config.itemProtectionRaritySell, v -> config.itemProtectionRaritySell = v).fresh();
         b.toggle("  Always Protect Starred Items", () -> config.itemProtectionStarred, v -> config.itemProtectionStarred = v).fresh()
-                .desc("Any item with stars counts as valuable, even without price data.");
-        b.toggle("Protect Single Items", () -> config.itemProtectionUuid, v -> config.itemProtectionUuid = v);
+                .desc("Any item with stars counts as valuable, even without price data");
+        b.toggle("Protect Single Items", () -> config.itemProtectionUuid, v -> config.itemProtectionUuid = v).desc("Protect chosen items with a key or /tmap protect");
         b.keybind("  Protect Key (over slot)", () -> config.itemProtectionKey, v -> config.itemProtectionKey = v);
         b.info("Or /tmap protect for the held item. Lock icon, blocks drop, salvage, trade, AH, shops");
         b.toggle("Limit Dropping Items", () -> config.limitDroppingItems, v -> config.limitDroppingItems = v).fresh()
-                .desc("Max 7 drops per 3 server ticks, spammed Q during lag can't throw the whole stack later");
+                .desc("Max 7 drops per 3 server ticks");
         b.toggle("Protect Evolving Consumables", () -> config.protectEvolvingConsumables, v -> config.protectEvolvingConsumables = v).fresh()
-                .desc("Blocks right-click and placing for Bottle of Jyrre, Dark Cacao Truffle, Discrite, Moby Duck, Rosewater Flask");
+                .desc("Blocks use of Jyrre bottle, Cacao Truffle, Discrite, Moby Duck");
         b.toggle("Confirm Pet Item Use", () -> config.petItemConfirm, v -> config.petItemConfirm = v).fresh()
-                .desc("Right-click with a pet item, pet candy or pet skin is blocked. Click the chat line to allow it for 5s");
+                .desc("Blocks pet items until you click the chat prompt");
         b.label("Prevent Placing").fresh();
         b.toggle("Prevent Placing Weapons", () -> config.preventPlacingWeapons, v -> config.preventPlacingWeapons = v).fresh()
-                .desc("Flower of Truth, Bouquet, Grappleshot, Bat Wand, Tuba, Pumpkin Launcher, Fire Freeze, Gauntlet");
+                .desc("Blocks placing Flower of Truth, Grappleshot, Bat Wand and similar");
         b.toggle("Prevent Placing Ability Heads", () -> config.preventPlacingHeads, v -> config.preventPlacingHeads = v).fresh()
                 .desc("Player heads with a right-click ability use it instead of being placed");
         b.toggle("  Except Garden", () -> config.preventPlacingExceptGarden, v -> config.preventPlacingExceptGarden = v).fresh();
@@ -305,17 +307,17 @@ public final class InventoryCategory {
                     config.customizeNoUuid = v;
                     com.teslamaps.features.customize.Customize.refresh();
                 }).fresh()
-                .desc("Stackable items get their item id (+ timestamp) as key, so the change shows on every copy of that item");
+                .desc("Change applies to every copy of stackable items");
         b.info("/tmap customize rename|dye|trim|glint|model|reset ... acts on the held item").fresh();
         b.toggle("  Glint Colors", () -> config.customGlintColors, v -> config.customGlintColors = v).fresh()
-                .desc("Adds a glint color field to the Item tab of the customize screen.");
+                .desc("Adds a glint color field to the Item tab of the customize screen");
         b.dropdown("  Mark Modified Items", com.teslamaps.features.customize.ModifyIndicator.MODES,
                 () -> config.modifyIndicator, v -> config.modifyIndicator = v).fresh()
-                .desc("Customized items get a small ✎ before or after their name, or a \"Modified by TeslaMaps\" lore line.");
+                .desc("Marks customized items with a ✎ or a lore line");
         b.toggle("Migrate Renamed Item Models", () -> config.migrateItemModels, v -> config.migrateItemModels = v).fresh();
         b.info("On launch: renamed Hypixel models are rewritten, removed ones dropped (NEU repo)").fresh();
         b.label("Rarity Backgrounds");
-        b.toggle("Enable Rarity Backgrounds", () -> config.rarityBackgrounds, v -> config.rarityBackgrounds = v);
+        b.toggle("Rarity Backgrounds", () -> config.rarityBackgrounds, v -> config.rarityBackgrounds = v).desc("Rarity-colored slot backgrounds");
         b.slider("  Opacity", 0f, 1f,
                 () -> config.rarityBgOpacity, v -> config.rarityBgOpacity = v);
         b.dropdown("  Shape",
@@ -327,36 +329,36 @@ public final class InventoryCategory {
                 .desc("Hypixel = chat colors, Modern = softer blue, purple, gold and red");
         b.toggle("  Hide On Hotbar", () -> config.rarityBgHideHotbar, v -> config.rarityBgHideHotbar = v).fresh();
         b.toggle("Stars As Stack Size", () -> config.starsStackSize, v -> config.starsStackSize = v).fresh()
-                .desc("Star count of dungeon/Kuudra items in the bottom right of the slot, containers and hotbar");
+                .desc("Star count of dungeon/Kuudra gear in the slot corner");
         b.toggle("  Gradient Colors", () -> config.starsStackSizeColors, v -> config.starsStackSizeColors = v).fresh();
         b.toggle("  Old Master Star Style", () -> config.oldMasterStars, v -> {
             config.oldMasterStars = v;
             com.teslamaps.features.OldMasterStar.clear();
-        }).fresh().desc("§6✪✪✪✪✪§c➌ §7becomes §c✪✪✪§6✪✪§7 in item names, skin stars ✦ included.");
+        }).fresh().desc("Shows master stars in the old style in item names");
         b.label("Bazaar & Progress");
         b.toggle("Bazaar: Highlight Own Orders", () -> config.bazaarOwnOrders, v -> config.bazaarOwnOrders = v);
         b.toggle("  Only My Orders In Co-op Orders", () -> config.bazaarOnlyMyOrders, v -> config.bazaarOnlyMyOrders = v).fresh()
-                .desc("Co-op Bazaar Orders: orders of other co-op members are hidden and can't be clicked");
+                .desc("Hides co-op members' orders in Co-op Bazaar Orders");
         b.toggle("Bazaar: Own Orders In Create-Order Tooltip", () -> config.bazaarOrderTooltip, v -> config.bazaarOrderTooltip = v).fresh()
-                .desc("Create Buy Order / Sell Offer: \"N of them are yours\" under each price level. Open Your Bazaar Orders once so it knows them.");
+                .desc("Shows how many orders at each price are yours");
         b.toggle("Level Up / Bestiary Progress", () -> config.progressHighlight, v -> config.progressHighlight = v);
         b.color("  Progress Color", () -> config.colorProgressDone, v -> config.colorProgressDone = v);
         b.toggle("  Bestiary Tier As Number", () -> config.progressHighlightTier, v -> config.progressHighlightTier = v).fresh()
-                .desc("Writes the family tier as a number in the slot corner, locked families show 0");
+                .desc("Family tier as a number in the slot corner");
         b.toggle("  Mark Unfinished Red", () -> config.progressHighlightRed, v -> config.progressHighlightRed = v).fresh();
         b.color("  Unfinished Color", () -> config.colorProgressUnfinished, v -> config.colorProgressUnfinished = v).fresh();
         b.toggle("  Unclaimed Slayer Rewards Green", () -> config.slayerRewardsHighlight, v -> config.slayerRewardsHighlight = v).fresh()
-                .desc("Slayer LVL Rewards menu: rewards you can still claim get a green background");
+                .desc("Slayer LVL Rewards menu: claimable rewards turn green");
         b.toggle("Commission Highlight", () -> config.commissionHighlight, v -> config.commissionHighlight = v);
         b.color("  Commission Color", () -> config.colorCommissionDone, v -> config.colorCommissionDone = v);
         b.toggle("  Status Icons (Open / Started / Claimable)", () -> config.commissionStatusIcons, v -> config.commissionStatusIcons = v).fresh()
-                .desc("Commissions menu: not started = written book, started = book and quill, ready to claim = knowledge book. No glint.");
+                .desc("Book icons for open, started and claimable commissions");
         b.dropdown("  Commission Tips", com.teslamaps.features.mining.CommissionTips.MODES,
                 () -> config.commissionTips, v -> config.commissionTips = v).fresh()
-                .desc("Hint in the tooltip where each commission is done, e.g. \"Kill 50 Glacite Walkers (Great Ice Wall)\"");
+                .desc("Tooltip hint on where to do each commission");
         b.label("Guide Highlight");
         b.info("Marks what is still MISSING in guide menus");
-        b.toggle("Guide Highlight", () -> config.guideHighlight, v -> config.guideHighlight = v);
+        b.toggle("Guide Highlight", () -> config.guideHighlight, v -> config.guideHighlight = v).desc("Marks what is still missing in guide menus");
         b.color("  Missing Color", () -> config.colorGuideMissing, v -> config.colorGuideMissing = v);
         b.toggle("  SkyBlock Level Guide", () -> config.guideMissingTasks, v -> config.guideMissingTasks = v);
         b.toggle("  One Time Completions", () -> config.guideOneTime, v -> config.guideOneTime = v);
@@ -366,7 +368,7 @@ public final class InventoryCategory {
         b.toggle("  Jacob's Contest Guide", () -> config.guideJacob, v -> config.guideJacob = v);
         b.toggle("  Essence Shops", () -> config.guideEssence, v -> config.guideEssence = v);
         b.toggle("  Essence Shop: Cost To Max + Coin Value", () -> config.essenceShopCosts, v -> config.essenceShopCosts = v).fresh()
-                .desc("In the essence shops: coin value of each upgrade, essence left to max, and a summary on the top item (owned, missing, bazaar price).");
+                .desc("Coin value and essence left to max in essence shops");
         b.toggle("  Uncrafted Minions", () -> config.guideMinion, v -> config.guideMinion = v);
         b.toggle("  Consumable Items", () -> config.guideConsumable, v -> config.guideConsumable = v);
         b.toggle("  Tasks Menu", () -> config.guideMenu, v -> config.guideMenu = v);
@@ -375,16 +377,16 @@ public final class InventoryCategory {
         b.toggle("  Rift Guide", () -> config.guideRiftGuide, v -> config.guideRiftGuide = v).fresh()
                 .desc("Rift Guide pages: entries marked \"Not completed yet\"");
         b.toggle("  Century Raffle Colors", () -> config.raffleHighlight, v -> config.raffleHighlight = v).fresh()
-                .desc("Raffle Tasks: COMPLETE green, INCOMPLETE red. Previous Raffles: claimed prizes green, unrevealed red")
+                .desc("Green done, red open in Raffle Tasks and Previous Raffles")
                 .tags("century", "raffle", "prize");
         b.toggle("  Click Marked Item For Wiki", () -> config.guideWikiClick, v -> config.guideWikiClick = v);
         b.label("Wardrobe & Loadout Keybinds");
-        b.toggle("Wardrobe Keybinds", () -> config.wardrobeKeybinds, v -> config.wardrobeKeybinds = v);
+        b.toggle("Wardrobe Keybinds", () -> config.wardrobeKeybinds, v -> config.wardrobeKeybinds = v).desc("Keys equip wardrobe slots, unbound use hotbar keys");
         b.info("Unbound slots fall back to your hotbar keys (1-9)");
         b.toggle("  Don't Unequip Worn Set", () -> config.wardrobeKeepEquipped, v -> config.wardrobeKeepEquipped = v);
         b.toggle("  Show Keys On Buttons", () -> config.wardrobeShowKeys, v -> config.wardrobeShowKeys = v);
         b.toggle("  Close After Picking A Set", () -> config.wardrobeAutoClose, v -> config.wardrobeAutoClose = v).fresh()
-                .desc("Closes wardrobe/loadouts right after you pick a set, by key or click.");
+                .desc("Closes wardrobe/loadouts right after you pick a set, by key or click");
         b.slider("    Close Delay (ms)", 0f, 1000f,
                 () -> (float) config.wardrobeCloseDelay, v -> config.wardrobeCloseDelay = Math.round(v), 0).fresh();
         b.toggle("    Only When Equipping", () -> config.wardrobeCloseOnlyEquip, v -> config.wardrobeCloseOnlyEquip = v).fresh();
@@ -394,7 +396,7 @@ public final class InventoryCategory {
         b.keybind("  Previous Page",
                 () -> config.wardrobePrevPageKey, v -> config.wardrobePrevPageKey = v);
         b.toggle("Pet Keybinds", () -> config.petKeybinds, v -> config.petKeybinds = v).fresh()
-                .desc("Pets menu: keys pick pet 1-9 of the page. Shift + key over a pet binds that pet on any page. Unbound keys use the hotbar keys");
+                .desc("Keys pick pet 1-9 in the pets menu, shift+key binds a pet");
         b.toggle("  Don't Unequip Active Pet", () -> config.petKeysNoUnequip, v -> config.petKeysNoUnequip = v).fresh();
         b.toggle("  Close If Already Equipped", () -> config.petKeysCloseIfEquipped, v -> config.petKeysCloseIfEquipped = v).fresh();
         b.keybind("  Unequip Pet", () -> config.petUnequipKey, v -> config.petUnequipKey = v).fresh();
@@ -406,7 +408,7 @@ public final class InventoryCategory {
         }
         b.button("  Clear Pet Binds", com.teslamaps.features.pets.PetKeybinds::clearBinds).fresh();
         b.info("  Radial Menus can show the Pets menu as a wheel too").fresh();
-        b.toggle("Custom Wardrobe", () -> config.customWardrobe, v -> config.customWardrobe = v).fresh();
+        b.toggle("Custom Wardrobe", () -> config.customWardrobe, v -> config.customWardrobe = v).fresh().desc("Card grid wardrobe with 3D preview");
         b.info("Card grid with 3D preview. Click equips, right-click favorites, Vanilla button switches back").fresh();
         b.toggle("  Hide Empty Slots", () -> config.customWardrobeHideEmpty, v -> config.customWardrobeHideEmpty = v).fresh();
         b.toggle("  Only Favorites", () -> config.customWardrobeOnlyFavorites, v -> config.customWardrobeOnlyFavorites = v).fresh();
@@ -432,7 +434,7 @@ public final class InventoryCategory {
                     () -> config.loadoutKeys[idx], v -> config.loadoutKeys[idx] = v);
         }
         b.toggle("Insta Loadout Swap", () -> config.instaLoadoutSwap, v -> config.instaLoadoutSwap = v).fresh().cheat()
-                .desc("Press a loadout key anywhere outside menus: sends /loadout, clicks that loadout after the delay and closes the menu again.");
+                .desc("Loadout key outside menus: /loadout, click, close");
         b.info("  One key press = /loadout + click + close, done for you").fresh();
         b.toggle("  Auto Close Menu", () -> config.instaLoadoutAutoClose, v -> config.instaLoadoutAutoClose = v).fresh();
         b.slider("  Click Delay (s)", 0.1f, 2f, () -> config.instaLoadoutDelay, v -> config.instaLoadoutDelay = v, 2).fresh();
@@ -445,7 +447,7 @@ public final class InventoryCategory {
         }
 
         b.label("Inventory Buttons");
-        b.toggle("Inventory Buttons", () -> config.inventoryButtons, v -> config.inventoryButtons = v);
+        b.toggle("Inventory Buttons", () -> config.inventoryButtons, v -> config.inventoryButtons = v).desc("Command buttons around container screens");
         b.info("Command buttons around every container screen");
         b.button("Edit Buttons (/tmap buttons)",
                 () -> Minecraft.getInstance().gui.setScreen(new InventoryButtonEditorScreen(Minecraft.getInstance().gui.screen())));
@@ -458,6 +460,6 @@ public final class InventoryCategory {
                 () -> (float) config.invButtonTooltipDelay, v -> config.invButtonTooltipDelay = Math.round(v));
         b.dropdown("  Double Click To Run", com.teslamaps.features.invbuttons.InventoryButtons.CONFIRM_MODES,
                 () -> config.invButtonConfirm, v -> config.invButtonConfirm = v).fresh()
-                .desc("First click only arms the button (chime + tooltip), a second click within 1 s runs it.");
+                .desc("First click arms the button, second within 1s runs it");
     }
 }

@@ -49,7 +49,7 @@ public final class Cosmetics {
                     TeslaMapsConfig c = cfg();
                     b.label("Cosmetics");
                     b.toggle("Cosmetics", () -> c.cosmetics, v -> c.cosmetics = v)
-                            .desc("Halo, plus the body size of other TeslaMaps users. Your own size is Player Size below.");
+                            .desc("Halo and body size of other TeslaMaps users");
                     b.toggle("  Halo", () -> c.cosmeticHalo, v -> c.cosmeticHalo = v);
                     b.color("    Halo Color", () -> c.cosmeticHaloColor, v -> c.cosmeticHaloColor = v);
                     b.toggle("  Show Other Users' Cosmetics", () -> c.cosmeticShowOthers, v -> c.cosmeticShowOthers = v);

@@ -13,7 +13,7 @@ import java.util.Set;
 
 // Ported from SkyOcean's ImplosionHider.kt
 public class ImplosionHider {
-    private static final Set<String> WITHER_BLADES = Set.of("HYPERION", "ASTRAEA", "VALKYRIE", "SCYLLA");
+    private static final Set<String> WITHER_BLADES = Set.of("HYPERION", "ASTRAEA", "VALKYRIE", "SCYLLA", "NECRON_BLADE");
     private static final double RANGE_SQ = 12.0;
 
     private static volatile List<Vec3> players = List.of();

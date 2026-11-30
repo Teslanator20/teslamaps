@@ -4,24 +4,19 @@ import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.utils.LoudSound;
 import com.teslamaps.utils.SkyblockUtils;
 import com.teslamaps.utils.SoundOptions;
-import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 
-/** Real-time HUD and alerts for Agatha's and Jacob's recurring contests. */
+/** Alerts for Agatha's and Jacob's recurring contests; the countdowns live in Upcoming Events. */
 public final class ContestTimers {
 
-    static final long MINUTE_MS = 60_000L;
-    static final long START_OFFSET_MS = 15 * MINUTE_MS;
-    static final long FORAGING_PERIOD_MS = 20 * MINUTE_MS;
-    static final long FARMING_PERIOD_MS = 60 * MINUTE_MS;
-    static final long CONTEST_DURATION_MS = 20 * MINUTE_MS;
-    static final long DA_OFFSET_MS = 55 * MINUTE_MS;
+    public static final long MINUTE_MS = 60_000L;
+    public static final long START_OFFSET_MS = 15 * MINUTE_MS;
+    public static final long FORAGING_PERIOD_MS = 20 * MINUTE_MS;
+    public static final long FARMING_PERIOD_MS = 60 * MINUTE_MS;
+    public static final long CONTEST_DURATION_MS = 20 * MINUTE_MS;
+    public static final long DA_OFFSET_MS = 55 * MINUTE_MS;
 
     private static final long ALERT_5MIN_MS = 5 * MINUTE_MS;
     private static final long DISCORD_RING_MS = 2 * MINUTE_MS;
@@ -259,71 +254,7 @@ public final class ContestTimers {
         return false;
     }
 
-    // rebuilt once a second, not once a frame
-    private static long cachedSecond = -1L;
-    private static List<String> cachedLines = List.of();
-
-    public static List<String> lines() {
-        long now = System.currentTimeMillis();
-        if (now / 1000L != cachedSecond) {
-            cachedSecond = now / 1000L;
-            cachedLines = lines(now, TeslaMapsConfig.get());
-        }
-        return cachedLines;
-    }
-
-    static List<String> lines(long now, TeslaMapsConfig c) {
-        List<String> out = new ArrayList<>();
-        out.add("§6Contest Timers");
-
-        if (c.contestShowForaging && !ticketDone()) {
-            long left = remaining(now, START_OFFSET_MS, FORAGING_PERIOD_MS);
-            out.add("§2Foraging§8: §aLIVE §f" + formatMillis(left));
-        }
-        if (c.contestShowFarming) {
-            long elapsed = Math.floorMod(now - START_OFFSET_MS, FARMING_PERIOD_MS);
-            if (elapsed < CONTEST_DURATION_MS) {
-                out.add("§aFarming§8: §aLIVE §f" + formatMillis(CONTEST_DURATION_MS - elapsed));
-            } else {
-                out.add("§aFarming§8: §7in §f" + formatMillis(FARMING_PERIOD_MS - elapsed));
-            }
-            JacobContests.appendLines(out, now);
-        }
-        if (c.contestShowDarkAuction) {
-            long elapsed = Math.floorMod(now - DA_OFFSET_MS, FARMING_PERIOD_MS);
-            out.add("§5Dark Auction§8: §7in §f" + formatMillis(FARMING_PERIOD_MS - elapsed));
-        }
-        if (c.contestTabEvent) appendTabEvent(out);
-        return out;
-    }
-
-    // tab widget "Event: <name>" with " Ends In: …" / " Starts In: …" below
-    private static void appendTabEvent(List<String> out) {
-        List<String> lines = com.teslamaps.utils.TabListUtils.getOrderedLines();
-        for (int i = 0; i < lines.size(); i++) {
-            String line = com.teslamaps.utils.StringUtil.stripTrim(lines.get(i));
-            if (!line.startsWith("Event:")) continue;
-            String name = line.substring(6).trim();
-            if (name.isEmpty()) return;
-            for (int j = i + 1; j < lines.size() && j <= i + 4; j++) {
-                String l = com.teslamaps.utils.StringUtil.stripTrim(lines.get(j));
-                if (l.isEmpty() || l.endsWith(":")) break;
-                String low = l.toLowerCase(java.util.Locale.ROOT);
-                if (low.startsWith("ends in:")) {
-                    out.add("§d" + name + "§8: §aends in §f" + l.substring(8).trim());
-                    return;
-                }
-                if (low.startsWith("starts in:")) {
-                    out.add("§d" + name + "§8: §7starts in §f" + l.substring(10).trim());
-                    return;
-                }
-            }
-            out.add("§d" + name);
-            return;
-        }
-    }
-
-    static long remaining(long now, long offset, long period) {
+    public static long remaining(long now, long offset, long period) {
         long elapsed = Math.floorMod(now - offset, period);
         return period - elapsed;
     }
@@ -336,59 +267,4 @@ public final class ContestTimers {
     private static String format(long seconds) {
         return String.format("%d:%02d", seconds / 60, seconds % 60);
     }
-
-    public static boolean shouldRender() {
-        TeslaMapsConfig c = TeslaMapsConfig.get();
-        if (!c.contestTimer) return false;
-        if (c.contestTimerSkyblockOnly && !SkyblockUtils.isInSkyblock()) return false;
-        return lines().size() > 1;   // header only = nothing to show
-    }
-
-    public static void render(GuiGraphicsExtractor context, DeltaTracker delta) {
-        TeslaMapsConfig c = TeslaMapsConfig.get();
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.gui.hud.isHidden()) return;
-        // container screens keep it up, so it stays draggable from the inventory
-        if (mc.gui.screen() != null
-                && !(mc.gui.screen() instanceof net.minecraft.client.gui.screens.ChatScreen)
-                && !(mc.gui.screen() instanceof AbstractContainerScreen)) return;
-        if (!shouldRender()) return;
-        draw(context, mc, c.contestTimerX, c.contestTimerY, c.contestTimerScale, lines());
-    }
-
-    public static void draw(GuiGraphicsExtractor context, Minecraft mc, int x, int y, float scale) {
-        draw(context, mc, x, y, scale, lines());
-    }
-
-    private static void draw(GuiGraphicsExtractor context, Minecraft mc, int x, int y,
-                             float scale, List<String> lines) {
-        var pose = context.pose();
-        pose.pushMatrix();
-        pose.translate(x, y);
-        pose.scale(scale, scale);
-        int width = 0;
-        for (String line : lines) width = Math.max(width, mc.font.width(line));
-        com.teslamaps.render.gui.TeslaGui.backdropRect(context, -4, -4,
-                width + 8, lines.size() * (mc.font.lineHeight + 1) + 4);
-        for (int row = 0; row < lines.size(); row++) {
-            context.text(mc.font, lines.get(row), 0, row * (mc.font.lineHeight + 1), 0xFFFFFFFF);
-        }
-        pose.popMatrix();
-    }
-
-    public static int width(float scale) {
-        return (int) (previewSize(Minecraft.getInstance().font)[0] * scale);
-    }
-
-    public static int height(float scale) {
-        return (int) (previewSize(Minecraft.getInstance().font)[1] * scale);
-    }
-
-    public static int[] previewSize(Font font) {
-        List<String> lines = lines();
-        int width = 0;
-        for (String line : lines) width = Math.max(width, font.width(line));
-        return new int[] { width, lines.size() * (font.lineHeight + 1) };
-    }
-
 }

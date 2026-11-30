@@ -86,7 +86,7 @@ public final class PowderGrindTracker {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Powder Tracker", () -> c.powderTracker, v -> c.powderTracker = v)
-                            .desc("Crystal Hollows treasure chests: chests and powder per hour, gemstones, robot parts, goblin eggs and the rest, with profit. /tmap tracker powder_mining reset | view")
+                            .desc("Hollows chests and powder per hour, with loot profit")
                             .tags("powder", "tracker", "treasure chest", "gemstone", "crystal hollows", "profit");
                     b.toggle("  Only While Grinding", () -> c.powderTrackerOnlyGrinding, v -> c.powderTrackerOnlyGrinding = v)
                             .desc("Hide the tracker when no chest was opened in the last minute");

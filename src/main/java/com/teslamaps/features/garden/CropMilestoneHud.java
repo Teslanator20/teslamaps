@@ -66,17 +66,16 @@ public final class CropMilestoneHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Crop Milestones");
                     b.toggle("Crop Milestone HUD", () -> c.cropMilestoneHud, v -> c.cropMilestoneHud = v)
-                            .desc("Tier, progress, time to the next tier and crops per second for the crop of the tool in hand. "
-                                    + "Open /cropmilestones once for exact numbers, otherwise the tab widget percentage is used.")
+                            .desc("Tier, progress and time to next tier for the held crop")
                             .tags("milestone", "crops per second", "bps");
                     b.lineOrder("  Lines", ID);
                     b.slider("  Goal Tier (0 = next)", 0f, 100f, () -> (float) c.cropMilestoneGoal,
                             v -> c.cropMilestoneGoal = Math.round(v), 0);
                     b.toggle("  Overflow Past 46", () -> c.cropMilestoneHudOverflow, v -> c.cropMilestoneHudOverflow = v);
                     b.toggle("  Warn Before Tier Up", () -> c.cropMilestoneWarn, v -> c.cropMilestoneWarn = v)
-                            .desc("Title when the next tier is less than 6 seconds of farming away.");
+                            .desc("Title when the next tier is less than 6 seconds of farming away");
                     b.toggle("Mooshroom Cow Perk HUD", () -> c.mooshroomPerkHud, v -> c.mooshroomPerkHud = v)
-                            .desc("Mushroom milestone progress while a Mooshroom Cow pet farms other crops.");
+                            .desc("Mushroom milestone progress while farming other crops");
                 });
     }
 

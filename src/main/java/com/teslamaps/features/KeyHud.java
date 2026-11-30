@@ -34,7 +34,7 @@ public final class KeyHud {
                 .config("ESP", b -> {
                     b.label("Keys");
                     b.toggle("Key HUD", () -> cfg().keyHud, v -> cfg().keyHud = v)
-                            .desc("\"Key Obtained\" while your party holds a wither or blood key, move it in /tmap gui");
+                            .desc("\"Key Obtained\" while your party holds a key (/tmap gui)");
                 });
     }
 

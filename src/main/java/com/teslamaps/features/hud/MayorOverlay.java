@@ -47,14 +47,14 @@ public final class MayorOverlay {
                     TeslaMapsConfig c = cfg();
                     b.label("Mayor Overlay");
                     b.toggle("Mayor Overlay", () -> c.mayorOverlay, v -> c.mayorOverlay = v)
-                            .desc("Current mayor and minister with their perks, the running election's candidates and the time until the next mayor. Position in /tmap gui");
+                            .desc("Mayor, minister and perks, election candidates, time left");
                     b.toggle("  Show Perks", () -> c.mayorOverlayPerks, v -> c.mayorOverlayPerks = v);
                     b.toggle("  Perk Descriptions", () -> c.mayorOverlayDesc, v -> c.mayorOverlayDesc = v);
                     b.toggle("  Show Minister", () -> c.mayorOverlayMinister, v -> c.mayorOverlayMinister = v);
                     b.toggle("  Show Candidates", () -> c.mayorOverlayCandidates, v -> c.mayorOverlayCandidates = v);
                     b.toggle("  New Mayor Countdown", () -> c.mayorOverlayNewMayor, v -> c.mayorOverlayNewMayor = v);
                     b.toggle("  Jerry Perkpocalypse Mayor", () -> c.mayorOverlayJerry, v -> c.mayorOverlayJerry = v)
-                            .desc("While Jerry is mayor: the current Perkpocalypse mayor and the time until it changes. Open /calendar once to read it");
+                            .desc("Perkpocalypse mayor and time until it changes");
                 });
     }
 
@@ -90,25 +90,6 @@ public final class MayorOverlay {
 
     private static final long SIX_HOURS = 6 * 3_600_000L;
     private static final long YEAR_MS = 446400000L;
-    private static final Map<String, String> PERK_MAYOR = perkMayors();
-
-    private static Map<String, String> perkMayors() {
-        Map<String, String> m = new java.util.HashMap<>();
-        String[][] t = {
-                {"Aatrox", "SLASHED Pricing", "Slayer XP Buff", "Pathfinder"},
-                {"Cole", "Prospection", "Mining XP Buff", "Mining Fiesta", "Molten Forge"},
-                {"Diana", "Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Sharing is Caring"},
-                {"Diaz", "Volume Trading", "Shopping Spree", "Stock Exchange", "Long Term Investment"},
-                {"Finnegan", "Pelt-pocalypse", "Grand Feast", "GOATed", "Blooming Business", "Pest Eradicator"},
-                {"Foxy", "Sweet Benevolence", "A Time for Giving", "Chivalrous Carnival", "Extra Event"},
-                {"Marina", "Fishing XP Buff", "Luck of the Sea 2.0", "Fishing Festival", "Double Trouble"},
-                {"Paul", "Marauder", "EZPZ", "Benediction"},
-                {"Scorpius", "Bribe", "Darker Auctions"},
-                {"Derpy", "TURBO MINIONS!!!", "QUAD TAXES!!!", "DOUBLE MOBS HP!!!", "MOAR SKILLZ!!!"},
-                {"Aura", "Fundraising", "Minion Union", "Universal Income", "Work Better", "Work Harder", "Work Smarter"}};
-        for (String[] row : t) for (int i = 1; i < row.length; i++) m.put(row[i], row[0]);
-        return m;
-    }
 
     private static void jerry(List<String> out, TeslaMapsConfig c) {
         long now = System.currentTimeMillis();
@@ -152,7 +133,7 @@ public final class MayorOverlay {
     }
 
     private static String mayorForPerk(String line) {
-        String m = PERK_MAYOR.get(line);
+        String m = ElectionApi.PERK_MAYOR.get(line);
         if (m != null) return m;
         return line.startsWith("Extra Event") ? "Foxy" : null;
     }

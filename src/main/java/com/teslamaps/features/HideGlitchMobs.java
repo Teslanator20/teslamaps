@@ -31,7 +31,7 @@ public final class HideGlitchMobs {
                     TeslaMapsConfig c = cfg();
                     b.label("Glitched Mobs");
                     b.toggle("Hide Glitch Mobs", () -> c.hideGlitchMobs, v -> c.hideGlitchMobs = v)
-                            .desc("Hides stuck mob player models that never despawn (no health tag, not a real player).");
+                            .desc("Hides stuck mob models that never despawn");
                 });
     }
 
@@ -63,7 +63,7 @@ public final class HideGlitchMobs {
             double dx = as.getX() - p.getX(), dz = as.getZ() - p.getZ(), dy = as.getY() - p.getY();
             if (dx * dx + dz * dz > 2.25 || dy < -0.5 || dy > 4.0) continue;
             Component n = as.getCustomName();
-            if (n != null && n.getString().contains("❤")) return true;
+            if (n != null && (n.getString().contains("❤") || n.getString().indexOf('\uE010') >= 0)) return true;
         }
         return false;
     }

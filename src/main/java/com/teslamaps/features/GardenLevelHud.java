@@ -64,11 +64,10 @@ public final class GardenLevelHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Garden Level");
                     b.toggle("Garden Level Display", () -> c.gardenLevelHud, v -> c.gardenLevelHud = v)
-                            .desc("Garden level and xp to the next level, read from the Desk or SkyBlock Menu "
-                                    + "and counted up from visitor rewards.")
+                            .desc("Garden level and xp to the next level")
                             .tags("garden xp", "desk");
                     b.toggle("  Overflow Levels Past 15", () -> c.gardenLevelOverflow, v -> c.gardenLevelOverflow = v)
-                            .desc("Levels past 15 in the HUD and in the Garden Level tooltip, with bar and overflow xp");
+                            .desc("Show levels past 15 in the HUD and tooltip");
                     b.toggle("  Overflow Level Up Message", () -> c.gardenLevelChat, v -> c.gardenLevelChat = v);
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

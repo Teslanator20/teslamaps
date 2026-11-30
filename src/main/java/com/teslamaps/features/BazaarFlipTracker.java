@@ -73,7 +73,7 @@ public final class BazaarFlipTracker {
                 .config("Inventory", b -> {
                     b.label("Bazaar Flips");
                     b.toggle("Bazaar Flip Tracker", () -> cfg().bazaarFlipTracker, v -> cfg().bazaarFlipTracker = v)
-                            .desc("HUD: coins in open buy orders + bought, unsold items, and profit from sells against their FIFO buy price")
+                            .desc("HUD: open orders, unsold items and flip profit")
                             .tags("bazaar", "flip", "profit", "invested");
                     b.toggle("  Show Total Instead Of Session", () -> cfg().bazaarFlipShowTotal, v -> cfg().bazaarFlipShowTotal = v);
                     b.toggle("  Count Instant Buys/Sells", () -> cfg().bazaarFlipInstant, v -> cfg().bazaarFlipInstant = v);

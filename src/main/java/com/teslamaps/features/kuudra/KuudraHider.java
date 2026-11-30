@@ -44,15 +44,15 @@ public final class KuudraHider {
                     b.toggle("Kuudra Hider", () -> c.kuudraHider, v -> c.kuudraHider = v)
                             .desc("Render hiders that only work on the Kuudra island");
                     b.toggle("  Hide Mob Tags", () -> c.kuudraHideTags, v -> c.kuudraHideTags = v)
-                            .desc("Hides \"[Lv...\" mob tags, \"SNEAK + PUNCH\" and \"SUPPLY PILE\"; the pile progress stays");
+                            .desc("Hides level tags, SNEAK + PUNCH and SUPPLY PILE text");
                     b.toggle("  Hide Nameless Armor Stands", () -> c.kuudraHideArmorStands, v -> c.kuudraHideArmorStands = v)
                             .desc("Invisible armor stands without a name. Hold Alt to show them again");
                     b.toggle("  Hide Kuudra Bossbar", () -> c.kuudraHideBossBar, v -> c.kuudraHideBossBar = v);
                     b.toggle("  Tiny Kuudra Mobs", () -> c.kuudraTinyMobs, v -> c.kuudraTinyMobs = v)
-                            .desc("Renders the zombies on the Kuudra island smaller (hitboxes stay the same)");
+                            .desc("Smaller zombies on the Kuudra island, same hitboxes");
                     b.slider("    Size", 0.1f, 1.0f, () -> c.kuudraTinyMobsScale, v -> c.kuudraTinyMobsScale = v, 2);
                     b.toggle("  Tentacle Wireframes (P4)", () -> c.kuudraHideTentacles, v -> c.kuudraHideTentacles = v)
-                            .desc("In Kuudra's lair: hides the big magma cubes and draws a box around them instead");
+                            .desc("P4: boxes instead of the big magma cubes");
                     b.color("    Box Color", () -> c.kuudraTentacleColor, v -> c.kuudraTentacleColor = v);
                 });
     }

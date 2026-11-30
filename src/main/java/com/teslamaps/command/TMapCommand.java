@@ -48,6 +48,14 @@ public class TMapCommand {
             return 1;
         }));
 
+        dispatcher.register(ClientCommands.literal("reimport").executes(context -> {
+            boolean ok = com.teslamaps.features.SkillTracker.reimport();
+            context.getSource().sendFeedback(Component.literal(ok
+                    ? "§b[TeslaMaps] §fSkill tracker session from last time added"
+                    : "§b[TeslaMaps] §7No saved skill tracker session"));
+            return 1;
+        }));
+
         // /pv as its own command, but another mod that already owns it keeps it
         if (dispatcher.getRoot().getChild("pv") == null) {
             dispatcher.register(profileViewer("pv"));
@@ -2248,7 +2256,7 @@ public class TMapCommand {
     private static int corpseShare(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source, int id) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if (com.teslamaps.features.Announce.NOBODY.equals(c.corpseFinderChannel)) {
-            source.sendFeedback(Component.literal("§7Set a Share Channel under Mining > Corpse Finder first"));
+            source.sendFeedback(Component.literal("§7Set a Share Channel under Mining > Mineshaft Waypoints first"));
         } else if (!com.teslamaps.esp.CorpseFinder.share(id)) {
             source.sendFeedback(Component.literal("§7No seen corpse to share"));
         }

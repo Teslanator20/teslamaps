@@ -16,7 +16,7 @@ public final class EndermanQol {
                     TeslaMapsConfig c = b.config();
                     b.label("Endermen");
                     b.toggle("Hide Enderman Hurt Tint", () -> c.endermanNoHurtTint, v -> c.endermanNoHurtTint = v)
-                            .desc("No red flash when you hit an enderman, Zealot or Voidgloom.")
+                            .desc("No red flash when you hit an enderman, Zealot or Voidgloom")
                             .tags("enderman", "zealot", "voidgloom", "hurt", "red", "overlay");
                     b.info("Enderman sounds: Sounds > Mute Endermen In The End");
                 });

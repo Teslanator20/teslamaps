@@ -39,10 +39,10 @@ public final class ArrowPoison {
                     b.label("Bow");
                     b.toggle("Arrow Poison On Bow", () -> TeslaMapsConfig.get().arrowPoisonIndicator,
                                     v -> TeslaMapsConfig.get().arrowPoisonIndicator = v)
-                            .desc("Hotbar bows show the first Toxic or Twilight Arrow Poison in your inventory and how many are left.");
+                            .desc("Hotbar bows show your arrow poison and how many are left");
                     b.toggle("Arrow Poison HUD", () -> TeslaMapsConfig.get().arrowPoisonHud,
                                     v -> TeslaMapsConfig.get().arrowPoisonHud = v)
-                            .desc("Movable HUD with your Twilight and Toxic Arrow Poison counts. Position in /tmap gui.");
+                            .desc("Twilight and Toxic Arrow Poison counts as a HUD");
                 });
     }
 

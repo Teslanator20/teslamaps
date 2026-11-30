@@ -20,7 +20,7 @@ public final class ConfirmPrompt {
             "§e ➜ §a[Aye sure do!]", "§e ➜ §a[You guessed it!]", "§e ➜ §a[Sure thing, partner!]", "§a§l[YES]", "§a[Yes]");
     private static final long VALID_MS = 60_000;
 
-    private static String command;
+    private static ClickEvent command;
     private static long foundAt;
     private static Object lastLevel;
 
@@ -39,7 +39,7 @@ public final class ConfirmPrompt {
                     TeslaMapsConfig c = cfg();
                     b.label("Confirm Prompts");
                     b.toggle("Click Chat To Confirm Prompts", () -> c.confirmPromptHelper, v -> c.confirmPromptHelper = v)
-                            .desc("After a [YES] / NPC confirm prompt, a left click anywhere in open chat (not on another button) answers it. Valid for 60s.")
+                            .desc("Click anywhere in open chat to answer a [YES] prompt")
                             .tags("confirm", "yes", "prompt", "carnival");
                 });
     }
@@ -58,11 +58,16 @@ public final class ConfirmPrompt {
         boolean any = false;
         for (String p : PHRASES) if (s.contains(p)) { any = true; break; }
         if (!any) return;
-        Optional<String> found = message.visit((style, text) -> {
+        Optional<ClickEvent> found = message.visit((style, text) -> {
             String t = text.replaceAll("\\s+", " ").trim();
-            if (BUTTONS.contains(t) && style.getClickEvent() instanceof ClickEvent.RunCommand run
+            if (!BUTTONS.contains(t)) return Optional.empty();
+            ClickEvent ev = style.getClickEvent();
+            if (ev instanceof ClickEvent.RunCommand run
                     && (run.command().startsWith("/chatprompt") || run.command().startsWith("/selectnpcoption"))) {
-                return Optional.of(run.command());
+                return Optional.of(ev);
+            }
+            if (ev instanceof ClickEvent.Custom custom && custom.id().getPath().equals("dialogue_response")) {
+                return Optional.of(ev);
             }
             return Optional.empty();
         }, Style.EMPTY);
@@ -78,10 +83,16 @@ public final class ConfirmPrompt {
     /** Left click in open chat that hit nothing clickable. */
     public static void onEmptyChatClick() {
         if (!on() || command == null) return;
-        String cmd = command;
+        ClickEvent ev = command;
         command = null;
         if (System.currentTimeMillis() - foundAt > VALID_MS) return;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getConnection() != null) mc.getConnection().sendCommand(cmd.startsWith("/") ? cmd.substring(1) : cmd);
+        if (mc.getConnection() == null) return;
+        if (ev instanceof ClickEvent.Custom custom) {
+            mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+        } else if (ev instanceof ClickEvent.RunCommand run) {
+            String cmd = run.command();
+            mc.getConnection().sendCommand(cmd.startsWith("/") ? cmd.substring(1) : cmd);
+        }
     }
 }

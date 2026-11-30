@@ -39,9 +39,7 @@ public final class CropStartLocation {
                     TeslaMapsConfig c = b.config();
                     b.label("Crop Locations");
                     b.toggle("Crop Start / Last Farmed Location", () -> c.cropStartLocation, v -> c.cropStartLocation = v)
-                            .desc("Holding a crop's tool shows where you start farming it (white) and where you "
-                                    + "stopped (purple beacon, once you are 10+ blocks away). The start is saved on the "
-                                    + "first break, /tmap garden startloc moves it.")
+                            .desc("Marks where you started and last stopped farming a crop")
                             .tags("waypoint", "farm", "return");
                     b.dropdown("  Show", MODES, () -> c.cropStartLocationMode, v -> c.cropStartLocationMode = v);
                 });

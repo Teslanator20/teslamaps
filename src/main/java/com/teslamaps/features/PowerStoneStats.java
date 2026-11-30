@@ -39,7 +39,8 @@ public class PowerStoneStats {
                 .tick(PowerStoneStats::tick)
                 .config("Tooltips & Value", b -> {
                     TeslaMapsConfig c = b.config();
-                    b.toggle("Power Stone Stats At Your Magical Power", () -> c.powerStoneStats, v -> c.powerStoneStats = v);
+                    b.toggle("Power Stone Stats At Your Magical Power", () -> c.powerStoneStats, v -> c.powerStoneStats = v)
+                            .desc("Stone stats scaled to your Magical Power");
                     b.info("Open Your Bags once so your Magical Power is known");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
@@ -56,7 +57,7 @@ public class PowerStoneStats {
         if (++ticks % 10 != 0) return;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return;
-        String t = StringUtil.stripTrim(cs.getTitle().getString());
+        String t = StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString()));
         if (!t.equals("Your Bags") && !t.endsWith("Accessory Bag Thaumaturgy")) return;
         for (Slot slot : cs.getMenu().slots) {
             if (slot.container instanceof Inventory) continue;
@@ -77,7 +78,7 @@ public class PowerStoneStats {
         for (Component l : lines) if (StringUtil.stripTrim(l.getString()).equals("Power Stone")) return true;
         Minecraft mc = Minecraft.getInstance();
         return mc.gui.screen() instanceof AbstractContainerScreen<?> cs
-                && StringUtil.stripTrim(cs.getTitle().getString()).endsWith("Accessory Bag Thaumaturgy");
+                && StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString())).endsWith("Accessory Bag Thaumaturgy");
     }
 
     private static void onTooltip(ItemStack stack, List<Component> lines) {

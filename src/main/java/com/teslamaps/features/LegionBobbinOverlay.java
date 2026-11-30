@@ -49,7 +49,7 @@ public final class LegionBobbinOverlay {
                     TeslaMapsConfig c = cfg();
                     b.label("Legion / Bobbin' Time");
                     b.toggle("Legion / Bobbin' Overlay", () -> c.legionBobbin, v -> c.legionBobbin = v)
-                            .desc("Players within 30 blocks for Legion and bobbers for Bobbin' Time, with the buff your armor actually gets. Position in /tmap gui.")
+                            .desc("Players / bobbers in range and the buff your armor gets (/tmap gui)")
                             .tags("legion", "bobbin", "enchant", "fishing", "armor");
                     b.toggle("  Only With Enchant", () -> c.legionBobbinOnlyEnchanted, v -> c.legionBobbinOnlyEnchanted = v)
                             .desc("Hides a line when no armor piece has that enchant");

@@ -71,12 +71,13 @@ public class MenuHighlights {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Menu Highlights");
-                    b.toggle("Menu Highlights", () -> c.menuHighlights, v -> c.menuHighlights = v);
+                    b.toggle("Menu Highlights", () -> c.menuHighlights, v -> c.menuHighlights = v)
+                            .desc("Colours slots in a few SkyBlock menus");
                     b.info("Colours slots in a few SkyBlock menus");
                     b.toggle("  Beacon: Active Stat Boost", () -> c.mhBeacon, v -> c.mhBeacon = v);
                     b.toggle("  Hub Selector: Player Count", () -> c.mhHubSelector, v -> c.mhHubSelector = v);
                     b.toggle("    Dungeon Hub Selector Too", () -> c.mhDungeonHubSelector, v -> c.mhDungeonHubSelector = v)
-                            .desc("Colours the Dungeon Hub lobbies by player count as well.");
+                            .desc("Colours the Dungeon Hub lobbies by player count as well");
                     b.toggle("  RNG Meter: Floor, No Drop, Selected", () -> c.mhRngMeter, v -> c.mhRngMeter = v);
                     b.toggle("  Museum: Finished Categories", () -> c.mhMuseum, v -> c.mhMuseum = v);
                     b.toggle("  Loadouts: Equipped Loadout", () -> c.mhLoadout, v -> c.mhLoadout = v);
@@ -85,13 +86,13 @@ public class MenuHighlights {
                     b.toggle("  Thaumaturgy: Shift-Click Favorites", () -> c.mhFavoritePowers, v -> c.mhFavoritePowers = v);
                     b.toggle("  Stats Tuning: Points, Template", () -> c.mhStatsTuning, v -> c.mhStatsTuning = v);
                     b.toggle("    Template Stats, Free Points, Tuning", () -> c.mhStatsTuningMore, v -> c.mhStatsTuningMore = v)
-                            .desc("Load button lists the template's stats, the Stats Tuning item shows free points, and the Thaumaturgy menu shows your tuning on the Stats Tuning item.");
+                            .desc("Template stats on Load, free points on the Stats Tuning item");
                     b.toggle("  Tab Widgets: Enabled / Disabled", () -> c.mhTabWidgets, v -> c.mhTabWidgets = v)
-                            .desc("/tab widget menus: enabled widgets green, disabled red.");
+                            .desc("/tab widget menus: enabled widgets green, disabled red");
                     b.toggle("  Stranded: Placeable NPCs", () -> c.mhStrandedNpcs, v -> c.mhStrandedNpcs = v)
-                            .desc("Island NPCs menu: NPCs you can place but have not placed yet go green.");
+                            .desc("Island NPCs menu: NPCs you can place but have not placed yet go green");
                     b.toggle("  Crop Diagnostics: Harvestable / Water", () -> c.mhCropDiagnostics, v -> c.mhCropDiagnostics = v)
-                            .desc("Greenhouse Crop Diagnostics: status green when harvestable, yellow with drops/rewards, else red; water green when enough.");
+                            .desc("Greenhouse: green = harvestable, yellow = has rewards, red = no");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (!missingStones.isEmpty() && feature.active()) onTooltip(stack, lines);

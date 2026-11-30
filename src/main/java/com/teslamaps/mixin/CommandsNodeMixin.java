@@ -22,6 +22,11 @@ public class CommandsNodeMixin {
     private CommandNode<SharedSuggestionProvider> teslamaps$ourSuggestions(
             CommandNode<SharedSuggestionProvider> original) {
         if (!(original instanceof LiteralCommandNode<SharedSuggestionProvider> literal)) return original;
-        return HypixelNodes.replace(literal.getLiteral(), original);
+        try {
+            return HypixelNodes.replace(literal.getLiteral(), original);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("packet.commandNodes", t);
+            return original;
+        }
     }
 }

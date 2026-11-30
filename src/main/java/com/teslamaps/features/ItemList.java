@@ -51,7 +51,7 @@ public final class ItemList {
                 .config("Inventory", b -> {
                     b.label("Item List");
                     b.toggle("Item List & Recipe Book", () -> cfg().itemList, v -> cfg().itemList = v)
-                            .desc("Every SkyBlock item with search; click one for its crafting, forge and Kat recipes. /tmap items [search]");
+                            .desc("Searchable list of all items with recipes. /tmap items [search]");
                     b.keybind("  Open Item List", () -> cfg().itemListKey, v -> cfg().itemListKey = v);
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")

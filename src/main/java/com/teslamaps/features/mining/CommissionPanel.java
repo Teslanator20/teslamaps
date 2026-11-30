@@ -57,7 +57,7 @@ public final class CommissionPanel {
                     TeslaMapsConfig c = b.config();
                     b.label("Commissions Screen");
                     b.toggle("Custom Commissions Screen", () -> c.commissionScreen, v -> c.commissionScreen = v)
-                            .desc("Replaces the Commissions chest with one card per commission: name, progress bar, green when done. Click a card to claim it. A Vanilla button shows Hypixel's menu.")
+                            .desc("Commissions menu as cards with progress bars, click to claim")
                             .tags("commission", "commissions", "screen", "menu", "progress");
                     b.toggle("  Hide Tooltip Bloat", () -> c.commissionScreenHideBloat, v -> c.commissionScreenHideBloat = v)
                             .desc("Card tooltips skip the intro text and start at the commission itself");

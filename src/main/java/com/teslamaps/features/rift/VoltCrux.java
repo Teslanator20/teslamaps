@@ -43,11 +43,11 @@ public final class VoltCrux {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Volt Crux Helper", () -> c.voltCrux, v -> c.voltCrux = v)
-                            .desc("Volts in the Dreadfarm: mood colours, lightning range and a countdown to the strike.");
+                            .desc("Dreadfarm Volts: mood colors, range and strike countdown");
                     b.toggle("  Mood Meter", () -> c.voltMoodMeter, v -> c.voltMoodMeter = v)
-                            .desc("Outline: green = friendly, red = hostile, blue = discharging.").legit();
+                            .desc("Outline: green = friendly, red = hostile, blue = discharging").legit();
                     b.toggle("  Lightning Range", () -> c.voltRange, v -> c.voltRange = v)
-                            .desc("7 block cylinder around a discharging Volt plus a 'Lightning: x.xs' countdown.");
+                            .desc("7 block range around a discharging Volt with countdown");
                     b.color("  Range Color", () -> c.voltRangeColor, v -> c.voltRangeColor = v);
                 });
     }

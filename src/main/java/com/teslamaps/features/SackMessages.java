@@ -40,12 +40,12 @@ public final class SackMessages {
                 .config("Chat", b -> {
                     b.label("More Chat");
                     b.toggle("Sack Message Prices", () -> cfg().sackMessagePrices, v -> cfg().sackMessagePrices = v)
-                            .desc("Adds NPC sell, Bazaar buy and Bazaar sell value of the items to the [Sacks] hover");
+                            .desc("NPC and Bazaar values in the [Sacks] hover");
                 });
         Feature.of("SackNotify").section("Chat").when(() -> cfg().sackNotify)
                 .config("Chat", b -> {
                     b.toggle("Sack Notifications", () -> cfg().sackNotify, v -> cfg().sackNotify = v)
-                            .desc("Chat line when one of the picked items lands in your sacks, also while [Sacks] messages are hidden");
+                            .desc("Chat line when a picked item lands in your sacks");
                     b.searchList("  Notify Items", SackMessages::options,
                             n -> cfg().sackNotifyItems.stream().anyMatch(s -> s.equalsIgnoreCase(n)),
                             n -> { if (!cfg().sackNotifyItems.removeIf(s -> s.equalsIgnoreCase(n))) cfg().sackNotifyItems.add(n); });

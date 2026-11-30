@@ -3,10 +3,6 @@ package com.teslamaps.features.pets;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.registry.Feature;
-import com.teslamaps.registry.HudEditElement;
-import com.teslamaps.render.gui.HudStyle;
-import net.minecraft.client.DeltaTracker;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
@@ -20,7 +16,7 @@ import java.util.Map;
 
 /**
  * Session leveling of the main pet and the exp share pets: levels gained, lvl/h, xp/h, time to max.
- * Its HUD replaces the plain Pet HUD while it is on.
+ * Shown inside the Pet HUD (petOverlaySession); also drives the level 100 / max alert.
  */
 public final class PetLevelTracker {
 
@@ -45,37 +41,43 @@ public final class PetLevelTracker {
         }
     }
 
-    /** Text row, or a progress bar when bar >= 0. */
-    private record Row(String text, float bar, int color) {
-        static Row text(String t) { return new Row(t, -1, 0); }
-    }
+    /** Line prefix PetOverlay draws as a progress bar: BAR + progress + "|" + argb hex. */
+    public static final char BAR = '\u0000';
     private static final long IDLE_MS = 300_000;
     private static final int MAIN_BAR = 0xFFFFAA00, SHARE_BAR = 0xFFFF55FF, MAX_BAR = 0xFF55FF55;
 
     private static final Map<String, Track> tracks = new LinkedHashMap<>();
     private static long activeMs, lastTick, lastProgress;
     private static double lastMainXp = -1;
-    private static List<Row> lines = List.of();
-    private static int linesW = 100;
+    private static List<String> mainLines = List.of(), shareLines = List.of();
     private static int ticks;
-    private static HudEditElement hud;
-    private static final List<Row> SAMPLE = List.of(
-            Row.text("§6§lPet Leveling §7(1h 12m) §8xp ×0.97"),
-            Row.text("§eMain §7[Lvl 187] §6Golden Dragon §854.0%"),
-            new Row("", 0.54f, MAIN_BAR),
-            Row.text(" §a+44 lvl §8| §b36.7/h §8| §b2.1M xp/h §8| §7200 in §b21m"),
-            Row.text("§dShare §7[Lvl 74] §6Golden Dragon Egg §812.0%"),
-            new Row("", 0.12f, SHARE_BAR),
-            Row.text(" §a+66 lvl §8| §b55.0/h §8| §b310k xp/h §8| §7200 in §b3h 5m"));
+    public static final List<String> SAMPLE_MAIN = List.of(
+            "§eSession§7: §b1h 12m §8xp ×0.97",
+            bar(0.54f, MAIN_BAR),
+            " §a+44 lvl §8| §b36.7/h §8| §b2.1M xp/h §8| §7200 in §b21m");
+    public static final List<String> SAMPLE_SHARE = List.of(
+            "§dShare §7[Lvl 74] §6Golden Dragon Egg §812.0%",
+            bar(0.12f, SHARE_BAR),
+            " §a+66 lvl §8| §b55.0/h §8| §b310k xp/h §8| §7200 in §b3h 5m");
 
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
+
+    private static boolean session() { return cfg().petOverlay && cfg().petOverlaySession; }
+
+    public static List<String> mainLines() { return mainLines; }
+
+    public static List<String> shareLines() { return shareLines; }
+
+    static String bar(float progress, int color) {
+        return BAR + String.format(Locale.ROOT, "%.4f", progress) + "|" + Integer.toHexString(color);
+    }
 
     private static final java.nio.file.Path LOG = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
             .resolve("teslamaps").resolve("pet_level_log.csv");
 
     /** Combat xp from the action bar (exact while Combat is maxed), counted per tracked pet. */
     static void onSkillXp(String skill, double amount) {
-        if (!cfg().petLevelTracker || !"Combat".equalsIgnoreCase(skill) || amount <= 0) return;
+        if (!session() || !"Combat".equalsIgnoreCase(skill) || amount <= 0) return;
         for (Track t : tracks.values()) {
             if (t.main ? t.key.equals(mainKey()) : true) t.combatSince += amount;
         }
@@ -110,30 +112,8 @@ public final class PetLevelTracker {
     }
 
     public static void register() {
-        hud = HudEditElement.of("petLevelTracker", "Pet Leveling").section("Skills")
-                .enabled(() -> cfg().petLevelTracker)
-                .size(() -> lines.isEmpty() ? width(SAMPLE) : linesW,
-                        () -> height(lines.isEmpty() ? SAMPLE : lines))
-                .preview((g, mc, x, y, sc) -> {
-                    List<Row> l = lines.isEmpty() ? SAMPLE : lines;
-                    draw(g, mc, x, y, sc, l, width(l));
-                });
-        Feature.of("PetLevelTracker").section("Skills").when(() -> cfg().petLevelTracker)
-                .tick(PetLevelTracker::tick)
-                .hudHiddenInInventory("petleveltracker", PetLevelTracker::render)
-                .config("Skills", b -> {
-                    TeslaMapsConfig c = b.config();
-                    b.label("Pet Leveling");
-                    b.toggle("Pet Leveling HUD", () -> c.petLevelTracker, v -> c.petLevelTracker = v)
-                            .desc("Main pet and exp share pets: level, progress bar, levels gained this session, levels/h, xp/h "
-                                    + "and time to max level. Replaces the plain Pet HUD while on. Open /pets > Exp Sharing once "
-                                    + "so the share pets are known. Reset: /tmap petlevel reset")
-                            .tags("pet", "golden dragon", "gdrag", "exp share", "level", "tracker");
-                    b.toggle("  Progress Bars", () -> c.petLevelTrackerBars, v -> c.petLevelTrackerBars = v)
-                            .desc("Level progress bar under each pet whose xp is known");
-                    b.toggle("  Level 100 / Max Alert", () -> c.petLevelMilestone, v -> c.petLevelMilestone = v)
-                            .desc("Title + sound when the main or an exp share pet reaches level 100 or its max level");
-                });
+        Feature.of("PetLevelTracker").section("Skills").when(PetLevelTracker::session)
+                .tick(PetLevelTracker::tick);
     }
 
     public static LiteralArgumentBuilder<FabricClientCommandSource> command() {
@@ -150,7 +130,8 @@ public final class PetLevelTracker {
         activeMs = 0;
         lastProgress = 0;
         lastMainXp = -1;
-        lines = List.of();
+        mainLines = List.of();
+        shareLines = List.of();
     }
 
     /** Stored exp share pet of this type that a level-up line to newLevel most likely belongs to. */
@@ -180,9 +161,10 @@ public final class PetLevelTracker {
     }
 
     static void onLevelUp(String name, String type, int level, boolean main) {
-        if (!cfg().petLevelTracker || !cfg().section("Skills")) return;
-        lastProgress = System.currentTimeMillis();
+        if (!cfg().petOverlay || !cfg().section("Skills")) return;
         milestone(name, type, level, main);
+        if (!cfg().petOverlaySession) return;
+        lastProgress = System.currentTimeMillis();
         if (main) {
             Track t = mainTrack();
             if (t != null) {
@@ -312,71 +294,35 @@ public final class PetLevelTracker {
         lastTick = now;
         double hours = activeMs / 3_600_000.0;
 
-        List<Row> out = new ArrayList<>();
-        out.add(Row.text("§6§lPet Leveling §7(" + duration(activeMs) + ")" + calibText()));
-        if (main != null) addPet(out, main, "§eMain", hours, true);
-        for (Track t : share) addPet(out, t, "§dShare", hours, t.share >= 0);
-        if (share.isEmpty()) out.add(Row.text("§8No exp share pets known §7(/pets > Exp Sharing)"));
-        lines = out;
-        linesW = width(out);
+        List<String> m = new ArrayList<>();
+        m.add("§eSession§7: §b" + duration(activeMs) + calibText());
+        if (main != null) addPet(m, main, null, hours, true);
+        List<String> s = new ArrayList<>();
+        for (Track t : share) addPet(s, t, "§dShare", hours, t.share >= 0);
+        if (share.isEmpty()) s.add("§8No exp share pets known §7(/pets > Exp Sharing)");
+        mainLines = m;
+        shareLines = s;
     }
 
-    private static void addPet(List<Row> out, Track t, String label, double hours, boolean exact) {
+    /** label null = main pet, its name line is already the HUD's first line. */
+    private static void addPet(List<String> out, Track t, String label, double hours, boolean exact) {
         int max = PetConstants.maxLevel(t.type);
-        String head = label + " §7[Lvl " + t.level + "] " + rarityCode(t.rarity) + t.name;
         boolean maxed = t.level >= max;
-        if (maxed) head += " §a§lMAX";
-        else if (exact) head += " §8" + String.format(Locale.ROOT, "%.1f", progress(t) * 100) + "%";
-        else head += " §8(open /pets > Exp Sharing)";
-        out.add(Row.text(head));
+        if (label != null) {
+            String head = label + " §7[Lvl " + t.level + "] " + PetRarity.code(t.rarity) + t.name;
+            if (maxed) head += " §a§lMAX";
+            else if (exact) head += " §8" + String.format(Locale.ROOT, "%.1f", progress(t) * 100) + "%";
+            else head += " §8(open /pets > Exp Sharing)";
+            out.add(head);
+        }
         if ((exact || maxed) && cfg().petLevelTrackerBars) {
-            out.add(new Row("", maxed ? 1f : progress(t), maxed ? MAX_BAR : t.main ? MAIN_BAR : SHARE_BAR));
+            out.add(bar(maxed ? 1f : progress(t), maxed ? MAX_BAR : t.main ? MAIN_BAR : SHARE_BAR));
         }
-        out.add(Row.text(" " + stats(t, hours, true)));
+        out.add(" " + stats(t, hours));
         if (t.fullLevels > 0) {
-            out.add(Row.text(" §7Combat XP/lvl: §b" + shortFormat(t.lastCombatPerLevel)
-                    + " §8(avg §7" + shortFormat(t.combatSum / t.fullLevels) + "§8, " + t.fullLevels + " lvls)"));
+            out.add(" §7Combat XP/lvl: §b" + shortFormat(t.lastCombatPerLevel)
+                    + " §8(avg §7" + shortFormat(t.combatSum / t.fullLevels) + "§8, " + t.fullLevels + " lvls)");
         }
-    }
-
-    private static void render(GuiGraphicsExtractor g, DeltaTracker d) {
-        List<Row> l = lines;
-        if (l.isEmpty() || hud == null) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.hud.isHidden()) return;
-        draw(g, mc, hud.x(), hud.y(), hud.scale(), l, linesW);
-    }
-
-    private static int width(List<Row> rows) {
-        Minecraft mc = Minecraft.getInstance();
-        int w = 0;
-        for (Row r : rows) if (r.bar < 0) w = Math.max(w, mc.font.width(r.text));
-        return w + 8;
-    }
-
-    private static int height(List<Row> rows) {
-        int h = 6;
-        for (Row r : rows) h += r.bar < 0 ? 10 : 5;
-        return h;
-    }
-
-    private static void draw(GuiGraphicsExtractor g, Minecraft mc, int x, int y, float scale, List<Row> rows, int w) {
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale, scale);
-        HudStyle.panel(g, 0, 0, w, height(rows));
-        int ry = 4;
-        for (Row r : rows) {
-            if (r.bar < 0) {
-                g.text(mc.font, r.text, 4, ry, 0xFFFFFFFF, true);
-                ry += 10;
-            } else {
-                g.fill(4, ry - 1, w - 4, ry + 2, 0xFF2A2A2A);
-                g.fill(4, ry - 1, 4 + Math.round((w - 8) * r.bar), ry + 2, r.color);
-                ry += 5;
-            }
-        }
-        g.pose().popMatrix();
     }
 
     private static float progress(Track t) {
@@ -386,7 +332,7 @@ public final class PetLevelTracker {
         return (float) Math.max(0, Math.min(1, into / cost));
     }
 
-    private static String stats(Track t, double hours, boolean xpRate) {
+    private static String stats(Track t, double hours) {
         int max = PetConstants.maxLevel(t.type);
         int gained = t.level - t.startLevel;
         StringBuilder sb = new StringBuilder("§a+").append(gained).append(" lvl");
@@ -394,7 +340,7 @@ public final class PetLevelTracker {
             sb.append(" §8| §b").append(String.format(Locale.ROOT, "%.1f", gained / hours)).append("/h");
             double rate = Math.max(0, t.xp - t.startXp) / hours;
             if (rate > 0) {
-                if (xpRate) sb.append(" §8| §b").append(shortFormat(rate)).append(" xp/h");
+                sb.append(" §8| §b").append(shortFormat(rate)).append(" xp/h");
                 if (t.level < max) {
                     double left = PetConstants.levelToXp(t.type, t.rarity, max) - t.xp;
                     sb.append(" §8| §7").append(max).append(" in §b").append(duration((long) (left / rate * 3_600_000)));
@@ -425,21 +371,6 @@ public final class PetLevelTracker {
     }
 
     private static String shortFormat(double v) {
-        if (v >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", v / 1_000_000);
-        if (v >= 1_000) return String.format(Locale.ROOT, "%.0fk", v / 1_000);
-        return String.format(Locale.ROOT, "%.0f", v);
-    }
-
-    private static String rarityCode(String rarity) {
-        if (rarity == null) return "§7";
-        return switch (rarity) {
-            case "COMMON" -> "§f";
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            default -> "§7";
-        };
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 }

@@ -21,15 +21,47 @@ import java.util.Locale;
 abstract class NiaRow {
     static final int LINE_GAP = 2;
     static final int VERTICAL_PADDING = 4;
+    static final int DESC_GAP = 3;
+    static final int TEXT = 0xF2F4F7, TEXT_DIM = 0x8B94A3;
 
     final NiaConfigScreen s;
     final MapConfigScreen.SettingsEntry entry;
     final String label;
     final int indent;
     boolean visible = true;
+    /** Sub-option of a feature: tighter row. */
+    boolean compact;
+    /** The row's feature has sub-options: only the control itself reacts, the rest opens them. */
+    boolean controlOnly;
+    String desc;
+    /** Search results: where the setting lives, drawn dim after the label. */
+    String where;
     int x, y, width;
     int height = 18;
     private List<FormattedCharSequence> lines = List.of();
+    private List<FormattedCharSequence> descLines = List.of();
+    private boolean descCut, labelCut, linesAlways;
+    private String whereText;
+
+    /** The description does not fit the row (or is not shown inline): hovering shows it. */
+    boolean descCut() { return descCut; }
+
+    /** Hover tooltip: the description, plus the full label when it was cut. */
+    String tipText() {
+        boolean has = desc != null && !desc.isBlank();
+        if (labelCut) return has ? label + " - " + desc : label;
+        return desc;
+    }
+
+    static boolean alwaysDesc() { return "Always".equals(TeslaMapsConfig.get().configRowDesc); }
+
+    /** Tooltip with the description appended while descriptions are hover-only. */
+    String withDesc(String tip) {
+        return desc == null || desc.isBlank() || alwaysDesc() ? tip : tip + ". " + desc;
+    }
+
+    /** Label stays on one line, cut with "..." (multi-line text rows override). */
+    boolean oneLine() { return true; }
     private int linesFor = -1;
 
     NiaRow(NiaConfigScreen s, MapConfigScreen.SettingsEntry entry) {
@@ -53,25 +85,65 @@ abstract class NiaRow {
         if (e instanceof MapConfigScreen.KeybindEntry t) return new Keybind(s, t);
         if (e instanceof MapConfigScreen.ClassFilterEntry t) return new ClassFilter(s, t);
         if (e instanceof MapConfigScreen.InfoEntry) return new Info(s, e);
+        if (e.isLabel()) return new Caption(s, e);
         if (e instanceof MapConfigScreen.ProfileTilesEntry) return new ProfileTiles(s, e);
         if (e instanceof MapConfigScreen.SearchListEntry t) return new SearchList(s, t);
         if (e instanceof MapConfigScreen.LineOrderEntry t) return new LineOrder(s, t);
         return new Delegate(s, e);
     }
 
-    int minHeight() { return 18; }
+    int minHeight() { return alwaysDesc() ? (compact ? 20 : 26) : (compact ? 18 : 21); }
+
+    int pad() { return alwaysDesc() ? (compact ? 4 : 7) : (compact ? 3 : 4); }
 
     int labelMaxWidth(int w) { return w; }
+
+    /** False: the description is a hover tooltip instead of a second line. */
+    boolean inlineDesc() { return true; }
+
+    /** Over the part that changes the value. */
+    boolean overControl(double mx, double my) { return mx >= x + width * 0.55; }
+
+    int textBlockHeight(Font font) {
+        int h = textHeight(font, lines);
+        if (!descLines.isEmpty()) h += DESC_GAP + textHeight(font, descLines);
+        return h;
+    }
 
     final List<FormattedCharSequence> lines() { return lines; }
 
     void layout(Font font, int w) {
         width = w;
-        if (w != linesFor) {
-            lines = NiaRender.wrap(font, label, labelMaxWidth(w));
+        boolean always = alwaysDesc();
+        if (w != linesFor || always != linesAlways) {
+            int max = labelMaxWidth(w);
+            labelCut = false;
+            if (always || !oneLine()) {
+                lines = NiaRender.wrap(font, label, max);
+            } else {
+                String cut = NiaRender.ellipsize(font, label, max);
+                labelCut = !cut.equals(label);
+                lines = NiaRender.wrap(font, cut, Integer.MAX_VALUE / 4);
+            }
+            descLines = List.of();
+            boolean has = desc != null && !desc.isBlank();
+            descCut = has || labelCut;
+            if (always && inlineDesc() && has) {
+                // one line only, the full text is the hover tooltip
+                String cut = NiaRender.ellipsize(font, desc, max);
+                descCut = !cut.equals(desc) || labelCut;
+                descLines = NiaRender.wrap(font, cut, Integer.MAX_VALUE / 4);
+            }
+            whereText = null;
+            if (where != null && lines.size() == 1) {
+                int room = max - font.width(lines.getFirst()) - 12;
+                if (room >= 30) whereText = NiaRender.ellipsize(font, where, room);
+            }
             linesFor = w;
+            linesAlways = always;
         }
-        height = rowHeight(font, lines, minHeight());
+        int th = textBlockHeight(font);
+        height = th == 0 ? minHeight() : Math.max(minHeight(), th + pad() * 2);
     }
 
     int getHeight() { return height; }
@@ -96,9 +168,20 @@ abstract class NiaRow {
     boolean scroll(double mx, double my, double v) { return false; }
 
     void drawLabel(GuiGraphicsExtractor g, Font font, int lx, int rowH, int color) {
-        int ty = centeredY(y, rowH, textHeight(font, lines));
+        int ty = centeredY(y, rowH, textBlockHeight(font));
+        if (whereText != null && !lines.isEmpty()) {
+            int dimWhere = ((color >>> 24) * 2 / 3 << 24) | 0x5E6775;
+            NiaRender.text(g, font, whereText, lx + font.width(lines.getFirst()) + 12, ty, dimWhere);
+        }
         for (FormattedCharSequence line : lines) {
-            g.text(font, line, lx, ty, color, false);
+            NiaRender.text(g, font, line, lx, ty, color);
+            ty += font.lineHeight + LINE_GAP;
+        }
+        if (descLines.isEmpty()) return;
+        ty += DESC_GAP - LINE_GAP;
+        int dim = ((color >>> 24) * 3 / 4 << 24) | TEXT_DIM;
+        for (FormattedCharSequence line : descLines) {
+            NiaRender.text(g, font, line, lx, ty, dim);
             ty += font.lineHeight + LINE_GAP;
         }
     }
@@ -120,13 +203,13 @@ abstract class NiaRow {
 
     static boolean left(int button) { return button == NiaConfigScreen.LEFT; }
 
-    static int textColor(int opacity) { return (Math.min(220, opacity) << 24) | 0xFFFFFF; }
+    static int textColor(int opacity) { return (Math.min(235, opacity) << 24) | TEXT; }
 
     // ------------------------------------------------------------------ toggle
 
     static final class Toggle extends NiaRow {
-        static final int SWITCH_WIDTH = 24;
-        static final int SWITCH_HEIGHT = 12;
+        static final int SWITCH_WIDTH = 26;
+        static final int SWITCH_HEIGHT = 14;
         private static final int SWITCH_RIGHT_PADDING = 4;
         private static final int LABEL_CONTROL_GAP = 8;
         static final String CHEAT_TIP = "Cheat - may break Hypixel rules (ban risk)";
@@ -141,21 +224,20 @@ abstract class NiaRow {
 
         @Override
         int labelMaxWidth(int w) {
-            return Math.max(1, w - SWITCH_WIDTH - SWITCH_RIGHT_PADDING - LABEL_CONTROL_GAP - (t.isCheat() ? 10 : 0));
+            return Math.max(1, w - SWITCH_WIDTH - SWITCH_RIGHT_PADDING - LABEL_CONTROL_GAP - 10 - (t.isCheat() ? 12 : 0));
         }
 
         static void renderToggle(GuiGraphicsExtractor g, NiaTheme theme, int sx, int sy, float anim, int opacity, boolean dim) {
-            int trackColor = NiaRender.withAlpha(theme.secondary(), Math.min(240, opacity));
+            int trackColor = NiaRender.withAlpha(0xFFFFFF, Math.min(dim ? 16 : 30, opacity));
             int onColor = NiaRender.withAlpha(dim ? 0x6A6F78 : theme.accentColor(), Math.min(255, opacity));
             int current = NiaRender.lerpColor(trackColor, onColor, anim);
-            NiaRender.surface(g, sx, sy, SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_HEIGHT / 2f, current,
-                    NiaRender.withAlpha(0xFFFFFF, Math.min(dim ? 20 : 40, opacity)));
-            int knob = SWITCH_HEIGHT - 2;
-            int kx0 = sx + 1;
-            int kx1 = sx + SWITCH_WIDTH - 1 - knob;
-            int kx = Math.round(kx0 + anim * (kx1 - kx0));
+            NiaRender.roundedRect(g, sx, sy, SWITCH_WIDTH, SWITCH_HEIGHT, SWITCH_HEIGHT / 2f, current);
+            int knob = SWITCH_HEIGHT - 4;
+            float kx0 = sx + 2;
+            float kx1 = sx + SWITCH_WIDTH - 2 - knob;
+            float kx = kx0 + anim * (kx1 - kx0);
             int knobAlpha = dim ? Math.min(110, opacity) : Math.min(255, opacity + 50);
-            NiaRender.roundedRect(g, kx, sy + 1, knob, knob, knob / 2f, NiaRender.withAlpha(0xFFFFFF, knobAlpha));
+            NiaRender.roundedRect(g, kx, sy + 2, knob, knob, knob / 2f, NiaRender.withAlpha(0xFFFFFF, knobAlpha));
         }
 
         static boolean overSwitch(double mx, double my, int sx, int sy) {
@@ -176,24 +258,28 @@ abstract class NiaRow {
             int color;
             if (gate != null) color = NiaRender.withAlpha(0x8A8A8A, Math.min(140, opacity));
             else if (t.isCheat()) color = NiaRender.withAlpha(0xFF5555, alpha);
-            else color = on ? NiaRender.withAlpha(theme.accentColor(), alpha) : NiaRender.withAlpha(0xFFFFFF, alpha);
+            else color = textColor(opacity);
             int lx = x;
             if (t.isCheat()) {
-                NiaRender.text(g, font, "⚠", lx, centeredY(y, height, font.lineHeight), color);
-                lx += 10;
+                NiaIcons.draw(g, font, "triangle-alert", lx + 4, centeredY(y, height, textBlockHeight(font)) + 4, color, 0.8f);
+                lx += 12;
             }
             drawLabel(g, font, lx, height, color);
             renderToggle(g, theme, x + width - SWITCH_WIDTH - SWITCH_RIGHT_PADDING,
                     y + height / 2 - SWITCH_HEIGHT / 2, anim, opacity, gate != null);
             if (contains(mx, my)) {
-                if (gate != null) s.tip(gate);
-                else if (t.isCheat()) s.tip(CHEAT_TIP);
+                if (gate != null) s.tip(withDesc(gate));
+                else if (t.isCheat()) s.tip(withDesc(CHEAT_TIP));
             }
         }
 
         @Override
+        boolean overControl(double mx, double my) { return mx >= x + width - SWITCH_WIDTH - SWITCH_RIGHT_PADDING - 8; }
+
+        @Override
         boolean mouseClicked(double mx, double my, int button) {
             if (!left(button) || !contains(mx, my)) return false;
+            if (controlOnly && !overControl(mx, my)) return false;
             if (t.gateReason() != null) return true;
             boolean v = !t.value();
             t.writeValue(v);
@@ -206,8 +292,9 @@ abstract class NiaRow {
     // ------------------------------------------------------------------ slider
 
     static final class Slider extends NiaRow {
-        private static final int TRACK_HEIGHT = 2;
-        private static final int GRABBER_SIZE = 5;
+        private static final int TRACK_HEIGHT = 3;
+        private static final int GRABBER_SIZE = 9;
+        private static final int VALUE_W = 38;
 
         final MapConfigScreen.SliderEntry t;
         private final float min, max;
@@ -228,7 +315,12 @@ abstract class NiaRow {
         }
 
         @Override
-        int labelMaxWidth(int w) { return Math.max(1, (int) (w * 0.45f) - 10); }
+        int labelMaxWidth(int w) { return Math.max(1, w - trackW(w) - VALUE_W - 26); }
+
+        private static int trackW(int w) { return Math.clamp((int) (w * 0.28f), 50, 110); }
+
+        @Override
+        boolean overControl(double mx, double my) { return mx >= valueX - 4; }
 
         private float value() { return (Float) t.readValue(); }
 
@@ -255,45 +347,40 @@ abstract class NiaRow {
             float pct = progress();
             dragSquish *= 0.82f;
             String valueText = format();
-            int minBox = Math.max(30, NiaRender.width(font, valueText) + 8);
-            valueWidth = Math.max(minBox, (int) (width * 0.15f));
-            valueX = x + width - valueWidth;
-            int controlX = x + (int) (width * 0.45f);
-            trackWidth = Math.max(50, valueX - 8 - controlX);
-            trackX = controlX;
-            int trackY = centerY - TRACK_HEIGHT / 2;
+            trackWidth = trackW(width);
+            trackX = x + width - trackWidth - 8;
+            valueWidth = Math.max(VALUE_W, NiaRender.width(font, valueText) + 10);
+            valueX = trackX - 10 - valueWidth;
+            float trackY = centerY - TRACK_HEIGHT / 2f;
 
-            g.fill(trackX, trackY, trackX + trackWidth, trackY + TRACK_HEIGHT, NiaRender.withAlpha(theme.background(), Math.min(254, opacity)));
-            g.fill(trackX, trackY, trackX + Math.round(pct * trackWidth), trackY + TRACK_HEIGHT,
-                    NiaRender.withAlpha(theme.accentColor(), Math.min(180, opacity)));
+            NiaRender.roundedRect(g, trackX, trackY, trackWidth, TRACK_HEIGHT, TRACK_HEIGHT / 2f, NiaRender.withAlpha(0xFFFFFF, Math.min(30, opacity)));
+            NiaRender.roundedRect(g, trackX, trackY, Math.max(TRACK_HEIGHT, pct * trackWidth), TRACK_HEIGHT, TRACK_HEIGHT / 2f,
+                    NiaRender.withAlpha(0xFFFFFF, Math.min(235, opacity)));
             float gcx = trackX + pct * trackWidth;
-            int kw = Math.max(2, GRABBER_SIZE - Math.round(dragSquish));
-            int kh = GRABBER_SIZE + Math.round(dragSquish * 0.65f);
-            int gx = Math.round(gcx - kw / 2.0f);
-            int gy = centerY - kh / 2;
-            g.fill(gx, gy, gx + kw, gy + kh, NiaRender.withAlpha(theme.accentColor(), Math.min(255, opacity)));
+            float k = GRABBER_SIZE + dragSquish * 0.8f;
+            NiaRender.circle(g, gcx, centerY, k, NiaRender.withAlpha(0xFFFFFF, Math.min(255, opacity)));
 
-            int boxH = Math.max(16, font.lineHeight + 4);
+            int boxH = 16;
             int boxY = centerY - boxH / 2;
             boolean editing = s.editing(this);
-            int border = editing ? NiaRender.withAlpha(theme.accentColor(), Math.min(120, opacity + 30))
-                    : NiaRender.withAlpha(0xFFFFFF, Math.min(34, opacity / 6 + 18));
-            NiaRender.surface(g, valueX, boxY, valueWidth, boxH, 5, NiaRender.withAlpha(theme.secondary(), Math.min(200, opacity)), border);
+            int border = editing ? NiaRender.withAlpha(theme.accentColor(), Math.min(160, opacity + 30)) : 0;
+            NiaRender.surface(g, valueX, boxY, valueWidth, boxH, 5, NiaRender.withAlpha(0xFFFFFF, Math.min(16, opacity)), border);
             if (editing) {
-                s.placeEditor(valueX + 6, boxY, valueWidth - 12, boxH);
+                s.placeEditor(valueX + 5, boxY, valueWidth - 10, boxH);
             } else {
-                NiaRender.text(g, font, valueText, valueX + 6, centerY - font.lineHeight / 2, textColor);
+                int tw = NiaRender.width(font, valueText);
+                NiaRender.text(g, font, valueText, valueX + (valueWidth - tw) / 2, centerY - font.lineHeight / 2, textColor);
             }
         }
 
         @Override
         boolean mouseClicked(double mx, double my, int button) {
             if (!left(button) || !contains(mx, my)) return false;
-            if (mx >= valueX) {
+            if (mx >= valueX && mx <= valueX + valueWidth) {
                 if (!s.editing(this)) s.beginEdit(this, format(), 12, this::typed);
                 return true;
             }
-            if (mx >= trackX - 3 && mx <= trackX + trackWidth + 3) {
+            if (mx >= trackX - 5 && mx <= trackX + trackWidth + 5) {
                 dragging = true;
                 fromMouse(mx);
                 return true;
@@ -344,7 +431,7 @@ abstract class NiaRow {
     static final class Choice extends NiaRow {
         private static final int ARROW_WIDTH = 16;
         private static final int MIN_CONTROL_WIDTH = 104;
-        private static final int CONTROL_HEIGHT = 14;
+        private static final int CONTROL_HEIGHT = 16;
         private static final int ROW_SIDE_PADDING = 4;
         private static final int LABEL_GAP = 10;
 
@@ -358,11 +445,13 @@ abstract class NiaRow {
             this.sound = sound;
         }
 
-        @Override
-        int minHeight() { return 24; }
+        private static int controlW(int w) { return Math.clamp((int) (w * 0.36f), 80, 150); }
 
         @Override
-        int labelMaxWidth(int w) { return Math.max(1, (int) (w * 0.45f) - LABEL_GAP - 1); }
+        int labelMaxWidth(int w) { return Math.max(1, w - controlW(w) - ROW_SIDE_PADDING - LABEL_GAP - 10); }
+
+        @Override
+        boolean overControl(double mx, double my) { return mx >= cx - 4; }
 
         private String value() {
             Object v = entry.readValue();
@@ -375,30 +464,26 @@ abstract class NiaRow {
             int textColor = textColor(opacity);
             drawLabel(g, font, x + 1, height, textColor);
 
-            cx = x + (int) (width * 0.45f);
-            cw = Math.max(MIN_CONTROL_WIDTH, x + width - ROW_SIDE_PADDING - cx);
+            cw = controlW(width);
+            cx = x + width - ROW_SIDE_PADDING - cw;
             cy = y + (height - CONTROL_HEIGHT) / 2;
             boolean hovered = mx >= cx && mx <= cx + cw && my >= cy && my <= cy + CONTROL_HEIGHT;
-            int fill = hovered ? NiaRender.withAlpha(theme.secondary(), Math.min(245, opacity + 24))
-                    : NiaRender.withAlpha(theme.secondary(), Math.min(225, opacity));
-            int border = hovered ? NiaRender.withAlpha(theme.accentColor(), Math.min(96, opacity + 18))
-                    : NiaRender.withAlpha(0xFFFFFF, Math.min(28, textAlpha));
-            NiaRender.surface(g, cx, cy, cw, CONTROL_HEIGHT, 5, fill, border);
+            NiaRender.roundedRect(g, cx, cy, cw, CONTROL_HEIGHT, 5, NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 26 : 16, opacity)));
 
             int ty = cy + Math.max(0, (CONTROL_HEIGHT - font.lineHeight) / 2);
             int arrowColor = NiaRender.withAlpha(0xFFFFFF, hovered ? Math.min(255, opacity) : Math.min(200, opacity));
             int inner = cw - 4;
             int labelLeft = cx + 2;
             if (!sound) {
-                int divider = NiaRender.withAlpha(0xFFFFFF, Math.min(36, textAlpha));
-                g.fill(cx + ARROW_WIDTH, cy + 2, cx + ARROW_WIDTH + 1, cy + CONTROL_HEIGHT - 2, divider);
-                g.fill(cx + cw - ARROW_WIDTH - 1, cy + 2, cx + cw - ARROW_WIDTH, cy + CONTROL_HEIGHT - 2, divider);
-                NiaRender.text(g, font, "<", cx + 5, ty, arrowColor);
-                NiaRender.text(g, font, ">", cx + cw - 9, ty, arrowColor);
+                boolean leftSide = hovered && mx <= cx + ARROW_WIDTH, rightSide = hovered && mx > cx + ARROW_WIDTH;
+                NiaIcons.draw(g, font, "chevron-left", cx + ARROW_WIDTH / 2f, cy + CONTROL_HEIGHT / 2f,
+                        NiaRender.withAlpha(0xFFFFFF, Math.min(leftSide ? 255 : 120, opacity)), 0.75f);
+                NiaIcons.draw(g, font, "chevron-right", cx + cw - ARROW_WIDTH / 2f, cy + CONTROL_HEIGHT / 2f,
+                        NiaRender.withAlpha(0xFFFFFF, Math.min(rightSide ? 255 : 120, opacity)), 0.75f);
                 inner = cw - ARROW_WIDTH * 2 - 4;
                 labelLeft = cx + ARROW_WIDTH + 2;
             } else {
-                NiaRender.text(g, font, "♪", cx + cw - 10, ty, arrowColor);
+                NiaIcons.draw(g, font, "music", cx + cw - 9, cy + CONTROL_HEIGHT / 2f, arrowColor, 0.75f);
                 inner = cw - 18;
             }
             String v = NiaRender.ellipsize(font, value(), inner);
@@ -633,6 +718,7 @@ abstract class NiaRow {
     // ------------------------------------------------------------------ buttons
 
     static final class Button extends NiaRow {
+        private static final int PILL_W = 26, PILL_H = 16;
         final MapConfigScreen.ButtonEntry t;
 
         Button(NiaConfigScreen s, MapConfigScreen.ButtonEntry t) {
@@ -641,30 +727,23 @@ abstract class NiaRow {
         }
 
         @Override
-        int minHeight() { return 22; }
-
-        @Override
-        void layout(Font font, int w) {
-            width = w;
-            height = 22;
-        }
+        int labelMaxWidth(int w) { return Math.max(1, w - PILL_W - 22); }
 
         @Override
         void render(GuiGraphicsExtractor g, Font font, int mx, int my, NiaTheme theme, int opacity) {
-            int bx = x + 2, by = y + 2, bw = width - 4, bh = 18;
-            boolean hovered = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
-            int fill = NiaRender.withAlpha(theme.secondary(), Math.min(hovered ? 242 : 224, opacity));
-            int border = t.isActive() ? NiaRender.withAlpha(theme.accentColor(), Math.min(200, opacity))
-                    : NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 56 : 26, opacity));
-            NiaRender.surface(g, bx, by, bw, bh, 5, fill, border);
-            String text = NiaRender.ellipsize(font, label, bw - 24);
-            int tw = NiaRender.width(font, text);
-            int color = t.isActive() ? NiaRender.withAlpha(theme.accentColor(), Math.min(255, opacity))
-                    : NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 255 : 214, opacity));
-            int tx = bx + (bw - tw) / 2;
-            NiaRender.text(g, font, text, tx, by + (bh - font.lineHeight) / 2 + 1, color);
-            if (t.isActive()) TeslaGui.checkIcon(g, tx - 13, by + 4, 9, color);
+            boolean hovered = contains(mx, my);
+            boolean active = t.isActive();
+            int color = active ? NiaRender.withAlpha(theme.accentColor(), Math.min(255, opacity)) : textColor(opacity);
+            drawLabel(g, font, x, height, color);
+            int bx = x + width - PILL_W - 4, by = y + (height - PILL_H) / 2;
+            NiaRender.surface(g, bx, by, PILL_W, PILL_H, 5, NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 34 : 16, opacity)),
+                    active ? NiaRender.withAlpha(theme.accentColor(), Math.min(200, opacity)) : 0);
+            NiaIcons.draw(g, font, active ? "check" : "chevron-right", bx + PILL_W / 2f, by + PILL_H / 2f,
+                    NiaRender.withAlpha(active ? theme.accentColor() : 0xFFFFFF, Math.min(hovered ? 255 : 190, opacity)), 0.8f);
         }
+
+        @Override
+        boolean overControl(double mx, double my) { return true; }
 
         @Override
         boolean mouseClicked(double mx, double my, int button) {
@@ -687,9 +766,15 @@ abstract class NiaRow {
         }
 
         @Override
+        boolean inlineDesc() { return false; }
+
+        @Override
+        boolean overControl(double mx, double my) { return true; }
+
+        @Override
         void layout(Font font, int w) {
             width = w;
-            height = 22;
+            height = alwaysDesc() ? (compact ? 22 : 26) : (compact ? 20 : 22);
         }
 
         private int buttonWidth() {
@@ -698,12 +783,11 @@ abstract class NiaRow {
 
         @Override
         void render(GuiGraphicsExtractor g, Font font, int mx, int my, NiaTheme theme, int opacity) {
-            int bw = buttonWidth(), by = y + 2, bh = 18;
+            int bw = buttonWidth(), bh = 18, by = y + (height - bh) / 2;
             for (int i = 0; i < labels.length; i++) {
                 int bx = x + 2 + i * (bw + GAP);
                 boolean hovered = mx >= bx && mx <= bx + bw && my >= by && my <= by + bh;
-                NiaRender.surface(g, bx, by, bw, bh, 5, NiaRender.withAlpha(theme.secondary(), Math.min(hovered ? 242 : 224, opacity)),
-                        NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 56 : 26, opacity)));
+                NiaRender.roundedRect(g, bx, by, bw, bh, 6, NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 34 : 16, opacity)));
                 String text = NiaRender.ellipsize(font, labels[i], bw - 8);
                 int tw = NiaRender.width(font, text);
                 NiaRender.text(g, font, text, bx + (bw - tw) / 2, by + (bh - font.lineHeight) / 2 + 1,
@@ -730,7 +814,7 @@ abstract class NiaRow {
     // ------------------------------------------------------------------ keybind / class filter (ButtonComponent)
 
     abstract static class SideButton extends NiaRow {
-        private static final int BUTTON_HEIGHT = 14;
+        private static final int BUTTON_HEIGHT = 16;
         private static final int BUTTON_RIGHT_PADDING = 4;
         private static final int LABEL_CONTROL_GAP = 8;
         private final int buttonWidth;
@@ -742,7 +826,10 @@ abstract class NiaRow {
         }
 
         @Override
-        int labelMaxWidth(int w) { return Math.max(1, w - buttonWidth - BUTTON_RIGHT_PADDING - LABEL_CONTROL_GAP); }
+        int labelMaxWidth(int w) { return Math.max(1, w - buttonWidth - BUTTON_RIGHT_PADDING - LABEL_CONTROL_GAP - 10); }
+
+        @Override
+        boolean overControl(double mx, double my) { return mx >= bx - 4; }
 
         abstract String buttonText();
 
@@ -756,10 +843,9 @@ abstract class NiaRow {
             bx = x + width - buttonWidth - BUTTON_RIGHT_PADDING;
             by = y + height / 2 - BUTTON_HEIGHT / 2;
             boolean hovered = overButton(mx, my);
-            int fill = NiaRender.withAlpha(theme.secondary(), Math.min(hovered ? 242 : 224, opacity));
-            int border = highlighted() ? NiaRender.withAlpha(theme.accentColor(), Math.min(160, opacity))
-                    : NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 56 : 26, opacity));
-            NiaRender.surface(g, bx, by, buttonWidth, BUTTON_HEIGHT, 4, fill, border);
+            int fill = NiaRender.withAlpha(0xFFFFFF, Math.min(hovered ? 26 : 16, opacity));
+            int border = highlighted() ? NiaRender.withAlpha(theme.accentColor(), Math.min(200, opacity)) : 0;
+            NiaRender.surface(g, bx, by, buttonWidth, BUTTON_HEIGHT, 5, fill, border);
             String text = NiaRender.ellipsize(font, buttonText(), buttonWidth - 6);
             int tw = NiaRender.width(font, text);
             NiaRender.text(g, font, text, bx + (buttonWidth - tw) / 2, by + (BUTTON_HEIGHT - font.lineHeight) / 2 + 1, buttonTextColor(opacity));
@@ -849,19 +935,49 @@ abstract class NiaRow {
         }
 
         @Override
+        boolean inlineDesc() { return false; }
+
+        @Override
+        boolean oneLine() { return false; }
+
+        @Override
         void layout(Font font, int w) {
             super.layout(font, w);
-            height = Math.max(12, textHeight(font, lines()) + 4);
+            height = Math.max(12, textHeight(font, lines()) + (compact ? 4 : 10));
         }
 
         @Override
         void render(GuiGraphicsExtractor g, Font font, int mx, int my, NiaTheme theme, int opacity) {
-            int ty = y + 2;
-            int color = NiaRender.withAlpha(theme.trinaryText(), Math.min(150, opacity));
+            int ty = y + (compact ? 2 : 5);
+            int color = NiaRender.withAlpha(TEXT_DIM, Math.min(200, opacity));
             for (FormattedCharSequence line : lines()) {
-                g.text(font, line, x, ty, color, false);
+                NiaRender.text(g, font, line, x, ty, color);
                 ty += font.lineHeight + LINE_GAP;
             }
+        }
+    }
+
+    /** Sub-heading between the sub-options of one feature. */
+    static final class Caption extends NiaRow {
+        private final String upper;
+
+        Caption(NiaConfigScreen s, MapConfigScreen.SettingsEntry e) {
+            super(s, e);
+            upper = label.toUpperCase(Locale.ROOT);
+        }
+
+        @Override
+        boolean inlineDesc() { return false; }
+
+        @Override
+        void layout(Font font, int w) {
+            width = w;
+            height = 16;
+        }
+
+        @Override
+        void render(GuiGraphicsExtractor g, Font font, int mx, int my, NiaTheme theme, int opacity) {
+            NiaRender.text(g, font, upper, x, y + 5, NiaRender.withAlpha(TEXT_DIM, Math.min(170, opacity)));
         }
     }
 
@@ -878,6 +994,9 @@ abstract class NiaRow {
             super(s, e);
             names = new ArrayList<>(ConfigProfiles.list());
         }
+
+        @Override
+        boolean inlineDesc() { return false; }
 
         private int columns() { return Math.max(2, Math.min(5, (width - 4) / (TILE_MAX_W + GAP))); }
 
@@ -986,6 +1105,9 @@ abstract class NiaRow {
 
         @Override
         int labelMaxWidth(int w) { return Math.max(1, w - 90); }
+
+        @Override
+        boolean inlineDesc() { return false; }
 
         private boolean editingColor() { return editingColor && colorId != null && s.editing(this); }
 
@@ -1233,6 +1355,9 @@ abstract class NiaRow {
             this.t = t;
         }
 
+        @Override
+        boolean inlineDesc() { return false; }
+
         private List<String> order() {
             if (order == null) order = new ArrayList<>(com.teslamaps.utils.LineOrder.resolved(t.id()));
             return order;
@@ -1338,6 +1463,9 @@ abstract class NiaRow {
         Delegate(NiaConfigScreen s, MapConfigScreen.SettingsEntry e) {
             super(s, e);
         }
+
+        @Override
+        boolean inlineDesc() { return false; }
 
         @Override
         void layout(Font font, int w) {

@@ -44,7 +44,7 @@ public final class CraftMaterials {
                     TeslaMapsConfig c = b.config();
                     b.label("Craft Materials");
                     b.toggle("Craft Material Collector", () -> c.craftMaterials, v -> c.craftMaterials = v)
-                            .desc("Recipe view: material cost panel; click it for a shopping list (x1..x512), click a row for /bz or /ahs.")
+                            .desc("Recipe view: material cost panel and shopping list")
                             .tags("recipe", "bazaar", "shopping", "craft cost");
                 });
     }

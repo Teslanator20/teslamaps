@@ -23,10 +23,10 @@ public final class NoBreak {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("No Crop Break With Rod", () -> c.noBreakRod, v -> c.noBreakRod = v)
-                            .desc("Left clicks on crops do nothing while you hold a fishing rod.")
+                            .desc("Left clicks on crops do nothing while you hold a fishing rod")
                             .tags("no break", "rod", "fishing", "crop");
                     b.toggle("  With Sprayonator Too", () -> c.noBreakSprayonator, v -> c.noBreakSprayonator = v)
-                            .desc("Same for the Sprayonator, works on its own as well.");
+                            .desc("Same for the Sprayonator, works on its own as well");
                 });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) -> {
             if (!level.isClientSide() || feature == null || !feature.active() || !SkyblockUtils.isInGarden()) return InteractionResult.PASS;

@@ -27,7 +27,7 @@ public final class ChatQueue {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Send Queue");
                     b.toggle("Queue Outgoing Messages", () -> c.chatSendQueue, v -> c.chatSendQueue = v)
-                            .desc("Party callouts, chat command replies and coords go through one queue with a minimum gap, so Hypixel does not drop them as \"too fast\"");
+                            .desc("Spaces out mod messages so Hypixel does not drop them");
                     b.slider("  Minimum Gap (ms)", 100f, 1500f, () -> (float) c.chatSendQueueGap,
                             v -> c.chatSendQueueGap = Math.round(v), 0);
                 });

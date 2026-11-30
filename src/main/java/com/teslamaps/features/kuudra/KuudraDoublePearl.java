@@ -7,7 +7,6 @@ import com.teslamaps.mixin.GuiAccessor;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.render.ESPRenderer;
 import com.teslamaps.utils.LoudSound;
-import com.teslamaps.utils.StringUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -15,13 +14,8 @@ import net.minecraft.world.entity.monster.Giant;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 /** While a supply is being picked up (1-99 %), warns when the pearl would spawn inside a supply giant. */
 public final class KuudraDoublePearl {
-
-    private static final Pattern PROGRESS = Pattern.compile("^\\[[| ]+]\\s*(\\d+)%$");
 
     private static Component lastTitle, lastSub;
     private static int progress;
@@ -81,9 +75,7 @@ public final class KuudraDoublePearl {
     }
 
     private static int parse(Component c) {
-        if (c == null) return 0;
-        Matcher m = PROGRESS.matcher(StringUtil.strip(c.getString()).trim());
-        return m.matches() ? Integer.parseInt(m.group(1)) : 0;
+        return c == null ? 0 : Math.max(0, KuudraSupplyProgress.pickupPercent(c.getString()));
     }
 
     private static void render(PoseStack pose, Vec3 cam) {

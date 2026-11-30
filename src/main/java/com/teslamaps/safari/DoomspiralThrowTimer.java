@@ -45,8 +45,8 @@ public final class DoomspiralThrowTimer {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = cfg();
                     b.label("Doomspiral Throw Timer");
-                    b.toggle("Doomspiral Throw Timer", () -> c.safariDoomThrowTimer, v -> c.safariDoomThrowTimer = v).cheat()
-                            .desc("Counts server ticks from \"Something stirs in the Haunted Biome...\" until the Doomspiral surfaces and says THROW NOW a little early. Shows next to the Warden. Position in /tmap gui")
+                    b.toggle("Doomspiral Throw Timer", () -> c.safariDoomThrowTimer, v -> c.safariDoomThrowTimer = v).legit()
+                            .desc("Tick countdown until the Doomspiral surfaces, says THROW NOW")
                             .tags("doomspiral", "throw", "capsule", "timer", "warden");
                     b.slider("  Emergence (ticks)", 1f, 600f, () -> (float) c.safariDoomThrowTicks,
                             v -> c.safariDoomThrowTicks = Math.round(v), 0);

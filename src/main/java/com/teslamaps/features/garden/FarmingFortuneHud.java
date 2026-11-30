@@ -22,7 +22,7 @@ import java.util.regex.Pattern;
 /** True farming fortune (universal + crop) from the tab Stats widget, pest reduction, Philip bonus. */
 public final class FarmingFortuneHud {
 
-    private static final Pattern FORTUNE = Pattern.compile("^([A-Za-z ]+) Fortune: ☘?([\\d,.]+)");
+    private static final Pattern FORTUNE = Pattern.compile("^([A-Za-z ]+) Fortune: [☘\\uE051]?([\\d,.]+)");
     private static final Set<String> CROPS = Set.of("Wheat", "Carrot", "Potato", "Pumpkin", "Melon", "Melon Slice",
             "Cocoa Beans", "Sugar Cane", "Cactus", "Mushroom", "Nether Wart", "Sunflower", "Moonflower", "Wild Rose");
     private static final List<String> SAMPLE = List.of("§6Farming Fortune§7: §e1,834 §8(Wheat)", "§eBonus: §6+200☘ §b29m");
@@ -52,8 +52,7 @@ public final class FarmingFortuneHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Farming Fortune");
                     b.toggle("Farming Fortune HUD", () -> c.farmingFortuneHud, v -> c.farmingFortuneHud = v)
-                            .desc("Universal + crop fortune from the tab Stats widget. Turns red when pests cut your fortune. "
-                                    + "Enable Farming Fortune and the latest crop fortune in /widget > Stats.")
+                            .desc("Universal and crop fortune, red when pests cut it")
                             .tags("ff", "true ff", "fortune");
                     b.toggle("  Show Pest Fortune Bonus", () -> c.farmingFortuneBonus, v -> c.farmingFortuneBonus = v);
                 });

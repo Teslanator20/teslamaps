@@ -65,7 +65,7 @@ public class StarUpgradeCost {
         if (stars < 0) {
             int dungeonize = SbRepo.dungeonizeCost(id);
             if (dungeonize > 0 && !ItemUtil.loreContains(stack, "DUNGEON ")) {
-                lines.add(Component.literal("§e§lDungeonize Cost: §6§l" + String.format("%,d", dungeonize) + essence));
+                lines.add(Component.literal("§e§lDungeonize Cost: §6§l" + String.format(java.util.Locale.ROOT, "%,d", dungeonize) + essence));
                 return;
             }
             stars = 0;
@@ -74,7 +74,7 @@ public class StarUpgradeCost {
         SbRepo.EssenceTier next = tiers.get(stars + 1);
         if (next == null) return;
         lines.add(Component.literal("§e§lUpgrade to " + starString(stars + 1) + "§e§l: §6§l"
-                + String.format("%,d", next.essenceAmount()) + essence));
+                + String.format(java.util.Locale.ROOT, "%,d", next.essenceAmount()) + essence));
 
         if (next.coins() <= 0 && next.items().isEmpty()) return;
         if (!cfg().starUpgradeItems && !Minecraft.getInstance().hasControlDown()) {
@@ -82,7 +82,7 @@ public class StarUpgradeCost {
             return;
         }
         lines.add(Component.literal("§e§lRequired Items:"));
-        if (next.coins() > 0) lines.add(Component.literal("  - §6" + String.format("%,d", next.coins()) + " Coins"));
+        if (next.coins() > 0) lines.add(Component.literal("  - §6" + String.format(java.util.Locale.ROOT, "%,d", next.coins()) + " Coins"));
         for (Map.Entry<String, Integer> item : next.items().entrySet()) {
             String name = SkyblockItems.coloredName(item.getKey());
             lines.add(Component.literal("  - " + (name == null ? "§f" + item.getKey() : name) + " §8x" + item.getValue()));

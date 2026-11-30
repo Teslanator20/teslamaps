@@ -61,11 +61,11 @@ public final class TeamStats {
                 .config("Score & Splits", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Team Stats At Run End", () -> c.teamStats, v -> c.teamStats = v)
-                            .desc("Chat summary per teammate after the run: secrets, cleared rooms (solo/stacked), deaths. /tmap teamstats reprints it.");
+                            .desc("Per-teammate secrets, rooms and deaths after the run");
                     b.toggle("  Secrets Per Player (API)", () -> c.teamStatsSecrets, v -> c.teamStatsSecrets = v)
-                            .desc("Reads every teammate's secret total at run start and end from the API.");
+                            .desc("Reads every teammate's secret total at run start and end from the API");
                     b.toggle("  Rooms Cleared Per Player", () -> c.teamStatsRooms, v -> c.teamStatsRooms = v)
-                            .desc("Counts a room for everyone standing in it when it gets its checkmark.");
+                            .desc("Counts a room for everyone standing in it when it gets its checkmark");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("teamstats").executes(c -> {

@@ -114,7 +114,7 @@ public class OrderedWaypoints {
             }
             if (cfg.orderedShowDistance) {
                 double d = Math.sqrt(wp.distSq(playerPos));
-                ESPRenderer.drawText(matrices, String.format("§e%.1f m", d),
+                ESPRenderer.drawText(matrices, String.format(java.util.Locale.ROOT, "§e%.1f m", d),
                         new Vec3(wp.x + 0.5, wp.y + 2.0, wp.z + 0.5), 1.0f, cameraPos);
             }
         }

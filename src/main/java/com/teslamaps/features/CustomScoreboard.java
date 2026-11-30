@@ -61,22 +61,22 @@ public final class CustomScoreboard {
                     TeslaMapsConfig c = cfg();
                     b.label("Custom Scoreboard");
                     b.toggle("Custom Scoreboard", () -> c.customScoreboard, v -> { c.customScoreboard = v; timer = 0; })
-                            .desc("Replaces the vanilla sidebar with a movable panel in your HUD style. Position in /tmap gui.");
+                            .desc("Replaces the vanilla sidebar with a movable panel");
                     b.toggle("  Show Title", () -> c.customScoreboardTitle, v -> c.customScoreboardTitle = v);
                     b.toggle("  Hide Server/Date Line", () -> c.customScoreboardHideServer, v -> c.customScoreboardHideServer = v);
                     b.toggle("  Hide www.hypixel.net", () -> c.customScoreboardHideFooter, v -> c.customScoreboardHideFooter = v);
                     b.toggle("  Hide Blank Lines", () -> c.customScoreboardHideBlank, v -> c.customScoreboardHideBlank = v);
                     b.toggle("  Panel Background", () -> c.customScoreboardBackground, v -> c.customScoreboardBackground = v);
                     b.toggle("  Chunked Currency Lines", () -> c.customScoreboardChunked, v -> c.customScoreboardChunked = v)
-                            .desc("Purse, Bits, Copper, Motes, North Stars, ... packed into a few lines split by |");
+                            .desc("Purse, Bits, Copper and more packed into few lines");
                     b.slider("    Values Per Line", 1f, 6f, () -> (float) c.customScoreboardChunkSize, v -> c.customScoreboardChunkSize = Math.round(v), 0);
                     b.toggle("    Hide Empty Values", () -> c.customScoreboardChunkHideEmpty, v -> c.customScoreboardChunkHideEmpty = v);
                     b.toggle("    Add Bank + Gems From Tab", () -> c.customScoreboardChunkTab, v -> c.customScoreboardChunkTab = v);
                     b.toggle("  Show Number Changes", () -> c.customScoreboardNumberDiff, v -> c.customScoreboardNumberDiff = v)
-                            .desc("Purse, Bits, Copper and Motes show the change for 5s, e.g. Purse: 52,763,737 (+1.2M)")
+                            .desc("Currency changes show for 5s, e.g. (+1.2M)")
                             .tags("purse", "bits", "difference");
                     b.toggle("Show Purse Instead Of Piggy", () -> c.scoreboardPiggyToPurse, v -> { c.scoreboardPiggyToPurse = v; ScoreboardText.clear(); })
-                            .desc("Sidebar line \"Piggy:\" reads \"Purse:\" again. Vanilla and custom scoreboard.")
+                            .desc("\"Piggy:\" reads \"Purse:\" again")
                             .tags("piggy bank", "purse", "sidebar");
                 });
         HudElementRegistry.replaceElement(VanillaHudElements.SCOREBOARD, original ->

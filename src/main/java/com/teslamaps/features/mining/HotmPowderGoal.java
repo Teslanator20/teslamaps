@@ -47,11 +47,11 @@ public final class HotmPowderGoal {
     public static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("HotM Powder Reminder", () -> c.hotmPowderGoal, v -> c.hotmPowderGoal = v)
-                .desc("Left-click a perk you can't afford in the HotM menu to set a goal for its powder type (click again to clear). A clickable chat line (opens /hotm) appears once the tab list shows enough powder.")
+                .desc("Left-click an unaffordable HotM perk to set a powder goal")
                 .tags("hotm", "powder", "reminder", "goal", "perk");
         b.toggle("  Also Show Title", () -> c.hotmPowderGoalTitle, v -> c.hotmPowderGoalTitle = v);
         b.toggle("  Repeat Until Bought", () -> c.hotmPowderGoalRepeat, v -> c.hotmPowderGoalRepeat = v)
-                .desc("Off: remind once and forget the goal. On: repeat at the interval below until the goal is cleared.");
+                .desc("Repeat the reminder until the goal is cleared, off = once");
         b.slider("  Repeat Interval (min)", 1f, 60f, () -> (float) c.hotmPowderGoalInterval,
                 v -> c.hotmPowderGoalInterval = Math.round(v), 0);
         b.button("  Clear Powder Goals", () -> { c.hotmPowderGoals.clear(); TeslaMapsConfig.save(); });
@@ -86,7 +86,7 @@ public final class HotmPowderGoal {
         } else if (poor && powder != null) {
             goals.put(powder, perk + "|" + cost);
             lastReminder.remove(powder);
-            msg("§7Reminder set: §e" + String.format("%,d", cost) + " " + powder + " Powder §7for §e" + perk + "§7.");
+            msg("§7Reminder set: §e" + String.format(java.util.Locale.ROOT, "%,d", cost) + " " + powder + " Powder §7for §e" + perk + "§7.");
         } else {
             return;
         }

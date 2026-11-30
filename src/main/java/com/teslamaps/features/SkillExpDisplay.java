@@ -37,11 +37,16 @@ public class SkillExpDisplay {
     };
     private static final double[] SMALL_XP_TABLE = {
             0, 50, 150, 275, 435, 635, 885, 1200, 1600, 2100,
-            2725, 3510, 4510, 5760, 7325, 9325, 11825, 14950, 18950, 23950,
-            30200, 38050, 47850, 60100, 75400, 94500
+            2725, 3510, 4510, 5760, 7360, 9360, 11825, 14950, 18950, 23950,
+            30150, 37950, 47750, 59950, 75250, 94300
     };
 
-    private static final String PREVIEW = "§3+152.6 Foraging (52.7%)";
+    private static final double[] SOCIAL_XP_TABLE = {
+            0, 50, 150, 300, 550, 1050, 1800, 2800, 4050, 5550, 7550, 10050, 13050,
+            16800, 21300, 27300, 35300, 45300, 57800, 72800, 92800, 117800, 147800, 182800, 222800, 272800
+    };
+
+    private static final String PREVIEW ="§3+152.6 Foraging (52.7%)";
     private static final String PREVIEW_LEVEL = "§9[§d25§9] ";
 
     private static String line = null;
@@ -73,7 +78,7 @@ public class SkillExpDisplay {
             if (max > 0) pct = cur / max * 100;
         } else {
             pct = parseAmount(progress.substring(0, progress.length() - 1));
-            double[] table = skill.equals("Runecrafting") || skill.equals("Social") ? SMALL_XP_TABLE : XP_TABLE;
+            double[] table = skill.equals("Runecrafting") ? SMALL_XP_TABLE : skill.equals("Social") ? SOCIAL_XP_TABLE : XP_TABLE;
             if (level != null && level >= 0 && level + 1 < table.length) {
                 max = table[level + 1] - table[level];
                 cur = max * pct / 100;

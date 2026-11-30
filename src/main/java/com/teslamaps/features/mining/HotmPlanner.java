@@ -1,7 +1,6 @@
 package com.teslamaps.features.mining;
 
 import com.teslamaps.config.TeslaMapsConfig;
-import com.teslamaps.profileviewer.data.Eval;
 import com.teslamaps.profileviewer.data.PerkRegistry;
 import com.teslamaps.profileviewer.screen.PerkTreeView;
 import com.teslamaps.profileviewer.ui.Kit;
@@ -51,7 +50,7 @@ public final class HotmPlanner {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("HotM / HotF Planner", () -> c.hotmPlanner, v -> c.hotmPlanner = v)
-                            .desc("Plan target levels for every Heart of the Mountain / Forest perk and see the powder and whisper cost. Open /hotm or /hotf once so your levels are known. /tmap planner [hotf]")
+                            .desc("Plan perk levels and see powder and whisper cost, /tmap planner")
                             .tags("hotm", "hotf", "planner", "powder", "whispers", "perk", "cost");
                     b.button("  Open Planner", () -> open(false));
                 });
@@ -116,13 +115,7 @@ public final class HotmPlanner {
 
     /** Cost to go from {@code from} to {@code to}; level 1 comes from the token, not powder. */
     static long cost(PerkRegistry.Perk perk, int from, int to) {
-        long total = 0;
-        Map<String, Double> vars = new HashMap<>();
-        for (int l = Math.max(from, 1); l < to; l++) {
-            vars.put("level", (double) l);
-            total += (long) Math.floor(Eval.eval(perk.cost(), vars));
-        }
-        return total;
+        return PerkRegistry.cost(perk, from, to);
     }
 
     static String kindName(String kind) {

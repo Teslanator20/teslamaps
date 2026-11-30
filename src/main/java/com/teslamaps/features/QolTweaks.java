@@ -18,7 +18,7 @@ public final class QolTweaks {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("SkyBlock Level Filter");
                     b.toggle("Hide Low SkyBlock Levels", () -> c.chatFilterSbLevel, v -> c.chatFilterSbLevel = v)
-                            .desc("Hides public chat from players below the level set here. Uses the Spam filter action; needs the chat filter on.");
+                            .desc("Hides chat from players below the level, needs chat filter");
                     b.slider("  Minimum Level", 1f, 500f, () -> (float) c.chatFilterSbLevelMin,
                             v -> c.chatFilterSbLevelMin = Math.round(v), 0);
                 })
@@ -26,7 +26,7 @@ public final class QolTweaks {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Text Fields");
                     b.toggle("Text Field Undo", () -> c.textFieldUndo, v -> c.textFieldUndo = v)
-                            .desc("Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes in every text field.");
+                            .desc("Ctrl+Z undo, Ctrl+Y redo in every text field");
                 });
     }
 

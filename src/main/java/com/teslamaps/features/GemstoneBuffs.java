@@ -47,9 +47,9 @@ public class GemstoneBuffs {
                 .config("Tooltips & Value", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Gemstone Buffs In Tooltip", () -> c.gemstoneBuffs, v -> c.gemstoneBuffs = v)
-                            .desc("Sums the stats your gemstones add. Hold Shift for one line per stat.");
+                            .desc("Sums the stats your gemstones add. Hold Shift for one line per stat");
                     b.toggle("  Power Scroll Buff", () -> c.powerScrollBuff, v -> c.powerScrollBuff = v)
-                            .desc("Names the applied power scroll and the stat its ability buff gives.");
+                            .desc("Names the applied power scroll and the stat its ability buff gives");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (feature.active()) onTooltip(stack, lines);

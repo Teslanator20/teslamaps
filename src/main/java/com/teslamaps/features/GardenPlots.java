@@ -229,9 +229,7 @@ public class GardenPlots {
 
     // SkyOcean's DeskPestHighlight: "ൠ This plot has 3 ൠ Pests!" in the Configure Plots lore
     private static final Pattern DESK_PESTS = Pattern.compile("This plot has (\\d+)\\D*Pests?!");
-    private static final Pattern SPAWN_AMOUNT = Pattern.compile("(\\d+) Pests? have spawned in (?:Plot - )?(?<plot>.*)!");
     private static final int[] pestCounts = new int[PLOT_COUNT];
-    private static final int[] deskCounts = new int[54];
     private static final String[] countText = new String[PLOT_COUNT];
     private static Screen deskScreen = null;
     private static long deskScanAt = 0L;
@@ -254,7 +252,6 @@ public class GardenPlots {
         if (deskScreen == screen && now - deskScanAt < 500) return;
         deskScreen = screen;
         deskScanAt = now;
-        java.util.Arrays.fill(deskCounts, 0);
         for (int row = 0; row < 5; row++) {
             for (int i = row * 9 + 2; i < row * 9 + 7; i++) {
                 if (i >= screen.getMenu().slots.size()) continue;
@@ -268,7 +265,6 @@ public class GardenPlots {
                         break;
                     }
                 }
-                deskCounts[i] = amount;
                 setCount((i / 9) * 5 + (i % 9 - 2), amount);
             }
         }
@@ -314,56 +310,17 @@ public class GardenPlots {
         return countText[slot];
     }
 
-    /** Red backdrop for infested plots in the vanilla Configure Plots menu. */
-    public static void drawDeskBackground(net.minecraft.client.gui.GuiGraphicsExtractor ctx, Slot slot) {
-        if (deskScreen == null || slot.index >= deskCounts.length || deskCounts[slot.index] <= 0) return;
-        if (!onDesk(slot)) return;
-        ctx.fill(slot.x, slot.y, slot.x + 16, slot.y + 16, 0x99FF3333);
-    }
-
-    public static void drawDeskCount(net.minecraft.client.gui.GuiGraphicsExtractor ctx, Slot slot) {
-        if (deskScreen == null || slot.index >= deskCounts.length || deskCounts[slot.index] <= 0) return;
-        if (!onDesk(slot)) return;
-        var font = Minecraft.getInstance().font;
-        String text = Integer.toString(deskCounts[slot.index]);
-        ctx.text(font, text, slot.x + 17 - font.width(text), slot.y + 9, 0xFFFFAA00, true);
-    }
-
-    private static boolean onDesk(Slot slot) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.screen() != deskScreen || !pestCountOn()) {
-            if (mc.gui.screen() != deskScreen) deskScreen = null;
-            return false;
-        }
-        return !(slot.container instanceof net.minecraft.world.entity.player.Inventory);
-    }
-
-    // "YUCK! 5 Pests have spawned in Plot - 18!" — the name is whatever the plot
-    // is called, so it goes straight into /plottp. A trailing "(2x)" from chat
-    // stacking sits after the "!", so the capture stops there.
-    private static final Pattern[] PEST_SPAWN = {
-            Pattern.compile("Pests? have spawned in Plot - (?<plot>.*)!"),
-            Pattern.compile("Pest has appeared in Plot - (?<plot>.*)!"),
-            Pattern.compile("Pests? have spawned in (?<plot>The Barn)!"),
-            Pattern.compile("Pest has appeared in (?<plot>The Barn)!"),
-    };
-
     private static String lastPestPlot = null;
     private static long lastPestPlotTime = 0L;
 
     public static void onChatMessage(String raw) {
-        String text = raw.replaceAll("(?i)§[0-9A-FK-OR]", "");
-        for (Pattern pattern : PEST_SPAWN) {
-            Matcher matcher = pattern.matcher(text);
-            if (!matcher.find()) continue;
-            lastPestPlot = matcher.group("plot").trim();
-            lastPestPlotTime = System.currentTimeMillis();
-            if (pestCountOn()) {
-                Matcher amount = SPAWN_AMOUNT.matcher(text);
-                int slot = slotForName(lastPestPlot);
-                if (slot >= 0) setCount(slot, pestCounts[slot] + (amount.find() ? Integer.parseInt(amount.group(1)) : 1));
-            }
-            return;
+        PestSpawnAlerts.Spawn spawn = PestSpawnAlerts.parse(com.teslamaps.utils.StringUtil.strip(raw));
+        if (spawn == null || spawn.amount() < 0) return;
+        lastPestPlot = spawn.plots().get(0);
+        lastPestPlotTime = System.currentTimeMillis();
+        if (pestCountOn()) {
+            int slot = slotForName(lastPestPlot);
+            if (slot >= 0) setCount(slot, pestCounts[slot] + spawn.amount());
         }
     }
 

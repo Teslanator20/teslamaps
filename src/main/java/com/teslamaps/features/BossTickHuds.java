@@ -20,11 +20,9 @@ public final class BossTickHuds {
     private static final Slot[] SLOTS = {
             new Slot("goldortick", "goldorTickHud", "Goldor Tick", "§7Tick§f: §a2.95s", () -> cfg().goldorTickTimer),
             new Slot("stormpad", "stormPadHud", "Storm Pad", "§bPad§f: §a0.75s", () -> cfg().stormPadTimer),
-            new Slot("necrondrop", "necronDropHud", "Necron Drop", "§4Necron§f: §62.10s", () -> cfg().necronDropTimer),
             new Slot("lightning", "lightningHud", "Storm Lightning", "§bLightning§f: §a28.00s", () -> cfg().lightningTimer),
             new Slot("purplepad", "purplePadHud", "Purple Pad", "§dPurple§f: §d4.80s", () -> cfg().purplePadTimer),
             new Slot("bossstart", "bossStartHud", "Boss Start", "§aStart§f: §a8.35s", () -> cfg().bossStartTimers),
-            new Slot("deathtick", "deathTickHud", "Death Tick", "§cDeath§f: §61.20s", () -> cfg().deathTickTimer),
     };
 
     private static final Map<String, List<DungeonTimers.Row>> ROWS = new HashMap<>();

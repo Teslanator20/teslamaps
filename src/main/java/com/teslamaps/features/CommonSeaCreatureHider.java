@@ -37,7 +37,7 @@ public final class CommonSeaCreatureHider {
                     TeslaMapsConfig c = cfg();
                     b.label("Sea Creature Hiders");
                     b.toggle("Common Sea Creature Hider", () -> c.commonSeaCreatureHider, v -> c.commonSeaCreatureHider = v)
-                            .desc("Draws non-rare sea creatures see-through so the rare ones stand out.");
+                            .desc("Draws non-rare sea creatures see-through so the rare ones stand out");
                     b.slider("  Opacity %", 0f, 100f, () -> c.commonSeaCreatureAlpha, v -> c.commonSeaCreatureAlpha = v, 0);
                     b.toggle("  Only While Holding A Rod", () -> c.commonSeaCreatureRodOnly, v -> c.commonSeaCreatureRodOnly = v);
                 });
@@ -85,7 +85,7 @@ public final class CommonSeaCreatureHider {
 
     // "[Lv15] Sea Walker 1,500/1,500❤"
     private static SeaCreatureList.Info lookup(String tag) {
-        if (!tag.endsWith("❤")) return null;
+        if (!tag.endsWith("❤") && !tag.endsWith("\uE010")) return null;
         int br = tag.indexOf("] ");
         if (br >= 0) tag = tag.substring(br + 2);
         int sp = tag.lastIndexOf(' ');

@@ -69,8 +69,9 @@ public final class JacobContests {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("JacobContests").section("Contest Timers")
-                .when(() -> cfg().contestCrops || cfg().contestCropWarn)
+        Feature.of("JacobContests")
+                .when(() -> (cfg().contestCrops && cfg().upcomingEvents && cfg().section("Events"))
+                        || (cfg().contestCropWarn && cfg().section("Contest Timers")))
                 .tick(JacobContests::tick);
     }
 
@@ -227,26 +228,15 @@ public final class JacobContests {
         return crops == null ? null : cropList(start, crops);
     }
 
-    /** Extra lines for the Contest Timers HUD, built once a second there. */
-    public static void appendLines(List<String> out, long now) {
-        TeslaMapsConfig c = cfg();
-        if (!c.contestCrops || !c.section("Contest Timers")) return;
-        if (!loaded) load();
-        Map.Entry<Long, String[]> e = next(now);
-        if (e == null) {
-            out.add(" §8Crops: open /calendar");
-            return;
-        }
-        out.add(" §7" + cropList(e.getKey(), e.getValue()));
-        boolean live = now >= e.getKey();
-        if (live && c.contestCropsPlacement && placement != null) {
-            out.add(" §7You: §eTop " + placement + (placementCrop == null ? "" : " §8(" + placementCrop + ")"));
-        }
+    /** Your Top x% in the running contest, null when unknown. */
+    public static String placementLine(long start, long now) {
+        if (now < start || placement == null) return null;
+        return "§7You: §eTop " + placement + (placementCrop == null ? "" : " §8(" + placementCrop + ")");
     }
 
     private static void warn(long now) {
         TeslaMapsConfig c = cfg();
-        if (!c.contestCropWarn || !SkyblockUtils.isInSkyblock()) return;
+        if (!c.contestCropWarn || !c.section("Contest Timers") || !SkyblockUtils.isInSkyblock()) return;
         Map.Entry<Long, String[]> e = next(now);
         if (e == null) return;
         long start = e.getKey();

@@ -41,11 +41,11 @@ public final class MobVisualExtras {
                 .config("Mob Visuals", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("  Invisibug Box", () -> c.mobVisualInvisibugBox, v -> c.mobVisualInvisibugBox = v)
-                            .desc("Filled box on Invisibugs found by their crit particles, only while in line of sight (32 blocks)")
+                            .desc("Box on Invisibugs found by crit particles, within 32 blocks")
                             .tags("invisibug", "galatea", "moonglade", "box");
                     b.color("    Box Color", () -> c.colorInvisibugBox, v -> c.colorInvisibugBox = v);
                     b.toggle("  Hide Caught Safari Critters", () -> c.mobVisualHideCaught, v -> c.mobVisualHideCaught = v)
-                            .desc("Critters already caught this Safari run drop out of glow, tracer and nameplate")
+                            .desc("Caught critters lose glow, tracer and nameplate")
                             .tags("safari", "captured", "caught", "hide");
                     b.searchList("    Keep Shown", MobVisualExtras::safariOptions,
                             o -> c.mobVisualKeepShown.contains(SAFARI.getOrDefault(o, "")),
@@ -54,7 +54,7 @@ public final class MobVisualExtras {
                                 if (id != null && !c.mobVisualKeepShown.remove(id)) c.mobVisualKeepShown.add(id);
                             });
                     b.toggle("  Capsule Count On Nameplate", () -> c.mobVisualCapsuleCount, v -> c.mobVisualCapsuleCount = v)
-                            .desc("Wumpa and Doomspiral: Critter Capsules thrown at it as a second nameplate line")
+                            .desc("Capsules thrown at Wumpa and Doomspiral on the nameplate")
                             .tags("capsule", "wumpa", "doomspiral", "nameplate");
                 });
     }

@@ -16,7 +16,6 @@ import java.util.List;
 // legitcatmod ItemHighlight.java (pickup timer)
 public final class SecretPickupHud {
 
-    private static final int PICKUP_AGE = 11;
     private static final double RANGE = 3.5;
     private static final String[] SAMPLE = {"§c9", "§aDONE"};
 
@@ -30,19 +29,15 @@ public final class SecretPickupHud {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        hud = HudEditElement.of("secretPickupHud", "Secret Pickup Timer").ctx(HudEditElement.HudCtx.DUNGEON).section("Timers")
+        hud = HudEditElement.of("secretPickupHud", "Secret Pickup Timer").ctx(HudEditElement.HudCtx.DUNGEON).section("ESP")
                 .enabled(() -> cfg().secretPickupHud)
                 .size(() -> Minecraft.getInstance().font.width("DONE"), () -> 19)
                 .scaleRange(0.5f, 5.0f)
                 .preview((g, mc, x, y, s) -> draw(g, mc, x, y, s, List.of(SAMPLE)));
-        Feature.of("SecretPickupHud").section("Timers").when(() -> cfg().secretPickupHud)
+        Feature.of("SecretPickupHud").section("ESP").when(() -> cfg().secretPickupHud)
                 .serverChat(SecretPickupHud::onChat)
                 .tick(SecretPickupHud::tick)
-                .hud("secretpickup", SecretPickupHud::render)
-                .config("Timers", b -> {
-                    b.toggle("Secret Pickup Timer HUD", () -> cfg().secretPickupHud, v -> cfg().secretPickupHud = v)
-                            .desc("Ticks until each secret item within 3.5 blocks can be picked up, move it in /tmap gui");
-                });
+                .hud("secretpickup", SecretPickupHud::render);
     }
 
     private static void onChat(String raw) {
@@ -62,8 +57,8 @@ public final class SecretPickupHud {
         for (ItemEntity item : mc.level.getEntitiesOfClass(ItemEntity.class, mc.player.getBoundingBox().inflate(RANGE))) {
             if (item.distanceTo(mc.player) >= RANGE) continue;
             if (!SecretItemPickup.isDungeonDrop(item.getItem().getHoverName().getString())) continue;
-            int age = item.getAge();
-            lines.add(age < PICKUP_AGE ? "§c" + (PICKUP_AGE - age) : "§aDONE");
+            int left = cfg().secretItemPickupTicks - item.getAge();
+            lines.add(left > 0 ? "§c" + left : "§aDONE");
         }
         shown = lines.isEmpty() ? List.of() : List.copyOf(lines);
     }

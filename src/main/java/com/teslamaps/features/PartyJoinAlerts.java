@@ -28,7 +28,7 @@ public final class PartyJoinAlerts {
                 .config("Party", b -> {
                     b.label("Party Join Sound");
                     b.toggle("Party Join Sound", () -> cfg().partyJoinSound, v -> cfg().partyJoinSound = v)
-                            .desc("Plays a sound whenever someone joins your party, also through the Party Finder.");
+                            .desc("Sound when someone joins your party");
                     b.soundDropdown("  Sound", SoundOptions.keys(), () -> cfg().partyJoinSoundType, v -> cfg().partyJoinSoundType = v);
                 });
         Feature.of("LimboAlert").when(() -> cfg().kickedTimer && cfg().kickedLimboAlert)

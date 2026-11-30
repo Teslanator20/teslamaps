@@ -280,7 +280,7 @@ public class ItemIndex {
 
         String title = StringUtil.stripTrim(cs.getTitle().getString());
         if (title.isEmpty()) { flush(); return; }
-        if (BackpackPreview.keyFromTitle(title) != null) return;  // StorageCache owns those
+        if (BackpackPreview.isStorageTitle(title)) return;  // StorageCache owns those
 
         String type = typeFor(title);
         String key, name;
@@ -411,10 +411,12 @@ public class ItemIndex {
         if (title.contains("Museum")) return MUSEUM;
         if (title.equals("Sack of Sacks") || title.endsWith(" Sack") || title.endsWith(" Sacks")) return SACKS;
         if (title.startsWith("Personal Vault") || title.startsWith("Vault")) return VAULT;
-        if (title.startsWith("Wardrobe") || title.startsWith("Equipment")) return WARDROBE;
-        if (title.startsWith("Accessory Bag")) return ACCESSORIES;
+        title = com.teslamaps.utils.StringUtil.menuName(title);
+        if (title.startsWith("Wardrobe") || title.startsWith("Equipment") || title.equals("Armor Sets")
+                || title.equals("Stats & Equipment")) return WARDROBE;
+        if (title.equals("Accessory Bag")) return ACCESSORIES;
         if (title.startsWith("Quiver") || title.startsWith("Potion Bag")
-                || title.startsWith("Fishing Bag") || title.startsWith("Talisman Bag")
+                || title.startsWith("Fishing Bag") || title.startsWith("Bait Sack") || title.startsWith("Talisman Bag")
                 || title.startsWith("Hunting Box")) return BAGS;
         if (title.startsWith("The Forge")) return FORGE;
         return null;

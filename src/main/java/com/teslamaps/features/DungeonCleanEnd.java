@@ -30,7 +30,7 @@ public final class DungeonCleanEnd {
                 .config("Hide", b -> {
                     b.label("Clean End");
                     b.toggle("Hide Clutter After Boss", () -> cfg().dungeonCleanEnd, v -> cfg().dungeonCleanEnd = v)
-                            .desc("Once the boss is done, hide every entity except you, your party and the reward chests, plus particles.");
+                            .desc("After the boss, hides all entities except party and chests");
                     b.toggle("  F3 Guardians While Sneaking", () -> cfg().dungeonCleanEndGuardians, v -> cfg().dungeonCleanEndGuardians = v);
                 });
     }
@@ -44,14 +44,21 @@ public final class DungeonCleanEnd {
         String m = StringUtil.stripTrim(raw);
         boolean end = m.startsWith("☠ Defeated ") || m.equals("> EXTRA STATS <");
         boolean header = m.startsWith("The Catacombs - ") || m.startsWith("Master Mode The Catacombs - ");
-        DungeonFloor f = DungeonManager.getCurrentFloor();
-        boolean necron = f == DungeonFloor.F7 && m.equals("[BOSS] Necron: All this, for nothing...");
-        if (!bossDone && (end || header || necron)) {
-            bossDone = true;
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) mc.player.sendSystemMessage(Component.literal("§e" + (f != null ? f.getDisplayName() : "Floor") + " done!"));
-        }
+        if (end || header) done();
         if (end || header) chestsSpawned = true;
+    }
+
+    /** From NecronEnd, once per run. */
+    public static void onNecronEnd() {
+        if (cfg().dungeonCleanEnd && DungeonManager.getCurrentFloor() == DungeonFloor.F7) done();
+    }
+
+    private static void done() {
+        if (bossDone) return;
+        bossDone = true;
+        DungeonFloor f = DungeonManager.getCurrentFloor();
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.sendSystemMessage(Component.literal("§e" + (f != null ? f.getDisplayName() : "Floor") + " done!"));
     }
 
     private static boolean blocking() {

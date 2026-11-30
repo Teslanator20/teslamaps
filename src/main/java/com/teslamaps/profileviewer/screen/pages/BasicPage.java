@@ -1,5 +1,6 @@
 package com.teslamaps.profileviewer.screen.pages;
 
+import com.teslamaps.utils.ItemPrice;
 import com.teslamaps.profileviewer.data.SkillData;
 import com.teslamaps.profileviewer.data.SkyblockProfile;
 import com.teslamaps.api.PvApi;
@@ -58,7 +59,7 @@ public class BasicPage extends ProfileViewerPage {
 
     private record BoardRow(String key, String value, int color) {}
 
-    private static final int FAIRY_SOUL_MAX = 248;
+    private static final int FAIRY_SOUL_MAX = 289;
     private java.util.List<BoardRow> board = java.util.List.of();
     private double hypixelExp = Double.NaN;
     private String hypixelLevel = "?";
@@ -91,7 +92,7 @@ public class BasicPage extends ProfileViewerPage {
         java.util.List<BoardRow> rows = new java.util.ArrayList<>();
         rows.add(new BoardRow("Mode", modeName, NeuStyle.TEXT));
         rows.add(new BoardRow("Hypixel", null, NeuStyle.TEXT_AQUA));
-        rows.add(new BoardRow("Fairy Souls", souls > FAIRY_SOUL_MAX ? String.valueOf(souls) : souls + "/" + FAIRY_SOUL_MAX,
+        rows.add(new BoardRow("Fairy Souls", souls > FAIRY_SOUL_MAX ? ItemPrice.full(souls) : souls + "/" + FAIRY_SOUL_MAX,
                 souls >= FAIRY_SOUL_MAX ? NeuStyle.TEXT_GOLD : NeuStyle.TEXT_LIGHT_PURPLE));
         rows.add(new BoardRow("Created", first > 0
                 ? new java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.ENGLISH).format(new java.util.Date(first)) : "-",
@@ -293,10 +294,10 @@ public class BasicPage extends ProfileViewerPage {
         double skillAvg = profile.getSkillAverage();
         double overflowAvg = profile.getOverflowSkillAverage();
         ctx.text(tr, "Skill Average", left + 132, sbY + 48, NeuStyle.TEXT_GRAY);
-        String avg = String.format("%.2f", skillAvg);
+        String avg = String.format(java.util.Locale.ROOT, "%.2f", skillAvg);
         ctx.text(tr, avg, left + 132, sbY + 58, NeuStyle.TEXT_GREEN);
         if (overflowAvg > skillAvg + 0.005) {
-            ctx.text(tr, String.format("(%.2f)", overflowAvg), left + 134 + tr.width(avg), sbY + 58, NeuStyle.TEXT_GOLD);
+            ctx.text(tr, String.format(java.util.Locale.ROOT, "(%.2f)", overflowAvg), left + 134 + tr.width(avg), sbY + 58, NeuStyle.TEXT_GOLD);
         }
 
         // catacombs as a jump into the dungeon page

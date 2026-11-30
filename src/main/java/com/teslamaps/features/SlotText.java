@@ -33,7 +33,7 @@ public class SlotText {
             TeslaMapsConfig c = cfg();
             b.label("Slot Text");
             b.toggle("Slot Text Control", () -> c.slotTextControl, v -> c.slotTextControl = v)
-                    .desc("One mode and key for all text drawn on slots (book names, levels, tiers)");
+                    .desc("One mode and key for all slot text (books, levels, tiers)");
             b.dropdown("  Mode", MODES, () -> c.slotTextMode, v -> c.slotTextMode = v);
             b.keybind("  Slot Text Key", () -> c.slotTextKey, v -> c.slotTextKey = v);
             b.searchList("  Shown Sources", () -> SOURCES, s -> !c.slotTextDisabled.contains(s),

@@ -26,7 +26,7 @@ public final class EntityHighlight {
                     TeslaMapsConfig c = cfg();
                     b.label("Entity Highlight");
                     b.toggle("Entity Highlight", () -> c.entityHighlight, v -> c.entityHighlight = v)
-                            .desc("Outlines the entity under your crosshair, coloured by type. The entity counterpart of the block overlay.");
+                            .desc("Outlines the entity under your crosshair");
                     b.slider("  Line Width", 1f, 8f, () -> c.entityHighlightWidth, v -> c.entityHighlightWidth = v, 1);
                     b.color("  Players", () -> c.entityHighlightPlayer, v -> c.entityHighlightPlayer = v);
                     b.color("  Mobs", () -> c.entityHighlightMob, v -> c.entityHighlightMob = v);

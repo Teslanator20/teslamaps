@@ -63,7 +63,7 @@ public final class NucleusTracker {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Crystal Nucleus Profit Tracker", () -> c.nucleusTracker, v -> c.nucleusTracker = v)
-                            .desc("Loot of every Crystal Nucleus run minus the Jungle Key and Robot Parts, plus completed runs. Shown in the Crystal Hollows (/tmap gui).")
+                            .desc("Nucleus run loot minus key and robot parts, with profit")
                             .tags("nucleus", "crystal hollows", "jungle key", "robot parts", "profit", "tracker");
                     b.dropdown("  Professor Usage", PROFESSOR, () -> c.nucleusProfessor, v -> c.nucleusProfessor = v);
                     b.toggle("  Profit Chat Message", () -> c.nucleusChat, v -> c.nucleusChat = v)

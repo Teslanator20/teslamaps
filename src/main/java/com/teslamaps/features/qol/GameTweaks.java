@@ -11,10 +11,10 @@ public class GameTweaks {
             TeslaMapsConfig c = b.config();
             b.label("Game Tweaks");
             b.toggle("Focus Loss Prevention", () -> c.focusLossPrevention, v -> c.focusLossPrevention = v)
-                    .desc("Alt-tabbing out no longer opens the pause menu. Your Minecraft option stays untouched.")
+                    .desc("Alt-tabbing no longer opens the pause menu")
                     .tags("pause", "alt tab", "focus");
             b.toggle("Confirm Disconnect", () -> c.confirmDisconnect, v -> c.confirmDisconnect = v)
-                    .desc("The Disconnect button needs a second click, at least the set time after the first.")
+                    .desc("Disconnect button needs a second click")
                     .tags("disconnect", "pause", "leave");
             b.slider("  Second Click After (ms)", 0f, 1000f, () -> c.confirmDisconnectMs, v -> c.confirmDisconnectMs = v, 0);
         });

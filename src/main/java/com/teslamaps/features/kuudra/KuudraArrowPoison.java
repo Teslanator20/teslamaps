@@ -28,7 +28,7 @@ public final class KuudraArrowPoison {
                     TeslaMapsConfig c = cfg();
                     b.label("DPS");
                     b.toggle("Arrow Poison Warning", () -> c.kuudraArrowPoisonWarn, v -> c.kuudraArrowPoisonWarn = v)
-                            .desc("Swapping to a bow after the Ballista is built shows 'No Arrow Poison' or 'Low Arrow Poison' for 3s with a sound.")
+                            .desc("Warns of missing or low Arrow Poison when you swap to a bow")
                             .tags("toxic", "poison", "bow");
                     b.slider("  Low Below", 1, 64, () -> (float) c.kuudraArrowPoisonMin, v -> c.kuudraArrowPoisonMin = Math.round(v), 0);
                 });

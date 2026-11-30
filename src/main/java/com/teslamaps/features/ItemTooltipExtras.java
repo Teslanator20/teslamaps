@@ -75,26 +75,26 @@ public final class ItemTooltipExtras {
                     TeslaMapsConfig c = cfg();
                     b.label("Item Details");
                     b.toggle("Dungeon Item Quality", () -> c.dungeonQualityTooltip, v -> c.dungeonQualityTooltip = v)
-                            .desc("Adds \"Item Quality: 42/50 (Floor 7)\" under the name of dungeon drops.");
+                            .desc("Adds \"Item Quality: 42/50 (Floor 7)\" under the name of dungeon drops");
                     b.dropdown("  Quality Format", QUALITY_STYLES, () -> c.dungeonQualityStyle, v -> c.dungeonQualityStyle = v);
                     b.toggle("  Show Tier Line", () -> c.dungeonTierTooltip, v -> c.dungeonTierTooltip = v)
-                            .desc("Extra \"Tier: n/10\" line, red at max.");
+                            .desc("Extra \"Tier: n/10\" line, red at max");
                     b.toggle("Armor Dye Hex Code", () -> c.armorHexTooltip, v -> c.armorHexTooltip = v)
-                            .desc("Dyed armor shows \"Color: #RRGGBB\" in its own colour.");
+                            .desc("Dyed armor shows \"Color: #RRGGBB\" in its own colour");
                     b.toggle("  Exotic Detection", () -> c.armorExoticTooltip, v -> c.armorExoticTooltip = v)
-                            .desc("Compares the colour with the item's original one: Exotic, Crystal, Fairy, OG Fairy, Spook, Glitched.");
+                            .desc("Marks Exotic, Crystal, Fairy, Spook and Glitched dyes");
                     b.toggle("Anvil Uses", () -> c.tooltipAnvilUses, v -> c.tooltipAnvilUses = v)
-                            .desc("\"Anvil Uses: n\" at the bottom, hot potato books not counted.");
+                            .desc("\"Anvil Uses: n\" at the bottom, hot potato books not counted");
                     b.toggle("Sword Kills", () -> c.tooltipSwordKills, v -> c.tooltipSwordKills = v)
-                            .desc("Kill counter stored on the item (sword kills / Book of Stats).");
+                            .desc("Kill counter stored on the item (sword kills / Book of Stats)");
                     b.toggle("Total Stars In Name", () -> c.tooltipItemStars, v -> c.tooltipItemStars = v)
-                            .desc("Item name ends in the total star count (\"15✪\"), Kuudra armor tiers included.");
+                            .desc("Item name ends in the total star count (\"15✪\")");
                     b.toggle("Booster Cookie Bits", () -> c.tooltipCookieBits, v -> c.tooltipCookieBits = v)
-                            .desc("Bits gained, available bits before/after and buff days. Open the SkyBlock menu once to read your bits.");
+                            .desc("Bits gained, bits before/after and buff days");
                     b.toggle("Stonks Auction Coins Per Stonk", () -> c.tooltipStonksPrice, v -> c.tooltipStonksPrice = v)
-                            .desc("Coins per Stock of Stonks for every rank, the cheapest in green.");
+                            .desc("Coins per Stock of Stonks for every rank, the cheapest in green");
                     b.toggle("Fann Training Cost", () -> c.tooltipFannCost, v -> c.tooltipFannCost = v)
-                            .desc("Coins per XP and XP per bit in Fann's training menu.");
+                            .desc("Coins per XP and XP per bit in Fann's training menu");
                 });
         RepoCache.onReload("ItemTooltipExtras", () -> lastStack = null);
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

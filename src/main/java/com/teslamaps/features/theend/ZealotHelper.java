@@ -2,11 +2,9 @@ package com.teslamaps.features.theend;
 
 // Special Zealot check from Skyblocker's TheEnd.isSpecialZealot, counter after SkyblockAddons'
 // ZEALOT_COUNTER / SHOW_SUMMONING_EYE_COUNT / SHOW_AVERAGE_ZEALOTS_PER_EYE
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
-import com.teslamaps.render.EspStyle;
 import com.teslamaps.render.gui.HudStyle;
 import com.teslamaps.utils.EntityCache;
 import com.teslamaps.utils.ItemUtil;
@@ -26,8 +24,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -48,7 +44,6 @@ public final class ZealotHelper {
     private static final IntOpenHashSet counted = new IntOpenHashSet();
     private static final Int2ObjectOpenHashMap<Vec3> arrows = new Int2ObjectOpenHashMap<>();
     private static final List<Boom> booms = new ArrayList<>();
-    private static final List<Enderman> specials = new ArrayList<>();
 
     private static Object lastLevel;
     private static boolean inEnd, inZealotArea;
@@ -67,9 +62,6 @@ public final class ZealotHelper {
                 .enabled(() -> cfg().zealotCounter)
                 .size(() -> panelWidth(SAMPLE), () -> SAMPLE.size() * 10 + 6)
                 .preview((g, mc, x, y, s) -> draw(g, mc, x, y, s, SAMPLE, panelWidth(SAMPLE)));
-        Feature.of("SpecialZealotHighlight").section("The End").legit().when(() -> cfg().specialZealotHighlight)
-                .tick(ZealotHelper::highlightTick)
-                .world(ZealotHelper::renderHighlight);
         Feature.of("ZealotCounter").section("The End").when(() -> cfg().zealotCounter)
                 .tick(ZealotHelper::counterTick)
                 .serverChat(ZealotHelper::onChat)
@@ -77,18 +69,14 @@ public final class ZealotHelper {
                 .config("The End", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Zealots");
-                    b.toggle("Special Zealot Highlight", () -> c.specialZealotHighlight, v -> c.specialZealotHighlight = v).legit()
-                            .desc("Highlights the Special Zealot (carries an end portal frame, drops the Summoning Eye).")
-                            .tags("zealot", "special", "summoning eye", "highlight", "glow");
-                    b.espStyle("Special Zealot", () -> c.specialZealotEsp);
                     b.toggle("Zealot Counter", () -> c.zealotCounter, v -> c.zealotCounter = v)
-                            .desc("Zealots you killed (Explosive Bow kills too), Zealots since the last Summoning Eye, Eyes and the "
-                                    + "average Zealots per Eye. Position in /tmap gui")
+                            .desc("Zealot kills, kills since the last Eye and "
+                                    + "average per Eye")
                             .tags("zealot", "counter", "summoning eye", "pity", "average");
                     b.toggle("  Only In Zealot Areas", () -> c.zealotCounterOnlyInArea, v -> c.zealotCounterOnlyInArea = v)
                             .desc("Dragon's Nest and Zealot Bruiser Hideout only");
                     b.toggle("  Eye / Special Zealot Alerts", () -> c.zealotAlerts, v -> c.zealotAlerts = v)
-                            .desc("Big title and sound on RARE DROP! Summoning Eye and A special Zealot has spawned nearby!");
+                            .desc("Title and sound on Summoning Eye drop and special Zealot");
                     b.toggle("  Add Count To Special Zealot Line", () -> c.zealotAlertAppendCount, v -> c.zealotAlertAppendCount = v);
                     b.button("  Reset Zealot Counter", () -> {
                         c.zealotKillsTotal = 0;
@@ -99,7 +87,7 @@ public final class ZealotHelper {
                 });
     }
 
-    private static boolean isZealot(Enderman e) {
+    public static boolean isZealot(Enderman e) {
         ArmorStand tag = NametagMobs.tagForMob(e);
         if (tag != null) {
             String n = NametagMobs.tagName(tag);
@@ -123,27 +111,6 @@ public final class ZealotHelper {
             String s = StringUtil.strip(l);
             if (s.contains("Dragon's Nest") || s.contains("Zealot Bruiser Hideout")) { inZealotArea = true; break; }
         }
-    }
-
-    private static void highlightTick() {
-        specials.clear();
-        updateArea();
-        if (!inEnd) return;
-        EspStyle style = EspStyle.of(cfg().specialZealotEsp);
-        for (Enderman e : EntityCache.byType(Enderman.class)) {
-            BlockState held = e.getCarriedBlock();
-            if (held == null || !held.is(Blocks.END_PORTAL_FRAME) || !e.isAlive()) continue;
-            if (!isZealot(e)) continue;
-            style.tickEntity(e);
-            specials.add(e);
-        }
-    }
-
-    private static void renderHighlight(PoseStack pose, Vec3 cam) {
-        if (specials.isEmpty()) return;
-        EspStyle style = EspStyle.of(cfg().specialZealotEsp);
-        float pt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
-        for (Enderman e : specials) style.drawEntity(pose, e, cam, pt);
     }
 
     /** ClientPlayerInteractionManager.attack. */

@@ -46,8 +46,7 @@ public final class TrophyFishHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Trophy Fish");
                     b.toggle("Trophy Fish Display", () -> c.trophyFishHud, v -> c.trophyFishHud = v)
-                            .desc("Table of all trophy fish with Bronze / Silver / Gold / Diamond and total, counted live. "
-                                    + "Talk to Odger (Trophy Fish menu) or use Import From API for the start values. Crimson Isle only. Position in /tmap gui")
+                            .desc("Trophy fish table per tier and total, Crimson Isle only")
                             .tags("trophy", "fish", "odger", "crimson", "lava");
                     b.dropdown("  Only Show Missing", new String[] {"None", "Bronze", "Silver", "Gold", "Diamond"},
                             () -> c.trophyFishHudMissing, v -> { c.trophyFishHudMissing = v; builtVersion = -1; });

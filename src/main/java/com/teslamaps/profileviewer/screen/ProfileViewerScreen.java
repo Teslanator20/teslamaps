@@ -112,7 +112,7 @@ public class ProfileViewerScreen extends Screen {
     private String nameInput = null;
 
     public boolean wantsText() {
-        return nameInput != null || (selectedPageIndex >= 0 && selectedPageIndex < pages.size() && pages.get(selectedPageIndex).wantsText());
+        return nameInput != null || (livePage() != null && pages.get(selectedPageIndex).wantsText());
     }
     private long nameCursorBlink = 0;
     private float scale = 1;
@@ -129,6 +129,8 @@ public class ProfileViewerScreen extends Screen {
 
     @Override
     public void removed() {
+        initGen++;
+        closed = true;
         // static caches otherwise outlive the screen and keep whole profiles plus a fake
         // player (and through it the level) reachable for good
         ItemGrid.clear();
@@ -139,6 +141,9 @@ public class ProfileViewerScreen extends Screen {
 
     @Override
     protected void init() {
+        // a window resize calls init again; that reloaded the whole profile
+        if (!allPages.isEmpty() && !closed) return;
+        closed = false;
         allPages.clear();
         allPages.add(new BasicPage());
         allPages.add(new DungeonPage());
@@ -189,11 +194,85 @@ public class ProfileViewerScreen extends Screen {
         selectedPageIndex = Math.max(0, index);
     }
 
+    // page inits run here one after another, so a page is never initialised twice at once
+    private static final java.util.concurrent.ExecutorService PAGE_INIT = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "teslamaps-pv-pages");
+        t.setDaemon(true);
+        return t;
+    });
+
+    private final java.util.Map<ProfileViewerPage, Integer> readyGen = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<ProfileViewerPage> selectWhenReady = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private volatile int initGen;
+    private long openedAt;
+    private boolean painted;
+    private boolean closed;
+
+    private boolean ready(ProfileViewerPage page) {
+        Integer gen = readyGen.get(page);
+        return gen != null && gen == initGen;
+    }
+
+    /** onSelected of a page still being set up runs once its init is done. */
+    private void select(ProfileViewerPage page) {
+        if (ready(page)) page.onSelected();
+        else selectWhenReady.add(page);
+    }
+
+    private ProfileViewerPage currentPage() {
+        return selectedPageIndex >= 0 && selectedPageIndex < pages.size() ? pages.get(selectedPageIndex) : null;
+    }
+
+    /** The shown page once its init is done, otherwise null. */
+    private ProfileViewerPage livePage() {
+        ProfileViewerPage page = currentPage();
+        return page != null && ready(page) ? page : null;
+    }
+
+    /**
+     * Inits the shown page first and lets the screen paint, the rest follow in the background.
+     * Must be called on the render thread.
+     */
+    private void initPages(ProfileViewerPage first, Runnable firstReady) {
+        int gen = ++initGen;
+        selectWhenReady.clear();
+        Minecraft mc = Minecraft.getInstance();
+        PAGE_INIT.execute(() -> {
+            long start = System.nanoTime();
+            if (first != null) initPage(first, gen);
+            TeslaMaps.debug("[PV] first page init {} ms", (System.nanoTime() - start) / 1_000_000);
+            mc.execute(() -> {
+                if (gen == initGen) firstReady.run();
+            });
+            for (ProfileViewerPage page : allPages) {
+                if (page != first) initPage(page, gen);
+            }
+            TeslaMaps.debug("[PV] all page inits {} ms", (System.nanoTime() - start) / 1_000_000);
+        });
+    }
+
+    private void initPage(ProfileViewerPage page, int gen) {
+        if (gen != initGen) return;
+        try {
+            page.init(this, profiles);
+        } catch (Throwable t) {
+            TeslaMaps.LOGGER.warn("PV page {} failed to init: {}", page.getTabName(), t.toString());
+        }
+        readyGen.put(page, gen);
+        Minecraft.getInstance().execute(() -> {
+            if (gen == initGen && selectWhenReady.remove(page) && currentPage() == page) page.onSelected();
+        });
+    }
+
     private void loadProfile() {
         loading = true;
         error = null;
+        painted = false;
+        openedAt = System.nanoTime();
+        Minecraft mc = Minecraft.getInstance();
 
         HypixelApi.nameToUuid(targetPlayer).thenAccept(uuid -> {
+            TeslaMaps.debug("[PV] uuid for {} after {} ms", targetPlayer, (System.nanoTime() - openedAt) / 1_000_000);
             if (uuid == null) {
                 error = "Player not found: " + targetPlayer;
                 loading = false;
@@ -202,26 +281,27 @@ public class ProfileViewerScreen extends Screen {
 
             this.targetUuid = uuid;
 
-            profiles = new SkyblockProfiles(uuid, targetPlayer);
-            profiles.load().thenRun(() -> {
-                loading = false;
-                if (profiles.getError() != null) {
-                    error = profiles.getError();
-                } else {
-                    SkyblockProfiles.addToRecentPlayers(targetPlayer);
-                    profiles.loadStatus();
-                    profiles.loadPlayer();
-                    profiles.loadGuild();
-
-                    for (ProfileViewerPage page : allPages) {
-                        page.init(this, profiles);
-                    }
-                    updateTabs();
-                    if (!pages.isEmpty()) {
-                        pages.get(selectedPageIndex).onSelected();
-                    }
+            SkyblockProfiles loaded = new SkyblockProfiles(uuid, targetPlayer);
+            // independent of the profiles, so they run alongside instead of after them
+            loaded.loadStatus();
+            loaded.loadPlayer();
+            loaded.loadGuild();
+            loaded.load().thenRun(() -> mc.execute(() -> {
+                TeslaMaps.debug("[PV] profiles for {} after {} ms", targetPlayer, (System.nanoTime() - openedAt) / 1_000_000);
+                profiles = loaded;
+                if (loaded.getError() != null) {
+                    error = loaded.getError();
+                    loading = false;
+                    return;
                 }
-            });
+                SkyblockProfiles.addToRecentPlayers(targetPlayer);
+                updateTabs();
+                ProfileViewerPage first = currentPage();
+                initPages(first, () -> {
+                    loading = false;
+                    if (first != null) first.onSelected();
+                });
+            }));
         });
     }
 
@@ -270,8 +350,14 @@ public class ProfileViewerScreen extends Screen {
         } else if (error != null) {
             renderError(ctx, contentY, contentHeight);
         } else if (profiles != null && profiles.getSelectedProfile() != null) {
-            if (selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+            if (selectedPageIndex >= 0 && selectedPageIndex < pages.size() && !ready(pages.get(selectedPageIndex))) {
+                renderLoading(ctx, contentY, contentHeight);
+            } else if (selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
                 ProfileViewerPage page = pages.get(selectedPageIndex);
+                if (!painted) {
+                    painted = true;
+                    TeslaMaps.debug("[PV] first paint of {} after {} ms", targetPlayer, (System.nanoTime() - openedAt) / 1_000_000);
+                }
                 if (page.isFixedLayout()) {
                     page.render(ctx, 8, contentY, NeuStyle.PANEL_WIDTH - 16, contentHeight, mx, my, delta);
                 } else {
@@ -484,7 +570,7 @@ public class ProfileViewerScreen extends Screen {
         for (int i = 0; i < pages.size(); i++) {
             if (type.isInstance(pages.get(i))) {
                 selectedPageIndex = i;
-                pages.get(i).onSelected();
+                select(pages.get(i));
                 return true;
             }
         }
@@ -516,9 +602,11 @@ public class ProfileViewerScreen extends Screen {
         if (profile == null || profile == profiles.getSelectedProfile()) return;
 
         profiles.setSelectedProfile(profile);
-        for (ProfileViewerPage page : allPages) page.init(this, profiles);
         updateTabs();
-        if (!pages.isEmpty()) pages.get(selectedPageIndex).onSelected();
+        ProfileViewerPage first = currentPage();
+        initPages(first, () -> {
+            if (first != null) first.onSelected();
+        });
     }
 
     private static boolean inside(int[] rect, int x, int y) {
@@ -558,7 +646,7 @@ public class ProfileViewerScreen extends Screen {
             int x = offset + i * tabStep();
             if (mx >= x && mx < x + tabStep() && my >= -28 && my < 0) {
                 selectedPageIndex = i;
-                pages.get(i).onSelected();
+                select(pages.get(i));
                 return true;
             }
         }
@@ -645,7 +733,7 @@ public class ProfileViewerScreen extends Screen {
             return true;
         }
 
-        if (!loading && error == null && selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+        if (!loading && error == null && livePage() != null) {
             if (pages.get(selectedPageIndex).mouseClicked(mx, my, event.button())) return true;
         }
         if (handleClick(mx, my, event.button())) return true;
@@ -655,7 +743,7 @@ public class ProfileViewerScreen extends Screen {
     @Override
     public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
         if (nameInput == null && !loading && error == null
-                && selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+                && livePage() != null) {
             String typed = event.codepointAsString();
             if (!typed.isEmpty() && pages.get(selectedPageIndex).charTyped(typed.charAt(0))) return true;
         }
@@ -673,7 +761,7 @@ public class ProfileViewerScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         if (nameInput == null && !loading && error == null
-                && selectedPageIndex >= 0 && selectedPageIndex < pages.size()
+                && livePage() != null
                 && pages.get(selectedPageIndex).keyPressed(event.key(), 0, 0)) {
             return true;
         }
@@ -712,7 +800,7 @@ public class ProfileViewerScreen extends Screen {
     }
 
     private ProfileViewerPage scrollablePage() {
-        if (loading || error != null || selectedPageIndex < 0 || selectedPageIndex >= pages.size()) return null;
+        if (loading || error != null || livePage() == null) return null;
         ProfileViewerPage page = pages.get(selectedPageIndex);
         if (page.isFixedLayout() || page.getMaxScroll() <= 0
                 || !com.teslamaps.config.TeslaMapsConfig.get().pvScrollPages) return null;
@@ -751,7 +839,7 @@ public class ProfileViewerScreen extends Screen {
             }
             draggingBar = false;
         }
-        if (selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+        if (livePage() != null) {
             int mx = (int) ((event.x() - panelX) / scale);
             int my = (int) ((event.y() - panelY) / scale);
             if (pages.get(selectedPageIndex).mouseDragged(mx, my, event.button())) return true;
@@ -762,7 +850,7 @@ public class ProfileViewerScreen extends Screen {
     @Override
     public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         draggingBar = false;
-        if (selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+        if (livePage() != null) {
             pages.get(selectedPageIndex).mouseReleased();
         }
         return super.mouseReleased(event);
@@ -775,7 +863,7 @@ public class ProfileViewerScreen extends Screen {
         // a tooltip under the cursor takes the wheel, otherwise it pages the grid below it
         if (tooltipOpen && com.teslamaps.features.ScrollableTooltip.onScroll(verticalAmount)) return true;
 
-        if (!loading && error == null && selectedPageIndex >= 0 && selectedPageIndex < pages.size()) {
+        if (!loading && error == null && livePage() != null) {
             if (pages.get(selectedPageIndex).mouseScrolled((mouseX - panelX) / scale, (mouseY - panelY) / scale, verticalAmount)) {
                 return true;
             }

@@ -24,11 +24,11 @@ public final class LcmMeleeWarning {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("LCM Melee Warning");
                     b.toggle("LCM Melee Warning", () -> c.admLcmMeleeWarning, v -> c.admLcmMeleeWarning = v)
-                            .desc("Boss only, as Mage: a title while you are in melee range of a wither boss, where your left click melees instead of firing the beam.");
+                            .desc("Mage: title when a wither boss is in melee range, not beam range");
                     b.toggle("  Play Sound", () -> c.admLcmPlaySound, v -> c.admLcmPlaySound = v)
-                            .desc("Play the alert sound with the title.");
+                            .desc("Play the alert sound with the title");
                     b.slider("  Repeat Every (ticks)", 1f, 60f, () -> (float) c.admLcmRepeatTicks, v -> c.admLcmRepeatTicks = Math.round(v), 0)
-                            .desc("While you stay in melee range, the warning shows again this often.");
+                            .desc("While you stay in melee range, the warning shows again this often");
                 });
     }
 

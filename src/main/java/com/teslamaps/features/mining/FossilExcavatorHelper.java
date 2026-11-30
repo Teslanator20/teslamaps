@@ -38,11 +38,11 @@ public final class FossilExcavatorHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Fossil Excavator");
                     b.toggle("Hide Dirt Tooltips", () -> c.excavatorHideDirtTooltip, v -> c.excavatorHideDirtTooltip = v)
-                            .desc("While digging in the Fossil Excavator, the Dirt tooltip no longer covers the grid.")
+                            .desc("Dirt tooltip no longer covers the excavator grid")
                             .tags("excavator", "fossil", "dirt", "tooltip");
                     b.toggle("  Hide All Tooltips", () -> c.excavatorHideAllTooltips, v -> c.excavatorHideAllTooltips = v);
                     b.toggle("Get Scrap From Sacks Button", () -> c.scrapGfsButton, v -> c.scrapGfsButton = v)
-                            .desc("Button next to the Fossil Excavator start menu that runs /gfs Suspicious Scrap. Optional Bazaar button when the sacks are empty.")
+                            .desc("Button in the excavator menu that runs /gfs Suspicious Scrap")
                             .tags("scrap", "suspicious scrap", "gfs", "sacks", "excavator", "fossil");
                     b.slider("  Fetch Amount", 1f, 2048f, () -> (float) c.scrapGfsAmount, v -> c.scrapGfsAmount = Math.round(v), 0);
                     b.toggle("  Only If None In Inventory", () -> c.scrapGfsOnlyIfNone, v -> c.scrapGfsOnlyIfNone = v);

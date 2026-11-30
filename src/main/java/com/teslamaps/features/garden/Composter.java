@@ -73,20 +73,18 @@ public final class Composter {
                     TeslaMapsConfig c = b.config();
                     b.label("Composter");
                     b.toggle("Composter HUD", () -> c.composterHud, v -> c.composterHud = v)
-                            .desc("Time left, organic matter, fuel and stored compost from the Composter tab widget, "
-                                    + "plus the time until it runs empty. Open Composter Upgrades once for the estimate.")
+                            .desc("Time left, organic matter, fuel and compost stored")
                             .tags("compost", "organic matter", "fuel");
                     b.toggle("  Timer Outside The Garden", () -> c.composterOutside, v -> c.composterOutside = v)
-                            .desc("Small line with the time until the composter is empty, shown everywhere but the Garden.");
+                            .desc("Empty-in timer line outside the Garden");
                     b.toggle("  Low Matter / Fuel Warning", () -> c.composterLowWarn, v -> c.composterLowWarn = v)
-                            .desc("Title and chat when organic matter or fuel drop under the limits below, at most every 5 minutes.");
+                            .desc("Title and chat when matter or fuel runs low");
                     b.slider("    Organic Matter Below", 0f, 200000f, () -> (float) c.composterLowMatter,
                             v -> c.composterLowMatter = Math.round(v / 1000f) * 1000, 0);
                     b.slider("    Fuel Below", 0f, 200000f, () -> (float) c.composterLowFuel,
                             v -> c.composterLowFuel = Math.round(v / 1000f) * 1000, 0);
                     b.toggle("  Almost Empty Warning", () -> c.composterEmptyWarn, v -> c.composterEmptyWarn = v)
-                            .desc("Warns when the composter is empty or has less than 20 minutes left. "
-                                    + "Outside the Garden the chat line warps you there on click.");
+                            .desc("Warns when the composter is empty or under 20 min left");
                 });
     }
 

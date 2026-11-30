@@ -44,8 +44,7 @@ public final class PetNametags {
                     b.toggle("  Only At Max Level", () -> c.petNametagHideMaxLevel, v -> c.petNametagHideMaxLevel = v)
                             .desc("Only hides it at level 100 / 200, works without the toggle above too");
                     b.toggle("Hide Other Players' Pet Names", () -> c.petNametagHideOthers, v -> c.petNametagHideOthers = v)
-                            .desc("Floating pet names are hidden except your own pet's (Pet tab widget needed to know it). "
-                                    + "Rat pet sounds: Sounds > Mute Rat Pet")
+                            .desc("Hides floating pet names except your own")
                             .tags("pet", "nametag", "hide");
                 });
     }

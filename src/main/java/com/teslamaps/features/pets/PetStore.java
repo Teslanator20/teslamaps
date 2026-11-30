@@ -47,7 +47,6 @@ public final class PetStore {
 
     private static final Pattern MENU = Pattern.compile("^(?:\\(\\d+/\\d+\\) )?Pets(?:: \".*\")?(?: \\(\\d+/\\d+\\))?$");
     private static final Pattern NAME = Pattern.compile("\\[Lvl (\\d+)]");
-    private static final String[] RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Type TYPE = new TypeToken<LinkedHashMap<String, Pet>>() {}.getType();
@@ -145,8 +144,7 @@ public final class PetStore {
 
     public static void register() {
         Feature.of("PetStore").section("Skills")
-                .when(() -> TeslaMapsConfig.get().petOverlay || TeslaMapsConfig.get().expSharePetHighlight
-                        || TeslaMapsConfig.get().petLevelTracker).tick(PetStore::tick);
+                .when(() -> TeslaMapsConfig.get().petOverlay || TeslaMapsConfig.get().expSharePetHighlight).tick(PetStore::tick);
     }
 
     private static void ensure() {
@@ -245,13 +243,13 @@ public final class PetStore {
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return;
         String title = StringUtil.stripTrim(cs.getTitle().getString());
         ensure();
-        if (title.startsWith("Accessory Bag")) {
+        if (com.teslamaps.utils.StringUtil.menuName(title).equals("Accessory Bag")) {
             readBag(cs);
             return;
         }
         if (title.equals("Exp Sharing")) {
             if (TeslaMapsConfig.get().petOverlayExpShare || TeslaMapsConfig.get().expSharePetHighlight
-                    || TeslaMapsConfig.get().petLevelTracker) readShare(cs);
+                    || TeslaMapsConfig.get().petOverlaySession || TeslaMapsConfig.get().petLevelMilestone) readShare(cs);
             return;
         }
         if (!MENU.matcher(title).matches()) return;
@@ -359,7 +357,8 @@ public final class PetStore {
         if (t == null) return null;
         t = t.toUpperCase(Locale.ROOT);
         if ("PET_ITEM_TIER_BOOST".equals(str(info, "heldItem"))) {
-            for (int i = 0; i < RARITIES.length - 1; i++) if (RARITIES[i].equals(t)) return RARITIES[i + 1];
+            String next = PetRarity.next(t);
+            if (next != null) return next;
         }
         return t;
     }

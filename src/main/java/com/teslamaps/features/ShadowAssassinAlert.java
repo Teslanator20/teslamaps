@@ -19,7 +19,7 @@ public final class ShadowAssassinAlert {
         Feature.of("ShadowAssassinAlert").section("Score & Splits")
                 .config("Score & Splits", b -> b.toggle("Shadow Assassin Jump Alert", () -> cfg().shadowAssassinAlert,
                                 v -> cfg().shadowAssassinAlert = v)
-                        .desc("Title + beep when a Shadow Assassin teleports (world border packet), not in the F3 boss."));
+                        .desc("Title and beep on Shadow Assassin jumps, not in F3 boss"));
     }
 
     /** Main thread. */

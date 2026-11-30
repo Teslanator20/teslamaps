@@ -25,8 +25,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /** Beam boxes on the supply piles during P1; the pile of a called-out missing pre gets its own color. */
 public final class KuudraPileWaypoints {
@@ -37,7 +35,6 @@ public final class KuudraPileWaypoints {
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("teslamaps").resolve("kuudra_piles.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Pattern NO_PRE = Pattern.compile("^Party > (?:\\[[^]]+] )?\\w{1,16}: (?:\\[[^]]+] )?no (.+?)!*$", Pattern.CASE_INSENSITIVE);
     private static final Object[][] DEFAULTS = {
             {"Shop", -98.5, 78.4, -113.5}, {"Triangle", -94.5, 78.4, -106.5}, {"Equals", -106.5, 78.4, -99.5},
             {"Slash", -98.5, 78.4, -99.5}, {"X Cannon", -110.5, 78.4, -106.5}, {"X", -106.5, 78.4, -113.5}};
@@ -63,7 +60,7 @@ public final class KuudraPileWaypoints {
     static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("  Pile Waypoints", () -> c.kuudraPileWaypoints, v -> c.kuudraPileWaypoints = v)
-                .desc("Beam boxes on the crate piles during supplies, each one hidden once it is filled; the pile of a \"No <pre>!\" party callout gets the No-Pre color. Positions in config/teslamaps/kuudra_piles.json");
+                .desc("Beam boxes on supply piles, hidden once filled");
         b.toggle("    Pile Names", () -> c.kuudraPileNames, v -> c.kuudraPileNames = v);
         b.color("    Pile Color", () -> c.kuudraPileColor, v -> c.kuudraPileColor = v);
         b.color("    No-Pre Pile Color", () -> c.kuudraPileNoPreColor, v -> c.kuudraPileNoPreColor = v);
@@ -114,10 +111,7 @@ public final class KuudraPileWaypoints {
 
     private static void onChat(String raw) {
         if (!KuudraRunInfo.inKuudra()) return;
-        String s = KuudraRunInfo.strip(raw);
-        Matcher m = NO_PRE.matcher(s);
-        if (!m.matches()) return;
-        String n = KuudraNoPre.canonical(m.group(1));
+        String n = KuudraNoPre.missingSpot(KuudraRunInfo.strip(raw));
         if (n != null) noPre = n.equals("xCannon") ? "X Cannon" : n;
     }
 

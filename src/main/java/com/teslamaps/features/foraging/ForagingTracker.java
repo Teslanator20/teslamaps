@@ -62,7 +62,7 @@ public final class ForagingTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Foraging Tracker");
                     b.toggle("Foraging Tracker", () -> c.foragingTracker, v -> c.foragingTracker = v)
-                            .desc("Tree gift loot, XP, whispers and logs from sacks with profit per gift and per hour. Move it in /tmap gui.")
+                            .desc("Tree gift loot, XP and whispers with profit per hour")
                             .tags("tree gift", "fig", "mangrove", "helix", "profit", "tracker");
                     b.dropdown("  Show Tree Type", SHOW, () -> c.foragingTrackerShow, v -> c.foragingTrackerShow = v);
                     b.toggle("  Only With Axe", () -> c.foragingTrackerAxeOnly, v -> c.foragingTrackerAxeOnly = v)
@@ -85,7 +85,7 @@ public final class ForagingTracker {
                     long trees = t.count(TREES, v);
                     if (trees <= 0) return out;
                     out.add(String.format(Locale.ROOT, "§eWhole Trees: §f%.2f", t.count(WHOLE, v) / 100.0));
-                    out.add("§eProfit/Gift: §6" + ItemPrice.format(t.profit(v) / trees));
+                    out.add("§eProfit/Gift	" + ItemPrice.signed(t.profit(v) / trees));
                     return out;
                 });
         return t;

@@ -39,11 +39,11 @@ public final class AbilityRadius {
                     TeslaMapsConfig c = cfg();
                     b.label("Ability Radius");
                     b.toggle("Wither Blade & Sceptre Area", () -> c.effectiveAreaOverlay, v -> c.effectiveAreaOverlay = v)
-                            .desc("Holding a Wither Blade or Spirit Sceptre: filled circle at the block you look at.");
+                            .desc("Circle at your target while holding a Wither Blade or Sceptre");
                     b.slider("  Radius", 1f, 15f, () -> c.effectiveAreaRadius, v -> c.effectiveAreaRadius = v, 1);
                     b.color("  Area Color", () -> c.effectiveAreaColor, v -> c.effectiveAreaColor = v);
                     b.toggle("Fire Veil Wand Circle", () -> c.fireVeilCircle, v -> c.fireVeilCircle = v)
-                            .desc("Hides the Fire Veil flame particles for 5.5s after use and shows its 3.5 block range instead.");
+                            .desc("Replaces Fire Veil flames with a 3.5 block range circle");
                     b.dropdown("  Display", FIRE_VEIL_MODES, () -> c.fireVeilMode, v -> c.fireVeilMode = v);
                     b.color("  Circle Color", () -> c.fireVeilColor, v -> c.fireVeilColor = v);
                 });

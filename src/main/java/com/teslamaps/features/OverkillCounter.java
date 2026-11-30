@@ -89,7 +89,7 @@ public class OverkillCounter {
         pose.translate(x, y);
         pose.scale(scale, scale);
         int row = 0;
-        context.text(mc.font, "Overkill: " + ov, 0, row, 0xFFFFFFFF);
+        context.text(mc.font, "Overkill: " + com.teslamaps.utils.ItemPrice.full(ov), 0, row, 0xFFFFFFFF);
         row += 9;
         for (int i = 0; i < names.length; i++) {
             if (hideZero && vals[i] == 0) continue;

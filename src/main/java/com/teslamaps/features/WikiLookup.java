@@ -39,7 +39,7 @@ public final class WikiLookup {
                 .tick(WikiLookup::tick)
                 .config("Inventory", b -> {
                     b.toggle("Wiki Lookup Key", () -> cfg().wikiLookup, v -> cfg().wikiLookup = v)
-                            .desc("Press the key over an item in any menu to open its page on the Hypixel wiki. Pets, enchanted books, Garden visitors (logbook) and calendar events too.")
+                            .desc("Key over an item opens its Hypixel wiki page")
                             .tags("wiki", "browser");
                     b.keybind("  Lookup Key", () -> cfg().wikiLookupKey, v -> cfg().wikiLookupKey = v);
                 });

@@ -13,7 +13,7 @@ public final class AlwaysShowItemName {
             b.label("Hotbar");
             b.toggle("Always Show Item Name", () -> TeslaMapsConfig.get().alwaysShowItemName,
                             v -> TeslaMapsConfig.get().alwaysShowItemName = v)
-                    .desc("The held item's name above the hotbar never fades out.");
+                    .desc("The held item's name above the hotbar never fades out");
         });
     }
 }

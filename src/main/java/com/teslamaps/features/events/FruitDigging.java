@@ -147,7 +147,7 @@ public final class FruitDigging {
                 .config(Carnival.CATEGORY, b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Fruit Digging Solver", () -> c.carnivalFruitDigging, v -> c.carnivalFruitDigging = v)
-                            .desc("Carnival Fruit Digging: reads the 7x7 field and the dowsing hints, estimates what lies under every cell and recommends the next dig plus the shovel mode. HUD position in /tmap gui")
+                            .desc("Fruit Digging: estimates every cell and recommends the next dig")
                             .tags("carnival", "fruit", "digging", "solver", "pirateman");
                     b.toggle("  Show Dug / Destroyed Fruit", () -> c.fruitDiggingFound, v -> c.fruitDiggingFound = v);
                     b.toggle("  Show Treasure / Anchor / Mines Hints", () -> c.fruitDiggingClues, v -> c.fruitDiggingClues = v);

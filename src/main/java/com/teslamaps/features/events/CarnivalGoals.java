@@ -105,12 +105,12 @@ public final class CarnivalGoals {
                 .config(Carnival.CATEGORY, b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Carnival Goals HUD", () -> c.carnivalGoals, v -> c.carnivalGoals = v)
-                            .desc("At the Carnival: the goals you still need in all three games. Open the Carnival Goals menu once to load them. Position in /tmap gui")
+                            .desc("Carnival: goals you still need, open the Goals menu once to load")
                             .tags("carnival", "goals");
                     b.toggle("  Daily Ticket Reminder", () -> c.carnivalTicketReminder, v -> c.carnivalTicketReminder = v)
-                            .desc("Chat reminder every 5 minutes while the Carnival is open and today's Carnival Tickets are unclaimed. Click it to warp.");
+                            .desc("Reminder every 5 min while today's Carnival Tickets are unclaimed");
                     b.toggle("  Double Click To Start", () -> c.carnivalQuickStart, v -> c.carnivalQuickStart = v)
-                            .desc("Clicking a Carnival game NPC again while its dialog is open starts the game straight away.");
+                            .desc("Click a Carnival NPC again to start its game at once");
                 });
         UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() && feature.active() && cfg().carnivalQuickStart && quickStart(entity)) return InteractionResult.FAIL;
@@ -241,7 +241,11 @@ public final class CarnivalGoals {
         lastPrompt = 0;
         Minecraft mc = Minecraft.getInstance();
         if (mc.getConnection() == null) return false;
-        mc.getConnection().sendCommand("selectnpcoption " + type + " r_2_1");
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("npcId", type);
+        tag.putString("responseKey", "r_2_1");
+        mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket(
+                net.minecraft.resources.Identifier.parse("skyblock:dialogue_response"), java.util.Optional.of(tag)));
         return true;
     }
 

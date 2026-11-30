@@ -21,7 +21,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class SeaCreatureList {
 
     private static final String URL =
-            "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/SeaCreatures.json";
+            "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/SeaCreatures.json";
 
     /** rarity is COMMON..LEGENDARY, rare is the bold flag Hypixel gives the notable catches. */
     public record Info(String name, String rarity, boolean rare, String color) {}

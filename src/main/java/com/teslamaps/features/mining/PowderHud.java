@@ -49,7 +49,7 @@ public final class PowderHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Powder");
                     b.toggle("Powder HUD", () -> c.powderHud, v -> c.powderHud = v)
-                            .desc("Mithril, Gemstone and Glacite powder from the tab list, plus the last gain in brackets. Needs the Powders tab widget. Mining islands only.")
+                            .desc("Mithril, Gemstone and Glacite powder from the tab list")
                             .tags("powder", "mithril", "gemstone", "glacite", "hud");
                     b.toggle("  Show Gain", () -> c.powderHudDiff, v -> c.powderHudDiff = v);
                 });

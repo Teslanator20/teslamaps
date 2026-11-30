@@ -226,8 +226,8 @@ public class ChatCommands {
         String area = com.teslamaps.utils.SkyblockUtils.getArea();
         String sub = null;
         for (String l : com.teslamaps.utils.ScoreboardUtils.getScoreboardLines()) {
-            String t = com.teslamaps.utils.StringUtil.strip(l).trim();
-            if (t.startsWith("⏣") || t.startsWith("ф")) { sub = t.substring(1).trim(); break; }
+            String t = com.teslamaps.utils.ScoreboardUtils.areaName(l);
+            if (t != null) { sub = t; break; }
         }
         if (area.isEmpty()) return sub != null ? sub : "Unknown";
         return sub != null && !sub.equalsIgnoreCase(area) ? area + " (" + sub + ")" : area;

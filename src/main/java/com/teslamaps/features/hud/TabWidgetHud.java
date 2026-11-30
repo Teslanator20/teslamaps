@@ -89,6 +89,12 @@ public final class TabWidgetHud {
         w("Shard Traps", "Shard Traps.*");
         w("Pity", "Pity:");
         w("Pickaxe Ability", "Pickaxe Ability:");
+        w("Agatha's Contest", "Agatha's Contest:.*");
+        w("Miria's Contest", "Miria's Contest:.*");
+        w("Moonglade Beacon", "\\w+ Beacon: \\d+ Stacks?");
+        w("Starborn Temple", "Starborn Temple:");
+        w("Shen", "Shen: \\(.*\\)");
+        w("Dungeon Skills", "Skills: \\w+ \\d+: [\\d.]+%");
         for (String b : new String[]{"Players \\(\\d+\\)", "Info", "Coop .*", "Guests \\(\\d+\\)", "Island",
                 "Player Stats", "Account Info", "Dungeon Stats", "Party.*", "Good to know:", "Advertisement:",
                 "Island closes in: .*", "Opened Rooms: .*", "Full Traps: .*", "No Bait: .*"})
@@ -124,7 +130,7 @@ public final class TabWidgetHud {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        hud = HudEditElement.of("tabWidgetHud", "Tab Widgets").section("Interface")
+        hud = HudEditElement.of("tabWidgetHud", "Tab Widgets")
                 .enabled(() -> cfg().tabWidgetHud)
                 .size(() -> Math.max(80, lines.isEmpty() ? width(SAMPLE) : width),
                         () -> Math.max(3, lines.isEmpty() ? SAMPLE.size() : lines.size()) * 10)
@@ -137,7 +143,7 @@ public final class TabWidgetHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Tab Widgets HUD");
                     b.toggle("Tab Widgets HUD", () -> c.tabWidgetHud, v -> c.tabWidgetHud = v)
-                            .desc("Shows the picked tab list widgets (Commissions, Pest Traps, Soulflow, Bank, ...) and scoreboard values (Bits, Heat, Cold) as one block (/tmap gui)")
+                            .desc("Picked tab widgets and scoreboard values as one block")
                             .tags("tab", "widget", "commissions", "soulflow", "bits", "heat", "bank");
                     b.searchList("  Widgets", () -> OPTIONS, c.tabWidgetHudWidgets::contains, t -> {
                         if (!c.tabWidgetHudWidgets.remove(t)) c.tabWidgetHudWidgets.add(t);

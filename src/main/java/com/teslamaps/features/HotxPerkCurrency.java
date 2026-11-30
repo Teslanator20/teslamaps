@@ -2,6 +2,7 @@ package com.teslamaps.features;
 
 // Ported from SkyHanni's WhispersPerHotfPerk.kt, PowderPerHotmPerk.kt, CurrencyPerHotxPerk.kt (costs from HotmData/HotfData)
 import com.teslamaps.config.TeslaMapsConfig;
+import com.teslamaps.profileviewer.data.PerkRegistry;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.utils.ItemUtil;
 import com.teslamaps.utils.StringUtil;
@@ -13,7 +14,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -28,54 +28,21 @@ public final class HotxPerkCurrency {
     private static final String[] CUR_COLOR = {"§2", "§d", "§b", "§3"};
     private static final String[] CUR_LABEL = {"Powder", "Powder", "Powder", "Whispers"};
 
-    /** max level, currency, offset, exponent; exponent 0 = Daily Wishes (200 + 18 * level). */
-    private record Perk(int max, int currency, double offset, double exp) {
-        long cost(int level) {
-            if (exp == 0) return (long) (200.0 + level * 18.0);
-            return (long) Math.pow(level + offset, exp);
+    private static PerkRegistry.Perk find(String name) {
+        for (PerkRegistry.Perk p : tree == 1 ? PerkRegistry.hotm() : PerkRegistry.hotf()) {
+            if (name.equals(p.name()) && p.max() != null && p.cost() != null && p.costKind() != null) return p;
         }
-
-        long spent(int level) {
-            long sum = 0;
-            for (int l = 1; l < level; l++) sum += cost(l);
-            return sum;
-        }
+        return null;
     }
 
-    private static final Map<String, Perk> HOTM = new HashMap<>();
-    private static final Map<String, Perk> HOTF = new HashMap<>();
-
-    static {
-        m("Mining Speed", 50, MITHRIL, 3.0); m("Mining Fortune", 50, MITHRIL, 3.05);
-        m("Titanium Insanium", 50, MITHRIL, 3.1); m("Luck of the Cave", 45, MITHRIL, 3.07);
-        m("Efficient Miner", 100, MITHRIL, 2.6); m("Quick Forge", 20, MITHRIL, 3.2);
-        m("Old-School", 20, GEMSTONE, 4.0); m("Professional", 140, GEMSTONE, 2.3);
-        m("Mole", 200, GEMSTONE, 2.17883); m("Gem Lover", 20, GEMSTONE, 4.0);
-        m("Seasoned Mineman", 100, GEMSTONE, 2.3); m("Fortunate Mineman", 50, GEMSTONE, 3.2);
-        m("Blockhead", 20, GEMSTONE, 4.0); m("Keep It Cool", 50, GEMSTONE, 3.07);
-        m("Lonesome Miner", 45, GEMSTONE, 3.07); m("Great Explorer", 20, GEMSTONE, 4.0);
-        m("Powder Buff", 50, GEMSTONE, 3.2); m("Speedy Mineman", 50, GEMSTONE, 3.2);
-        m("Subterranean Fisher", 40, GEMSTONE, 3.07);
-        m("No Stone Unturned", 50, GLACITE, 3.05); m("Strong Arm", 100, GLACITE, 2.3);
-        m("Steady Hand", 100, GLACITE, 2.6); m("Warm Heart", 50, GLACITE, 3.1);
-        m("Surveyor", 20, GLACITE, 4.0); m("Metal Head", 20, GLACITE, 4.0);
-        m("Rags to Riches", 50, GLACITE, 3.05); m("Eager Adventurer", 100, GLACITE, 2.3);
-        m("Crystalline", 50, GLACITE, 3.3); m("Gifts from the Departed", 100, GLACITE, 2.45);
-        HOTM.put("Mining Master", new Perk(10, GLACITE, 7.0, 5.0));
-        m("Dead Man's Chest", 50, GLACITE, 3.2); m("Vanguard Seeker", 50, GLACITE, 3.1);
-
-        f("Sweep", 50, 3.0); f("Foraging Fortune", 50, 3.105); f("Strength Boost", 50, 3.1);
-        f("Speed Boost", 50, 3.1); f("Luck of the Forest", 40, 3.07); f("250 Gifts", 40, 3.07);
-        f("Deep Waters", 50, 2.9); f("Efficient Forager", 100, 2.6); f("Collector", 50, 2.9);
-        f("Forest Strength", 50, 3.4); f("Hunter's Luck", 50, 3.2); f("Galatea's Might", 50, 3.2);
-        f("Essence Fortune", 50, 3.2); f("Forest Speed", 50, 3.4); f("Half Empty", 25, 4.1);
-        f("Ricochet", 10, 5.5); f("Half Full", 25, 4.1);
-        HOTF.put("Daily Wishes", new Perk(100, WHISPERS, 0, 0));
+    private static int currency(String kind) {
+        return switch (kind) {
+            case "MITHRIL" -> MITHRIL;
+            case "GEMSTONE" -> GEMSTONE;
+            case "GLACITE" -> GLACITE;
+            default -> WHISPERS;
+        };
     }
-
-    private static void m(String name, int max, int cur, double exp) { HOTM.put(name, new Perk(max, cur, 1.0, exp)); }
-
-    private static void f(String name, int max, double exp) { HOTF.put(name, new Perk(max, WHISPERS, 1.0, exp)); }
 
     private static final Pattern LEVEL = Pattern.compile("Level (\\d+).*");
     private static final Pattern[] HEART = {
@@ -83,8 +50,8 @@ public final class HotxPerkCurrency {
             Pattern.compile("Glacite Powder: ([\\d,]+)"), Pattern.compile("Forest Whispers: ([\\d,]+)")};
 
     private static final class Built {
-        Perk perk;
-        int level;
+        PerkRegistry.Perk perk;
+        int level, currency;
         Component spent, for10, toMax, have;
         long haveAmount = -1;
     }
@@ -106,12 +73,12 @@ public final class HotxPerkCurrency {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Powder / Whispers Per Perk", () -> c.hotxCurrencyPerPerk, v -> c.hotxCurrencyPerPerk = v)
-                            .desc("HotM and HotF perk tooltips: powder or whispers spent, cost of the next 10 levels, what you have.");
+                            .desc("HotM / HotF perk tooltips: powder or whispers spent and needed");
                     b.toggle("  Spent So Far", () -> c.hotxCurrencySpent, v -> c.hotxCurrencySpent = v);
                     b.toggle("  Next 10 Levels (Shift)", () -> c.hotxCurrencyFor10, v -> c.hotxCurrencyFor10 = v);
                     b.toggle("  Current Amount", () -> c.hotxCurrencyCurrent, v -> c.hotxCurrencyCurrent = v);
                     b.toggle("  Rest Until Max", () -> c.hotxCurrencyToMax, v -> c.hotxCurrencyToMax = v)
-                            .desc("Powder or whispers still needed to max the perk, shown when it is more than the next 10 levels");
+                            .desc("Powder or whispers still needed to max the perk");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (tree == 0 || feature == null || !feature.active() || lines.size() < 2) return;
@@ -175,10 +142,10 @@ public final class HotxPerkCurrency {
         }
         if (b.perk == null) return;
         TeslaMapsConfig c = cfg();
-        Perk p = b.perk;
+        int cur = b.currency;
 
         if (c.hotxCurrencySpent) lines.add(Math.min(2, lines.size()), b.spent);
-        if (b.level >= p.max) return;
+        if (b.level >= b.perk.max()) return;
         int costIdx = -1;
         for (int i = 0; i < lines.size(); i++) {
             if (StringUtil.stripTrim(lines.get(i).getString()).equals("Cost")) { costIdx = i; break; }
@@ -186,11 +153,11 @@ public final class HotxPerkCurrency {
         if (costIdx < 0) return;
         if (c.hotxCurrencyToMax && b.toMax != null) lines.add(Math.min(costIdx + 2, lines.size()), b.toMax);
         if (c.hotxCurrencyFor10 && mc.hasShiftDown()) lines.add(Math.min(costIdx + 2, lines.size()), b.for10);
-        long have = current[p.currency];
+        long have = current[cur];
         if (c.hotxCurrencyCurrent && have >= 0) {
             if (b.haveAmount != have) {
                 b.haveAmount = have;
-                b.have = Component.literal(CUR_COLOR[p.currency] + fmt(have) + " " + CUR_NAME[p.currency]);
+                b.have = Component.literal(CUR_COLOR[cur] + fmt(have) + " " + CUR_NAME[cur]);
             }
             int at = Math.min(costIdx + 2, lines.size());
             lines.add(at, Component.literal(" "));
@@ -202,7 +169,7 @@ public final class HotxPerkCurrency {
     private static Built build(ItemStack stack) {
         Built b = new Built();
         String name = StringUtil.stripTrim(stack.getHoverName().getString());
-        Perk p = (tree == 1 ? HOTM : HOTF).get(name);
+        PerkRegistry.Perk p = find(name);
         if (p == null) return b;
         List<String> lore = ItemUtil.loreLines(stack);
         int level = -1;
@@ -211,24 +178,26 @@ public final class HotxPerkCurrency {
             if (m.matches()) { level = Integer.parseInt(m.group(1)); break; }
         }
         if (level < 1) return b;
-        level = Math.min(level, p.max);
+        int max = p.max();
+        level = Math.min(level, max);
         b.perk = p;
         b.level = level;
-        String label = CUR_LABEL[p.currency];
-        long spent = p.spent(level), maxSpent = p.spent(p.max);
-        if (level >= p.max) {
+        b.currency = currency(p.costKind());
+        String label = CUR_LABEL[b.currency];
+        long spent = PerkRegistry.cost(p, 1, level), maxSpent = PerkRegistry.cost(p, 1, max);
+        if (level >= max) {
             b.spent = Component.literal("§7" + label + " spent: §e" + fmt(maxSpent) + " §7(§aMax level§7)");
         } else {
             double pct = maxSpent == 0 ? 0 : spent * 100.0 / maxSpent;
             b.spent = Component.literal("§7" + label + " spent: §e" + fmt(spent) + "§7/§e" + fmt(maxSpent)
                     + String.format(Locale.ROOT, "§7 (§e%.2f%%§7)", pct));
         }
-        int target = Math.min(level + 10, p.max);
+        int target = Math.min(level + 10, max);
         int n = target - level;
         b.for10 = Component.literal("§7" + label + " for " + n + (n == 1 ? " level " : " levels ")
-                + "§e" + fmt(p.spent(target) - spent));
-        if (p.max - level > 10) {
-            b.toMax = Component.literal("§7" + label + " until max (" + (p.max - level) + " levels) §e" + fmt(maxSpent - spent));
+                + "§e" + fmt(PerkRegistry.cost(p, level, target)));
+        if (max - level > 10) {
+            b.toMax = Component.literal("§7" + label + " until max (" + (max - level) + " levels) §e" + fmt(maxSpent - spent));
         }
         return b;
     }

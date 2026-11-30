@@ -54,7 +54,7 @@ public final class ForagingHighlighter {
                     TeslaMapsConfig c = b.config();
                     b.label("Block Highlighter");
                     b.toggle("Foraging Block Highlighter", () -> c.foragingHighlighter, v -> c.foragingHighlighter = v)
-                            .desc("Filled boxes on gatherables. Moonglade: Lushlilac, Sea Lumies. Torrhus: Ruby Veilshroom, lootable Honeyhives.")
+                            .desc("Boxes on Moonglade and Torrhus gatherables")
                             .tags("lushlilac", "sea lumies", "sea pickle", "veilshroom", "honeyhive", "highlight");
                     b.toggle("  Lushlilac", () -> c.foragingHighlightLushlilac, v -> c.foragingHighlightLushlilac = v);
                     b.toggle("  Sea Lumies", () -> c.foragingHighlightSeaLumies, v -> c.foragingHighlightSeaLumies = v);

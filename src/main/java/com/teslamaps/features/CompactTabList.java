@@ -58,24 +58,24 @@ public final class CompactTabList {
                     TeslaMapsConfig c = cfg();
                     b.label("Tab List");
                     b.toggle("Compact Tab List", () -> c.compactTabList, v -> c.compactTabList = v)
-                            .desc("SkyBlock only: sections in columns, empty lines removed, one width per column. Fancy Tab HUD wins while it is on.")
+                            .desc("SkyBlock only: tab list in tidy columns, no empty lines")
                             .tags("tab", "tablist", "player list", "sba");
                     b.toggle("  Hide Adverts", () -> c.compactTabHideAds, v -> c.compactTabHideAds = v)
-                            .desc("Drops the hypixel.net / store lines from header and footer.");
+                            .desc("Drops the hypixel.net / store lines from header and footer");
                     b.toggle("  Hide Fire Sales", () -> c.compactTabHideFireSales, v -> c.compactTabHideFireSales = v);
                     b.toggle("  Background", () -> c.compactTabBackground, v -> c.compactTabBackground = v);
                     b.toggle("  Tab Toggles", () -> c.compactTabToggle, v -> c.compactTabToggle = v)
-                            .desc("Press Tab once to show, again to hide, instead of holding it.");
+                            .desc("Press Tab once to show, again to hide, instead of holding it");
                     b.dropdown("  Player Sort", new String[]{"Rank", "Level", "Name"},
                             () -> c.compactTabSort, v -> c.compactTabSort = v);
                     b.toggle("    Reverse", () -> c.compactTabSortReverse, v -> c.compactTabSortReverse = v);
                     b.toggle("  Hide Player Heads", () -> c.compactTabHideHeads, v -> c.compactTabHideHeads = v);
                     b.toggle("  Hide SkyBlock Level", () -> c.compactTabHideLevel, v -> c.compactTabHideLevel = v);
                     b.toggle("  Hide Emblems", () -> c.compactTabHideEmblems, v -> c.compactTabHideEmblems = v)
-                            .desc("Symbols behind the name. The ironman ♲ stays.");
+                            .desc("Symbols behind the name. The ironman ♲ stays");
                     b.toggle("  Hide Rank Color", () -> c.compactTabHideRankColor, v -> c.compactTabHideRankColor = v);
                     b.toggle("  Mark Party Members", () -> c.compactTabPartyIcon, v -> c.compactTabPartyIcon = v)
-                            .desc("Puts a blue P behind players in your party.");
+                            .desc("Puts a blue P behind players in your party");
                 });
     }
 

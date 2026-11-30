@@ -7,15 +7,19 @@ import com.teslamaps.features.croesus.PriceManager;
 import com.teslamaps.features.tracker.Tracker;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
+import com.teslamaps.utils.LoudSound;
 import com.teslamaps.utils.RepoCache;
 import com.teslamaps.utils.SkyblockItems;
 import com.teslamaps.utils.StringUtil;
 import com.teslamaps.utils.SkyblockUtils;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 
@@ -34,13 +38,14 @@ import java.util.regex.Pattern;
 
 public final class DragonProfitTracker {
 
-    private static final String REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/DragonProfitTrackerItems.json";
+    private static final String REPO = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/DragonProfitTrackerItems.json";
     private static final String[] TYPES = {"Protector", "Old", "Unstable", "Young", "Strong", "Wise", "Superior"};
     private static final Pattern SPAWN = Pattern.compile("^☬ The (\\w+) Dragon has spawned!$");
     private static final Pattern DOWN = Pattern.compile("^(\\w+) DRAGON DOWN!$");
     private static final Pattern TOP = Pattern.compile("^1st Damager - .+ - ([\\d,.]+)$");
     private static final Pattern POSITION = Pattern.compile("^Your Damage: ([\\d,.]+) (?:\\(NEW RECORD!\\) )?\\(Position #(\\d+)\\)$");
     private static final String EYES = "SUMMONING_EYE_PLACED";
+    private static final String AOTD = "ASPECT_OF_THE_DRAGON";
     private static final String UNKNOWN = "UNKNOWN";
 
     private static Tracker tracker;
@@ -76,7 +81,9 @@ public final class DragonProfitTracker {
             tracker.fixedValue(k, 0).name(k, "§e" + t + " Dragon Kills");
         }
         tracker.fixedValue(killKey(UNKNOWN), 0).name(killKey(UNKNOWN), "§eUnknown Dragon Kills");
-        hud = HudEditElement.of("dragonProfitTracker", "Dragon Profit Tracker").section("The End").ctx(HudEditElement.HudCtx.THE_END)
+        tracker.extra(v -> cfg().dragonProfitStreaks ? streakLines() : List.of());
+        migrateDropCounts();
+        hud =HudEditElement.of("dragonProfitTracker", "Dragon Profit Tracker").section("The End").ctx(HudEditElement.HudCtx.THE_END)
                 .enabled(() -> cfg().dragonProfitTracker)
                 .size(() -> Math.max(80, tracker.size(Minecraft.getInstance().font)[0]),
                         () -> Math.max(30, tracker.size(Minecraft.getInstance().font)[1]))
@@ -89,15 +96,77 @@ public final class DragonProfitTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Dragon Profit");
                     b.toggle("Dragon Profit Tracker", () -> c.dragonProfitTracker, v -> c.dragonProfitTracker = v)
-                            .desc("Dragon kills per type, your placed eyes as cost, loot from the drops plus fragments/pearls estimated from your weight. Shown in The End (/tmap gui).")
+                            .desc("Dragon kills, eye cost and loot with profit")
                             .tags("dragon", "summoning eye", "fragments", "weight", "profit");
                     b.toggle("  Count Leeched Dragons", () -> c.dragonProfitLeeched, v -> c.dragonProfitLeeched = v)
                             .desc("Also count dragons you placed no eye for");
                     b.toggle("  Profit Chat Message", () -> c.dragonProfitChat, v -> c.dragonProfitChat = v)
                             .desc("\"Profit for Dragon\" line after each kill, hover for the loot");
                     b.priceSource("  Price Source", () -> c.dragonProfitPriceSource, v -> c.dragonProfitPriceSource = v);
+                    b.toggle("  Drop Streaks", () -> c.dragonProfitStreaks, v -> c.dragonProfitStreaks = v)
+                            .desc("Last 3 dragons and kills since Superior / AOTD / pet")
+                            .tags("drags since", "pet", "aotd");
+                    b.toggle("  Drop Alert", () -> c.dragonDropAlert, v -> c.dragonDropAlert = v)
+                            .desc("\"DROP!\" title and sound when an Ender Dragon pet or AOTD drops for you");
+                    b.button("  Reset Drop Streaks", () -> {
+                        c.dragonTrackSinceSuperior = 0;
+                        c.dragonTrackSinceAotd = 0;
+                        c.dragonTrackSincePet = 0;
+                        c.dragonTrackLast.clear();
+                        TeslaMapsConfig.save();
+                    });
                     b.trackerButtons(tracker);
                 });
+    }
+
+    // old DragonFight drop HUD counters (config) -> tracker totals, once
+    private static void migrateDropCounts() {
+        TeslaMapsConfig c = cfg();
+        if (c.dragonLegendaryPets + c.dragonEpicPets + c.dragonAotds + c.dragonTrackEyes <= 0) return;
+        carry("ENDER_DRAGON;4", c.dragonLegendaryPets);
+        carry("ENDER_DRAGON;3", c.dragonEpicPets);
+        carry(AOTD, c.dragonAotds);
+        carry(EYES, c.dragonTrackEyes);
+        tracker.resetSession();
+        tracker.save();
+        c.dragonLegendaryPets = c.dragonEpicPets = c.dragonAotds = c.dragonTrackEyes = 0;
+        TeslaMapsConfig.save();
+    }
+
+    private static void carry(String key, int n) {
+        if (n > 0 && tracker.count(key, Tracker.View.TOTAL) == 0) tracker.edit(key, n);
+    }
+
+    private static List<String> streakLines() {
+        TeslaMapsConfig c = cfg();
+        StringBuilder last = new StringBuilder("§7Last: ");
+        if (c.dragonTrackLast.isEmpty()) last.append("§8-");
+        for (int i = 0; i < c.dragonTrackLast.size(); i++) {
+            if (i > 0) last.append("§7, ");
+            last.append("§e").append(c.dragonTrackLast.get(i));
+        }
+        return List.of(last.toString(),
+                "§eSince Superior§f: " + c.dragonTrackSinceSuperior,
+                "§6Since AOTD§f: " + c.dragonTrackSinceAotd,
+                "§dSince Pet§f: " + c.dragonTrackSincePet);
+    }
+
+    private static void countStreak(String t) {
+        TeslaMapsConfig c = cfg();
+        c.dragonTrackSinceSuperior = "Superior".equals(t) ? 0 : c.dragonTrackSinceSuperior + 1;
+        c.dragonTrackSinceAotd++;
+        c.dragonTrackSincePet++;
+        c.dragonTrackLast.add(0, t);
+        while (c.dragonTrackLast.size() > 3) c.dragonTrackLast.remove(c.dragonTrackLast.size() - 1);
+        TeslaMapsConfig.save();
+    }
+
+    private static void dropAlert(String key) {
+        Minecraft mc = Minecraft.getInstance();
+        mc.gui.hud.setTimes(5, 60, 20);
+        mc.gui.hud.setTitle(Component.literal("DROP!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        mc.gui.hud.setSubtitle(Component.literal(display(key) + " §7x" + tracker.count(key, Tracker.View.TOTAL)));
+        LoudSound.play(SoundEvents.PLAYER_LEVELUP, 1.0f, 0.5f);
     }
 
     private static String killKey(String t) {
@@ -137,8 +206,8 @@ public final class DragonProfitTracker {
     private static void onChat(String text) {
         if (!show) return;
         String t = StringUtil.stripTrim(text);
-        if (t.startsWith("☬ You placed a Summoning Eye!")) { eyes++; return; }
-        if (t.equals("You recovered a Summoning Eye!")) { eyes = Math.max(0, eyes - 1); return; }
+        if (t.startsWith("☬ You placed a Summoning Eye!") || t.startsWith("☬ You placed a powerful Summoning Eye!")) { eyes++; return; }
+        if (t.equals("You recovered a Summoning Eye!") || t.equals("You recovered a powerful Summoning Eye!")) { eyes = Math.max(0, eyes - 1); return; }
         Matcher m = SPAWN.matcher(t);
         if (m.matches()) {
             type = known(m.group(1));
@@ -166,6 +235,7 @@ public final class DragonProfitTracker {
         if (damage > 0 && (eyes > 0 || cfg().dragonProfitLeeched)) {
             tracker.add(killKey(dragon), 1);
             tracker.add("ESSENCE_DRAGON", dragon.equals("Superior") ? 10 : 5);
+            if (eyes > 0) countStreak(dragon);
             lootType = dragon;
             lootPlace = place;
             lootEyes = eyes;
@@ -213,18 +283,26 @@ public final class DragonProfitTracker {
                 try { amount = Integer.parseInt(StringUtil.stripTrim(raw.substring(x + 3))); } catch (NumberFormatException ignored) {}
                 nameRaw = raw.substring(0, x);
             }
-            String id = idFor(nameRaw);
+            String id = idFor(nameRaw, e.getCustomName());
             if (id == null || !w.containsKey(id)) continue;
             scanned.add(e.getUUID());
             loot.merge(id, amount, Integer::sum);
         }
     }
 
-    private static String idFor(String raw) {
-        String name = StringUtil.stripTrim(raw);
-        if (name.equals("Ender Dragon")) return raw.contains("§6") ? "ENDER_DRAGON;4" : "ENDER_DRAGON;3";
+    private static String idFor(String raw, Component comp) {
+        String name = StringUtil.stripTrim(raw).replaceFirst("^\\[Lvl \\d+] ", "");
+        if (name.equals("Ender Dragon")) return raw.contains("§6") || hasColor(comp, ChatFormatting.GOLD) ? "ENDER_DRAGON;4" : "ENDER_DRAGON;3";
         String id = PriceManager.idForName(name);
         return id != null ? id : SkyblockItems.idForName(name);
+    }
+
+    private static boolean hasColor(Component text, ChatFormatting target) {
+        TextColor want = TextColor.fromLegacyFormat(target);
+        if (want == null) return false;
+        if (want.equals(text.getStyle().getColor())) return true;
+        for (Component s : text.getSiblings()) if (hasColor(s, target)) return true;
+        return false;
     }
 
     private static void finishLoot() {
@@ -258,6 +336,14 @@ public final class DragonProfitTracker {
                         + com.teslamaps.utils.ItemPrice.format(values.getOrDefault(e.getKey(), 0.0))));
         double eyeCost = -tracker.value(EYES, lootEyes);
         total -= eyeCost;
+        TeslaMapsConfig c = cfg();
+        String pet = loot.containsKey("ENDER_DRAGON;4") ? "ENDER_DRAGON;4" : loot.containsKey("ENDER_DRAGON;3") ? "ENDER_DRAGON;3" : null;
+        if (pet != null) c.dragonTrackSincePet = 0;
+        if (loot.containsKey(AOTD)) c.dragonTrackSinceAotd = 0;
+        if (pet != null || loot.containsKey(AOTD)) {
+            TeslaMapsConfig.save();
+            if (c.dragonDropAlert) dropAlert(pet != null ? pet : AOTD);
+        }
         loot.clear();
 
         Minecraft mc = Minecraft.getInstance();

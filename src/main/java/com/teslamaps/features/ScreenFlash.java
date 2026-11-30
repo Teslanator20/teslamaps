@@ -23,7 +23,7 @@ public final class ScreenFlash {
                     TeslaMapsConfig c = cfg();
                     b.label("Screen Flash");
                     b.toggle("Screen Flash On Alerts", () -> c.screenFlash, v -> c.screenFlash = v)
-                            .desc("Flashes the whole screen in a colour on top of the title and sound of the alerts below");
+                            .desc("Full-screen color flash on the alerts below");
                     b.color("  Flash Color", () -> c.screenFlashColor, v -> c.screenFlashColor = v);
                     b.slider("  Duration (ms)", 100, 3000, () -> (float) c.screenFlashMs, v -> c.screenFlashMs = Math.round(v / 50f) * 50);
                     b.toggle("  Rare Sea Creature", () -> c.screenFlashRareCatch, v -> c.screenFlashRareCatch = v);

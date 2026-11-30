@@ -73,7 +73,7 @@ public final class DungeonSession {
                 .config(SECTION, b -> {
                     b.label("Dungeon Session");
                     b.toggle("Dungeon Session Counter", () -> cfg().dungeonSession, v -> cfg().dungeonSession = v)
-                            .desc("Runs per floor with average time, Cata XP and XP/h since the first run, move it in /tmap gui");
+                            .desc("Runs per floor with average time, Cata XP and XP/h");
                     b.toggle("  Run Overview In Chat", () -> cfg().dungeonSessionOverview, v -> cfg().dungeonSessionOverview = v)
                             .desc("One line after every run: floor, time, rank, session runs and XP/h");
                     b.toggle("  Fragment Counter", () -> cfg().dungeonSessionFrags, v -> cfg().dungeonSessionFrags = v)
@@ -203,9 +203,7 @@ public final class DungeonSession {
     }
 
     private static String big(double v) {
-        if (v >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", v / 1_000_000);
-        if (v >= 1_000) return String.format(Locale.ROOT, "%.0fk", v / 1_000);
-        return String.valueOf((long) v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker d) {

@@ -31,7 +31,7 @@ public final class TeslaUserLabels {
                 .config("Render", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("TeslaMaps User Labels", () -> c.teslaUserLabels, v -> c.teslaUserLabels = v)
-                            .desc("A small \"TeslaMaps\" label above other players who use TeslaMaps (known through the cape server)");
+                            .desc("TeslaMaps label above other TeslaMaps users");
                     b.color("  Label Color", () -> c.teslaUserLabelColor, v -> c.teslaUserLabelColor = v);
                 });
     }

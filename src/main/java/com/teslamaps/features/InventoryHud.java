@@ -35,7 +35,7 @@ public final class InventoryHud {
                     TeslaMapsConfig c = cfg();
                     b.label("Inventory HUD");
                     b.toggle("Inventory HUD", () -> c.inventoryHud, v -> c.inventoryHud = v)
-                            .desc("Your 27 main inventory slots as a 9x3 panel on the HUD. Position in /tmap gui.")
+                            .desc("Your inventory as a 9x3 panel on the HUD (/tmap gui)")
                             .tags("inventory", "hud");
                     b.toggle("  Show Armor", () -> c.inventoryHudArmor, v -> c.inventoryHudArmor = v)
                             .desc("Worn armor as a column left of the grid");

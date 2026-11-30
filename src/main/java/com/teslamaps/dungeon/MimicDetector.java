@@ -234,9 +234,17 @@ public class MimicDetector {
         trappedChestPositions.clear();
         TeslaMaps.debug("[MimicDetector] Mimic killed!");
 
-        DungeonScore.onMimicKilled();
-
         sendMimicDeadMessage();
+    }
+
+    public static void markKilledSilently() {
+        mimicKilled = true;
+        mimicRooms.clear();
+        trappedChestPositions.clear();
+    }
+
+    public static void resetKilled() {
+        mimicKilled = false;
     }
 
     public static void onChatMessage(String message) {
@@ -247,12 +255,9 @@ public class MimicDetector {
             setMimicKilled();
             return;
         }
-        if (DungeonScore.MIMIC_PATTERN.matcher(clean).matches()) {
+        if (DungeonScore.floorHasMimics() && DungeonScore.MIMIC_PATTERN.matcher(clean).matches()) {
             TeslaMaps.debug("[MimicDetector] Detected mimic dead message from chat: {}", clean);
-            mimicKilled = true;
-            mimicRooms.clear();
-            trappedChestPositions.clear();
-            DungeonScore.onMimicKilled();
+            markKilledSilently();
         }
     }
 

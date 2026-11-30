@@ -86,7 +86,7 @@ public final class ValuableDropWarning {
         if (mc.player == null) return;
         String name = SkyblockItems.coloredName(id);
         if (name == null || name.isEmpty()) name = id;
-        String what = (amount > 1 ? "§7" + amount + "x " : "") + name;
+        String what = (amount > 1 ? "§7" + com.teslamaps.utils.ItemPrice.full(amount) + "x " : "") + name;
         if (value >= chat) {
             mc.player.sendSystemMessage(Component.literal("§6[TeslaMaps] §eValuable drop: " + what
                     + " §7(§6" + ItemPrice.format(value) + "§7)"));

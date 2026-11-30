@@ -36,7 +36,7 @@ public final class JerryHighlight {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Highlight Jerries", () -> c.highlightJerries, v -> c.highlightJerries = v)
-                            .desc("Jerrys from the Jerrypocalypse perk glow in their color: Green, Blue, Purple or Golden.")
+                            .desc("Jerrypocalypse Jerrys glow in their color")
                             .tags("jerry", "jerrypocalypse", "golden", "mayor");
                     b.toggle("  Line To Jerries", () -> c.jerryLines, v -> c.jerryLines = v);
                 });

@@ -63,7 +63,7 @@ public class FairySouls {
                     TeslaMapsConfig c = b.config();
                     b.label("Fairy Souls");
                     b.toggle("Fairy Soul Waypoints", () -> c.fairySouls, v -> c.fairySouls = v)
-                            .desc("Boxes on every fairy soul of the island (NEU repo). Picked souls are remembered per profile. /tmap fairysouls found|missing marks the whole island.");
+                            .desc("Boxes on unfound fairy souls, /tmap fairysouls found|missing");
                     b.toggle("  Show Found Souls", () -> c.fairySoulsShowFound, v -> c.fairySoulsShowFound = v);
                     b.toggle("  Only Nearby (50 blocks)", () -> c.fairySoulsNearby, v -> c.fairySoulsNearby = v);
                     b.color("  Missing Color", () -> c.colorFairySoulMissing, v -> c.colorFairySoulMissing = v);

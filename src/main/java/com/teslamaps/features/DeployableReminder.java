@@ -56,7 +56,7 @@ public final class DeployableReminder {
 
     private static void onChat(String raw) {
         if (!cfg().deployableReminderTrophy || !SkyblockUtils.isInArea("Crimson Isle")) return;
-        if (!StringUtil.stripTrim(raw).startsWith("TROPHY FISH!")) return;
+        if (!StringUtil.stripTrim(raw).contains("TROPHY FISH!")) return;
         if (!Deployables.anyActive(Deployables.Type.UMBERELLA)) warn("Place Down Umberella!");
     }
 

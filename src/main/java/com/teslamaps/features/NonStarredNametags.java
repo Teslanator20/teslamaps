@@ -28,7 +28,14 @@ public class NonStarredNametags {
             "Prince Alexander", "Prince Bernhard", "Prince Christian", "Prince Friedrich",
             "Prince Marius", "Prince Nicholas", "Prince Pieter", "Prince Valentin",
             "Blaze", "King Midas", "Deathmite",
-            "Akia", "Ilene", "Kari", "Lelani", "Steve", "Synestra", "Tyene", "Ussaea", "Yve", "Zana", "Trisha", "Nymira");
+            "Akia", "Ilene", "Kari", "Lelani", "Steve", "Synestra", "Tyene", "Ussaea", "Yve", "Zana", "Trisha", "Nymira",
+            "Aliya", "Genevieve", "Mari", "Desini",
+            "hypixel", "sfarnham", "aPunch", "Jayavarmen", "Don Pireso", "codename_B", "WilliamTiger", "TheMGRF",
+            "Ob111", "Sylent", "Bloozing", "Nitroholic", "Minikloon", "Relenter", "Externalizable", "Plancke",
+            "ChiLynn", "skyerzz", "Magicboys", "Cecer", "Likaos", "Linfoot", "Dctr", "_onah", "falloutowns",
+            "LadyBleu", "Revengeee", "Bembo", "flameboy101", "JamieTheGeek", "Judg3", "Rezzus", "AgentK",
+            "Thorlon", "Vinny", "fudgiethewhale", "DistrictGecko", "Dueces", "Cheesey", "BlocksKey", "DEADORKAI",
+            "Plummel", "AdamWho", "Winghide", "MistressEldrid");
 
     private static final IntOpenHashSet hidden = new IntOpenHashSet();
     private static int ticks;

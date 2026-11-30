@@ -186,8 +186,7 @@ public class StorageOverlay {
         }
         int panelW = contentW + pad * 2;
         int x = 4, y = HEADER_PX + 4;
-        ctx.fill(x, y, x + panelW, y + lines.size() * 10 + pad * 2, 0xF0141118);
-        ctx.fill(x, y, x + panelW, y + 1, 0xFF6A4AC0);
+        card(ctx, x, y, panelW, lines.size() * 10 + pad * 2, 5f, C_BG, C_BORDER);
         int ly = y + pad;
         for (String[] l : lines) {
             if (l == null) { ly += 6; continue; }
@@ -213,13 +212,33 @@ public class StorageOverlay {
     private static final net.minecraft.resources.Identifier FIRST =
             net.minecraft.resources.Identifier.fromNamespaceAndPath("teslamaps", "storage_first");
 
+    private static long lastClickMs;
+    private static int lastClickButton = -1;
+
+    private static final int C_BG = 0xF018181B, C_BORDER = 0xFF3D3D3D, C_CARD = 0xFF232323, C_CARD_EDGE = 0xFF313131,
+            C_CARD_HOT = 0xFF4B4B4B, C_CELL = 0xFF1E1E1E, C_LINE = 0xFF383838, C_FIELD = 0xFF121215;
+
+    private static void card(GuiGraphicsExtractor ctx, float x, float y, float w, float h, float r, int fill, int edge) {
+        com.teslamaps.render.gui.TeslaGui.roundedRect(ctx, x, y, w, h, r, fill);
+        com.teslamaps.render.gui.TeslaGui.roundedOutline(ctx, x + 0.5f, y + 0.5f, w - 1, h - 1, r, 1f, edge);
+    }
+
+    private static void cell(GuiGraphicsExtractor ctx, int gx, int gy, int fill) {
+        ctx.fill(gx - 1, gy - 1, gx + 18, gy + 18, C_LINE);
+        ctx.fill(gx, gy, gx + 17, gy + 17, fill);
+    }
+
     // other mods' allow* listeners (SkyBlock Item List) would eat clicks meant for the overlay
     private static void claimInput(net.minecraft.client.gui.screens.Screen screen) {
         var click = net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseClick(screen);
         click.addPhaseOrdering(FIRST, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
         click.register(FIRST, (s, event) -> {
             if (!active()) return true;
-            s.mouseClicked(event, false);
+            long now = System.currentTimeMillis();
+            boolean dbl = event.button() == lastClickButton && now - lastClickMs < 250;
+            lastClickMs = now;
+            lastClickButton = event.button();
+            s.mouseClicked(event, dbl);
             return false;
         });
         var scroll = net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents.allowMouseScroll(screen);
@@ -271,13 +290,20 @@ public class StorageOverlay {
                 && (t.startsWith("Placing backpack") || t.startsWith("Removed backpack"))) vanillaNext = true;
     }
 
+    /** A storage menu the overlay takes over, whether or not it is drawn right now. */
+    public static boolean isStorage(AbstractContainerScreen<?> cs) {
+        if (!TeslaMapsConfig.get().customStorageOverlay) return false;
+        String t = strip(cs.getTitle().getString());
+        return t.equals("Storage") || BackpackPreview.keyFromTitle(t) != null;
+    }
+
     public static boolean active() {
         if (!TeslaMapsConfig.get().customStorageOverlay) return false;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return false;
         if (vanillaScreen.get() == cs) return false;
         String t = strip(cs.getTitle().getString());
-        if (!t.equals("Storage") && BackpackPreview.keyFromTitle(t) == null) return false;
+        if (!t.equals("Storage") && BackpackPreview.keyFromTitle(t) == null || BackpackPreview.inRift()) return false;
         if (vanillaNext && cs != lastScreen.get()) {
             vanillaNext = false;
             vanillaScreen = new java.lang.ref.WeakReference<>(cs);
@@ -469,13 +495,13 @@ public class StorageOverlay {
         int sw = mc.gui.screen().width, sh = mc.gui.screen().height;
         layout(sw, sh);
         AbstractContainerMenu menu = mc.player != null ? mc.player.containerMenu : null;
-        ctx.fill(0, 0, sw, sh, 0xE8101010);
+        ctx.fill(0, 0, sw, sh, 0xFA0B0B0D);
         List<Box> vis = visible();
         Lay L = lay(vis);
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         boolean showNames = cfg.storageShowNames;
         boolean vanillaTex = cfg.storageVanillaTextures;
-        ctx.text(mc.font, "§6§lStorage §7(" + vis.size() + ")", 8, 6, 0xFFFFFFFF);
+        ctx.text(mc.font, "§f§lStorage §8" + vis.size() + " pages", 8, 6, 0xFFFFFFFF);
         drawButton(ctx, mc, sw - 96, 6, 88, "Vanilla View", 0xFFFF453A, true);
         if (cfg.storageQuickButtons) {
             int qx = sw - 100;
@@ -545,21 +571,15 @@ public class StorageOverlay {
                 chestPanel(ctx, bx, by, BOX_W, bh);
                 if (hoverBox) ctx.fill(bx, by, bx + BOX_W, by + bh, 0x20FFFFFF);
             } else {
-                ctx.fill(bx, by, bx + BOX_W, by + bh, hoverBox ? 0xFF2A2A2A : 0xF01E1E1E);
+                card(ctx, bx, by, BOX_W, bh, 3f, C_CARD, hoverBox ? C_CARD_HOT : C_CARD_EDGE);
             }
             if (isLive) {
                 int c = b.ender ? 0xFF55FFFF : 0xFFFFAA00;
-                ctx.fill(bx - 1, by - 1, bx + BOX_W + 1, by + 1, c);
-                ctx.fill(bx - 1, by + bh - 1, bx + BOX_W + 1, by + bh + 1, c);
-                ctx.fill(bx - 1, by - 1, bx + 1, by + bh + 1, c);
-                ctx.fill(bx + BOX_W - 1, by - 1, bx + BOX_W + 1, by + bh + 1, c);
+                com.teslamaps.render.gui.TeslaGui.roundedOutline(ctx, bx - 0.5f, by - 0.5f, BOX_W + 1, bh + 1, 3.5f, 1.5f, c);
             }
             if (selectedGi >= 0 && !isLive && globalIndex(b.key) == selectedGi) {
                 int c = 0xFFFFFFFF;
-                ctx.fill(bx - 1, by - 1, bx + BOX_W + 1, by + 1, c);
-                ctx.fill(bx - 1, by + bh - 1, bx + BOX_W + 1, by + bh + 1, c);
-                ctx.fill(bx - 1, by - 1, bx + 1, by + bh + 1, c);
-                ctx.fill(bx + BOX_W - 1, by - 1, bx + BOX_W + 1, by + bh + 1, c);
+                com.teslamaps.render.gui.TeslaGui.roundedOutline(ctx, bx - 0.5f, by - 0.5f, BOX_W + 1, bh + 1, 3.5f, 1.5f, c);
             }
             if (showNames) {
                 String title = b.key.equals(rename) ? "§e" + renameText + "_" : pageName(b.key, b.label);
@@ -575,14 +595,14 @@ public class StorageOverlay {
             }
             int gx0 = bx + 4, gy0 = by + topPad();
             if (size <= 0 && !isLive) ctx.text(mc.font, "§8not opened yet", gx0 + 2, gy0 + 4, 0xFFFFFFFF);
-            int emptyCol = searching ? 0xFF252525 : 0xFF555555;
+            int emptyCol = searching ? 0xFF161616 : C_CELL;
             for (int s = 0; s < size; s++) {
                 int gx = gx0 + (s % GRID_COLS) * CELL, gy = gy0 + (s / GRID_COLS) * CELL;
                 if (vanillaTex) {
                     ctx.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, CHEST_TEX, gx - 1, gy - 1, 7, 17, 18, 18, 256, 256);
                     if (searching) ctx.fill(gx, gy, gx + 16, gy + 16, 0x80000000);
                 } else {
-                    ctx.fill(gx, gy, gx + 16, gy + 16, emptyCol);
+                    cell(ctx, gx, gy, emptyCol);
                 }
             }
             if (isLive) for (Map.Entry<Integer, ItemStack> e : dragTop.entrySet()) {
@@ -600,7 +620,7 @@ public class StorageOverlay {
                     if (pv != null) st = pv;
                 }
                 boolean match = !searching || matches(st, search);
-                if (searching && match) ctx.fill(gx, gy, gx + 16, gy + 16, 0xFF2E8B2E); // bright green bg = hit
+                if (searching && match) ctx.fill(gx, gy, gx + 16, gy + 16, 0x9033C9C0);
                 SearchHighlight.drawAt(ctx, gx, gy, st);
                 com.teslamaps.features.RarityBackground.draw(ctx, gx, gy, st);
                 ctx.item(st, gx, gy);
@@ -648,25 +668,20 @@ public class StorageOverlay {
                 }
             }
             int thumbY = trackTop + (int) ((trackH - thumbH) * (scroll / maxScroll));
-            ctx.fill(trackX, trackTop, trackX + trackW, trackTop + trackH, 0x80000000);
+            com.teslamaps.render.gui.TeslaGui.roundedRect(ctx, trackX + 2, trackTop, 6, trackH, 3f, 0xB41F1F1F);
             boolean hoverBar = mouseX >= trackX && mouseX <= trackX + trackW && mouseY >= trackTop && mouseY <= trackTop + trackH;
-            ctx.fill(trackX + 1, thumbY, trackX + trackW - 1, thumbY + thumbH, (hoverBar || scrollDragging) ? 0xFFE0E0E0 : 0xFFAAAAAA);
+            com.teslamaps.render.gui.TeslaGui.roundedRect(ctx, trackX + 2, thumbY, 6, thumbH, 3f, (hoverBar || scrollDragging) ? 0xFFE0E0E0 : 0xFF797979);
         } else scrollDragging = false;
 
         if (menu != null) {
             pose.pushMatrix();
             pose.scale(iscl(), iscl());
             int px0 = invX() - 5, py0 = mainY() - 13, px1 = invX() + 9 * 18 + 5, py1 = hotbarY() + 18 + 5;
-            ctx.fill(px0, py0, px1, py1, 0xFF1A1A1A);
-            ctx.fill(px0, py0, px1, py0 + 1, 0xFF3A3A3A);
-            ctx.fill(px0, py1 - 1, px1, py1, 0xFF000000);
+            card(ctx, px0, py0, px1 - px0, py1 - py0, 5f, C_CARD, C_BORDER);
             for (Slot s : menu.slots) {
                 if (!(s.container instanceof Inventory)) continue;
                 int[] p = invSlotPos(s.getContainerSlot());
-                ctx.fill(p[0] - 1, p[1] - 1, p[0] + 17, p[1] + 17, 0xFF373737);
-                ctx.fill(p[0] - 1, p[1] - 1, p[0] + 16, p[1], 0xFF8B8B8B);
-                ctx.fill(p[0] - 1, p[1] - 1, p[0], p[1] + 16, 0xFF8B8B8B);
-                ctx.fill(p[0], p[1], p[0] + 16, p[1] + 16, 0xFF565656);
+                cell(ctx, p[0], p[1], C_CELL);
                 ItemStack pv = dragInv.get(s.getContainerSlot());
                 if (pv != null) ctx.fill(p[0], p[1], p[0] + 16, p[1] + 16, 0x80FFFFFF);
                 ItemStack shown = pv != null ? pv : s.getItem();
@@ -694,12 +709,7 @@ public class StorageOverlay {
         }
 
         int[] sb = sbRect();
-        ctx.fill(sb[0], sb[1], sb[0] + sb[2], sb[1] + sb[3], 0xFF202020);
-        int sbc = searchFocused ? 0xFFFFD040 : 0xFF606060;
-        ctx.fill(sb[0], sb[1], sb[0] + sb[2], sb[1] + 1, sbc);
-        ctx.fill(sb[0], sb[1] + sb[3] - 1, sb[0] + sb[2], sb[1] + sb[3], sbc);
-        ctx.fill(sb[0], sb[1], sb[0] + 1, sb[1] + sb[3], sbc);
-        ctx.fill(sb[0] + sb[2] - 1, sb[1], sb[0] + sb[2], sb[1] + sb[3], sbc);
+        card(ctx, sb[0], sb[1], sb[2], sb[3], 4f, C_FIELD, searchFocused ? 0xFFFFD040 : C_LINE);
         ctx.text(mc.font, search.isEmpty() ? (searchFocused ? "§7type to search… (name + tooltip)" : "§8click to search")
                 : "§f" + search + (searchFocused ? "§e_" : ""), sb[0] + 4, sb[1] + 3, 0xFFFFFFFF);
 
@@ -760,8 +770,7 @@ public class StorageOverlay {
         int[] r = resultsRect(mc.gui.screen().width, wallBottom);
         int rows = Math.max(1, (r[3] - 16) / RES_ROW);
         hitScroll = Math.max(0, Math.min(hitScroll, Math.max(0, hits.size() - rows)));
-        ctx.fill(r[0], r[1], r[0] + r[2], r[1] + r[3], 0xF0141118);
-        ctx.fill(r[0], r[1], r[0] + r[2], r[1] + 1, 0xFF30FF30);
+        card(ctx, r[0], r[1], r[2], r[3], 5f, C_BG, C_BORDER);
         ctx.text(mc.font, "§a" + hits.size() + " results", r[0] + 4, r[1] + 4, 0xFFFFFFFF);
         ItemStack hover = null;
         for (int i = 0; i < rows && hitScroll + i < hits.size(); i++) {
@@ -835,7 +844,7 @@ public class StorageOverlay {
         var pose = ctx.pose();
         pose.pushMatrix();
         pose.scale(iscl(), iscl());
-        ctx.fill(sx - 3, sy - 3, sx + SEL_COLS * SEL_CELL + 3, sy + 3 * SEL_CELL + 3, 0xF01A1A1A);
+        card(ctx, sx - 4, sy - 4, SEL_COLS * SEL_CELL + 6, 3 * SEL_CELL + 6, 5f, C_CARD, C_BORDER);
         String hover = null;
         int box = SEL_CELL - 2; // slot face size
         for (int i = 0; i < 27; i++) {
@@ -845,9 +854,9 @@ public class StorageOverlay {
             int[] p = selIconPos(i);
             boolean isLive = key.equals(live);
             boolean hovered = vmx >= p[0] && vmx < p[0] + box && vmy >= p[1] && vmy < p[1] + box && known;
-            int border = isLive ? (i < 9 ? 0xFF55FFFF : 0xFFFFAA00) : hovered ? 0xFFFFFFFF : 0xFF373737;
-            ctx.fill(p[0] - 1, p[1] - 1, p[0] + box + 1, p[1] + box + 1, border);
-            ctx.fill(p[0], p[1], p[0] + box, p[1] + box, hovered ? 0xFF6E6E6E : 0xFF565656);
+            int border = isLive ? (i < 9 ? 0xFF55FFFF : 0xFFFFAA00) : hovered ? 0xFFFFFFFF : C_LINE;
+            com.teslamaps.render.gui.TeslaGui.roundedRect(ctx, p[0] - 1, p[1] - 1, box + 2, box + 2, 3f, border);
+            com.teslamaps.render.gui.TeslaGui.roundedRect(ctx, p[0], p[1], box, box, 2.5f, hovered ? 0xFF34343A : C_CELL);
             if (SearchHighlight.pageHit(key))
                 ctx.fill(p[0], p[1], p[0] + box, p[1] + box, TeslaMapsConfig.parseColor(TeslaMapsConfig.get().colorSearchHighlight));
             ItemStack icon = StorageCache.icon(key);
@@ -875,18 +884,16 @@ public class StorageOverlay {
         if (px + w > mc.gui.screen().width) px = mx - w - 12;
         if (py + h > mc.gui.screen().height) py = mc.gui.screen().height - h;
         if (py < 0) py = 0;
-        ctx.fill(px, py, px + w, py + h, 0xF0202020);
-        ctx.fill(px, py, px + w, py + 1, 0xFF7755FF);
-        ctx.fill(px, py + h - 1, px + w, py + h, 0xFF7755FF);
+        card(ctx, px - 1, py - 1, w + 2, h + 2, 5f, C_BG, C_BORDER);
         String custom = TeslaMapsConfig.get().storagePageNames.get(key);
         if (custom != null && !custom.isEmpty()) {
             int tw = mc.font.width(custom.replace('&', '§')) + 6;
-            ctx.fill(px, py - 12, px + tw, py, 0xF0202020);
-            ctx.text(mc.font, custom.replace('&', '§'), px + 3, py - 10, 0xFFFFFFFF);
+            card(ctx, px - 1, py - 14, tw + 2, 13, 4f, C_BG, C_BORDER);
+            ctx.text(mc.font, custom.replace('&', '§'), px + 2, py - 11, 0xFFFFFFFF);
         }
         for (int s = 0; s < size; s++) {
             int gx = px + 4 + (s % cols) * cell, gy = py + 4 + (s / cols) * cell;
-            ctx.fill(gx, gy, gx + 16, gy + 16, 0xFF555555);
+            cell(ctx, gx, gy, C_CELL);
         }
         for (Map.Entry<Integer, ItemStack> e : items.entrySet()) {
             int gx = px + 4 + (e.getKey() % cols) * cell, gy = py + 4 + (e.getKey() / cols) * cell;

@@ -29,7 +29,8 @@ import java.util.regex.Pattern;
 public final class MythologicalTracker {
 
     private static final Pattern MOB = Pattern.compile(
-            "^(?:Oh|Uh oh|Yikes|Oi|Good Grief|Danger|Woah)! You dug out (?:an? )?(?<mob>[\\w ]+)!$");
+            "^(?:[A-Za-z][A-Za-z ]*! )?You dug out (?:an? )?(?<mob>[\\w ]+)!$");
+    private static final String[] PREFIXES = {"Empyrean ", "Exalted ", "Runic ", "Venerable ", "Stalwart ", "Blessed "};
     private static final Pattern DROP = Pattern.compile(
             "^(?:[A-Z]+ )?RARE DROP! (?:You dug out an? )?(?<drop>.+?)(?: \\(\\+(?<mf>[\\d,]+)% ✯ Magic Find\\))?!?$");
     private static final Pattern COINS = Pattern.compile("^Wow! You dug out (?<coins>[\\d,]+) coins!$");
@@ -110,17 +111,15 @@ public final class MythologicalTracker {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mythological Tracker", () -> c.mythoTracker, v -> c.mythoTracker = v)
-                            .desc("Burrows dug, every mythological creature, drops, coins and profit per hour. "
-                                    + "Shown with a spade in hand or while digging in the Hub. Move it in /tmap gui.")
+                            .desc("Burrows, creatures, drops and profit per hour")
                             .tags("diana", "mythological", "burrow", "inquisitor", "chimera", "griffin", "tracker");
                     b.toggle("  Always Show", () -> c.mythoTrackerAlways, v -> c.mythoTrackerAlways = v);
                     b.toggle("  Since Counters", () -> c.mythoTrackerSince, v -> c.mythoTrackerSince = v)
-                            .desc("Mobs since the last Inquisitor, Inquisitors since the last Chimera, ...");
+                            .desc("Mobs since the last Inquisitor, Inquisitors since Chimera");
                     b.toggle("  Hide Dig Messages", () -> c.mythoHideChat, v -> c.mythoHideChat = v)
-                            .desc("Hides the burrow, coin and creature dug-out lines once they are counted");
+                            .desc("Hides burrow, coin and creature chat lines");
                     b.toggle("  Party Commands", () -> c.mythoPartyCommands, v -> c.mythoPartyCommands = v)
-                            .desc("Answers !inq !chim !king !manti !stick !relic !wool !food !burrows !mobs !coins !feathers "
-                                    + "!since <x> !profit !playtime !mf in party chat (2 s cooldown)");
+                            .desc("Answers !inq, !chim, !profit and more in party chat");
                     b.priceSource("  Price Source", () -> c.mythoTrackerPriceSource, v -> c.mythoTrackerPriceSource = v);
                     b.trackerButtons(tracker);
                     b.button("  Reset Since Counters", () -> {
@@ -135,7 +134,7 @@ public final class MythologicalTracker {
         long mobs = totalMobs(v);
         if (mobs > 0) {
             long inq = tracker.count(mobKey("Minos Inquisitor"), v);
-            out.add("§7Mobs: §e" + mobs + (inq > 0 ? String.format(Locale.ROOT, " §7(Inquisitor %.2f%%)", inq * 100.0 / mobs) : ""));
+            out.add("§7Mobs: §e" + ItemPrice.full(mobs) + (inq > 0 ? String.format(Locale.ROOT, " §7(Inquisitor %.2f%%)", inq * 100.0 / mobs) : ""));
         }
         if (cfg().mythoTrackerSince) {
             Map<String, Long> since = cfg().mythoSince;
@@ -176,10 +175,8 @@ public final class MythologicalTracker {
             active();
             return;
         }
-        m = MOB.matcher(t);
-        if (m.matches()) {
-            String mob = canonical(m.group("mob").trim());
-            if (mob == null) return;
+        String mob = dugMob(t);
+        if (mob != null) {
             tracker.add(mobKey(mob), 1);
             bumpSince(mob);
             active();
@@ -204,7 +201,13 @@ public final class MythologicalTracker {
         active();
     }
 
+    private static String dugMob(String t) {
+        Matcher m = MOB.matcher(t);
+        return m.matches() ? canonical(m.group("mob").trim()) : null;
+    }
+
     private static String canonical(String mob) {
+        for (String p : PREFIXES) if (mob.startsWith(p)) mob = mob.substring(p.length());
         if (mob.equals("Siamese Lynx") || mob.equals("Bagheera") || mob.equals("Azrael")) return "Siamese Lynxes";
         for (String m : MOBS) if (m.equals(mob)) return m;
         return null;
@@ -246,7 +249,7 @@ public final class MythologicalTracker {
         return t.startsWith("You dug out a Griffin Burrow!") || t.startsWith("You finished the Griffin burrow chain!")
                 || t.startsWith("Wow! You dug out ") && t.endsWith(" coins!")
                 || t.equals("Follow the arrows to find the treasure!")
-                || MOB.matcher(t).matches();
+                || dugMob(t) != null;
     }
 
     // --- party commands ---
@@ -280,10 +283,10 @@ public final class MythologicalTracker {
             case "!stinger" -> rate("Stingers", tracker.count("FATEFUL_STINGER", v), tracker.count(mobKey("Manticore"), v));
             case "!wool", "!wools" -> rate("Wool", tracker.count("SHIMMERING_WOOL", v), tracker.count(mobKey("King Minos"), v));
             case "!food", "!brainfood" -> rate("Brain Food", tracker.count("BRAIN_FOOD", v), tracker.count(mobKey("Sphinx"), v));
-            case "!feathers", "!feather" -> "Feathers: " + tracker.count("GRIFFIN_FEATHER", v);
+            case "!feathers", "!feather" -> "Feathers: " + com.teslamaps.utils.ItemPrice.full(tracker.count("GRIFFIN_FEATHER", v));
             case "!coins", "!coin" -> "Coins: " + String.format(Locale.ROOT, "%,d", tracker.count(Tracker.COINS, v));
-            case "!burrows", "!burrow" -> "Burrows: " + tracker.count(BURROWS, v);
-            case "!mobs", "!mob" -> "Mobs: " + mobs;
+            case "!burrows", "!burrow" -> "Burrows: " + com.teslamaps.utils.ItemPrice.full(tracker.count(BURROWS, v));
+            case "!mobs", "!mob" -> "Mobs: " + com.teslamaps.utils.ItemPrice.full(mobs);
             case "!since" -> since(parts.length > 1 ? parts[1] : "inq");
             case "!profit", "!profits" -> "Profit: " + ItemPrice.format(tracker.profit(Tracker.View.SESSION))
                     + " (" + ItemPrice.format(tracker.perHour()) + "/h)";
@@ -294,7 +297,7 @@ public final class MythologicalTracker {
     }
 
     private static String rate(String label, long n, long of) {
-        return label + ": " + n + (of > 0 ? String.format(Locale.ROOT, " (%.2f%%)", n * 100.0 / of) : "");
+        return label + ": " + com.teslamaps.utils.ItemPrice.full(n) + (of > 0 ? String.format(Locale.ROOT, " (%.2f%%)", n * 100.0 / of) : "");
     }
 
     private static String since(String arg) {

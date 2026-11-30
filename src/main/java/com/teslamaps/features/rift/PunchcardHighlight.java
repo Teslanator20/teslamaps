@@ -53,13 +53,13 @@ public final class PunchcardHighlight {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Punchcard Highlight", () -> c.punchcardHighlight, v -> c.punchcardHighlight = v)
-                            .desc("Rift: players you have not punched yet with the Punchcard Artifact glow. "
-                                    + "Stops at 20 punches. The list resets when you join another Rift server.")
+                            .desc("Glows players you have not punched yet. "
+                                    + "Stops at 20")
                             .tags("punchcard", "artifact", "rift", "punch", "players").legit();
                     b.toggle("  Reverse (Only Punched)", () -> c.punchcardReverse, v -> c.punchcardReverse = v);
                     b.color("  Color", () -> c.punchcardColor, v -> c.punchcardColor = v);
                     b.toggle("  Overlay", () -> c.punchcardOverlay, v -> c.punchcardOverlay = v)
-                            .desc("Punched count x/20. Move it in /tmap gui.");
+                            .desc("Punched count x/20. Move it in /tmap gui");
                     b.toggle("  Compact Overlay", () -> c.punchcardCompact, v -> c.punchcardCompact = v);
                     b.toggle("  Show Remaining", () -> c.punchcardCountdown, v -> c.punchcardCountdown = v);
                     b.button("  Reset Punched List", PunchcardHighlight::reset);

@@ -31,12 +31,12 @@ public final class WitherCloakShields {
                     TeslaMapsConfig c = cfg();
                     b.label("Wither Cloak");
                     b.dropdown("Wither Cloak Creepers", MODES, () -> c.witherCloakCreepers, v -> c.witherCloakCreepers = v)
-                            .desc("Hide = the Creeper Veil creepers are not drawn (they still block clicks). Shields = rotating shields you can see through instead.");
+                            .desc("Hide the creepers or show see-through shields");
                     b.slider("  Shield Count", 1f, 20f, () -> c.witherCloakCount, v -> c.witherCloakCount = v, 0);
                     b.slider("  Rotation Speed", -360f, 360f, () -> c.witherCloakSpeed, v -> c.witherCloakSpeed = v, 0);
                     b.slider("  Distance", 0.5f, 3f, () -> c.witherCloakDistance, v -> c.witherCloakDistance = v, 1);
                     b.color("  Shield Color", () -> c.witherCloakColor, v -> c.witherCloakColor = v)
-                            .desc("Alpha sets the transparency.");
+                            .desc("Alpha sets the transparency");
                 });
     }
 

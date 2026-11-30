@@ -30,7 +30,7 @@ public class SbRepo {
     private static final String NEU =
             "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/%s.json";
     private static final String SH =
-            "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/%s.json";
+            "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/%s.json";
 
     public record Reforge(String stoneId, String name, Map<String, Long> costs) {}
     public record EssenceTier(int essenceAmount, String essenceType, long coins, Map<String, Integer> items) {}
@@ -267,8 +267,14 @@ public class SbRepo {
         }
     }
 
+    private static volatile JsonObject enchantsJson;
+
+    /** SkyHanni Enchants.json as fetched (NORMAL / ULTIMATE / STACKING), null until loaded. */
+    public static JsonObject enchantsJson() { return enchantsJson; }
+
     private static void loadEnchants() throws Exception {
         JsonObject root = fetch(String.format(SH, "Enchants"));
+        enchantsJson = root;
         readEnchantGroup(root, "NORMAL", false);
         readEnchantGroup(root, "ULTIMATE", true);
         readEnchantGroup(root, "STACKING", false);

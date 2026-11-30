@@ -56,11 +56,13 @@ public final class CustomTodos {
                     TeslaMapsConfig c = b.config();
                     b.label("Custom Todos");
                     b.toggle("Custom Todos", () -> c.customTodos, v -> c.customTodos = v)
-                            .desc("Your own timers: a chat line you pick starts a countdown until the todo is ready again (/tmap gui)");
+                            .desc("Your own timers, started by chat lines or /tmap remind")
+                            .tags("reminder", "remind", "todo", "timer");
                     b.button("  Edit Todos", () -> Minecraft.getInstance().gui.setScreen(
                             new com.teslamaps.screen.CustomTodoScreen(Minecraft.getInstance().gui.screen())));
                     b.toggle("  Sound When Ready", () -> c.customTodoSound, v -> c.customTodoSound = v);
                     b.toggle("  Only Show Ready", () -> c.customTodoOnlyReady, v -> c.customTodoOnlyReady = v);
+                    Reminders.config(b, c);
                 });
     }
 
@@ -107,6 +109,7 @@ public final class CustomTodos {
     }
 
     private static void tick() {
+        Reminders.tick();
         if (++ticks % 10 != 0) return;
         TeslaMapsConfig c = cfg();
         long now = System.currentTimeMillis();
@@ -130,6 +133,10 @@ public final class CustomTodos {
             w = Math.max(w, mc.font.width(s));
         }
         if (ping && c.customTodoSound) LoudSound.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1f, 1.5f);
+        for (String s : Reminders.hudLines()) {
+            out.add(s);
+            w = Math.max(w, mc.font.width(s));
+        }
         lines = out;
         linesWidth = w;
     }

@@ -60,11 +60,11 @@ public final class TooltipTweaks {
                 .config("Tooltips & Value", b -> {
                     b.label("Tooltip Extras");
                     b.toggle("Missing Enchants (Shift)", () -> cfg().missingEnchants, v -> cfg().missingEnchants = v)
-                            .desc("Hold Shift to list the enchants this item type can still get (NEU repo).");
+                            .desc("Shift lists enchants this item can still get");
                     b.toggle("Compact Drill Parts", () -> cfg().drillLoreCompact, v -> cfg().drillLoreCompact = v)
-                            .desc("Fuel Tank / Engine / Upgrade Module as three short lines, red when not installed.");
+                            .desc("Drill parts as three short lines, red if missing");
                     b.toggle("Evolving Item Age", () -> cfg().evolvingProgress, v -> cfg().evolvingProgress = v)
-                            .desc("Truffle, Moby Duck, Rosewater Flask, Jyrre, ... show their held time out of the max.");
+                            .desc("Evolving items show held time out of the max");
                     b.toggle("  Bonus In Slot", () -> cfg().evolvingSlotText, v -> cfg().evolvingSlotText = v);
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

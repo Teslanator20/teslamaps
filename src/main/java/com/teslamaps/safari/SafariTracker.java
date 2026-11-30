@@ -33,7 +33,7 @@ public class SafariTracker {
     static final Pattern CAUGHT = Pattern.compile(
             "^CAPTURE! You caught (?:a|an|the) (?:SPARKLING )?(.+?) and (?:gained|received) .+$");
     static final Pattern FOUND = Pattern.compile(
-            "^CAPTURE! You found the (.+?), and as a reward it gave you .+$");
+            "^CAPTURE! You found (?:the )?(.+?), and as a reward (?:he|she|they|it) gave you .+$");
     static final Pattern LOOT_SHARE = Pattern.compile(
             "^LOOT SHARE! You received .+ from (\\S+) (?:catching (?:a|an)|finding the) (?:SPARKLING )?(.+)!$");
     private static final Pattern SPARKLING = Pattern.compile("^SPARKLING! (\\S+) caught a SPARKLING (.+)!$");

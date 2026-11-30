@@ -40,7 +40,7 @@ public final class SlayerItemsOnGround {
                     TeslaMapsConfig c = b.config();
                     b.label("Slayer QoL");
                     b.toggle("Slayer Items On Ground", () -> c.slayerItemsOnGround, v -> c.slayerItemsOnGround = v)
-                            .desc("With a slayer quest in its area: name and price above dropped items within 15 blocks")
+                            .desc("Name and price above dropped items during a slayer quest")
                             .tags("slayer", "drop", "price", "ground");
                     b.slider("  Minimum Price (k coins)", 0, 5000, () -> (float) c.slayerItemsMinPrice,
                             v -> c.slayerItemsMinPrice = Math.round(v), 0);

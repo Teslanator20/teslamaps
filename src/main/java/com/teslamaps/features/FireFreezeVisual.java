@@ -73,11 +73,10 @@ public final class FireFreezeVisual {
                     TeslaMapsConfig c = b.config();
                     b.label("Fire Freeze Staff");
                     b.toggle("Fire Freeze Visuals", () -> c.fireFreezeVisual, v -> c.fireFreezeVisual = v)
-                            .desc("Detects a Fire Freeze Staff cast from its sound: clean circle, countdown until the freeze, "
-                                    + "then a box and 10s timer on every frozen mob.")
+                            .desc("Fire Freeze Staff circle, freeze countdown and frozen mob timers")
                             .tags("fire freeze", "staff", "freeze", "ice");
                     b.toggle("  Clean Circle", () -> c.fireFreezeCircle, v -> c.fireFreezeCircle = v)
-                            .desc("Replaces Hypixel's particle ring with a line circle (radius 5).");
+                            .desc("Replaces Hypixel's particle ring with a line circle (radius 5)");
                     b.color("  Circle Color", () -> c.fireFreezeCircleColor, v -> c.fireFreezeCircleColor = v);
                     b.toggle("  Freeze Countdown", () -> c.fireFreezeCountdown, v -> c.fireFreezeCountdown = v);
                     b.toggle("  Frozen Mob Box", () -> c.fireFreezeMobBox, v -> c.fireFreezeMobBox = v);

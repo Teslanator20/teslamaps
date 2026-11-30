@@ -417,7 +417,7 @@ public class FlareMode {
         double pct = lvl.needed() > 0 ? 100.0 * lvl.current() / lvl.needed() : 0;
         String over = lvl.overflowTotal() > 0 ? " §6✦" : "";
         return color + "§l" + skill + " §r§e" + lvl.level() + over
-                + " §8(" + String.format("%.1f", pct) + "%)";
+                + " §8(" + String.format(java.util.Locale.ROOT, "%.1f", pct) + "%)";
     }
 
     private static String metric(String label, String color, double total, double hours, boolean warm) {
@@ -526,14 +526,11 @@ public class FlareMode {
 
     /** The per-gain xp is the whole point, so it stays exact instead of rounding to 7.4k. */
     private static String fmtExact(double v) {
-        return String.format("%,d", Math.round(v));
+        return String.format(java.util.Locale.ROOT, "%,d", Math.round(v));
     }
 
     private static String fmt(double v) {
-        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (v >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.format("%.0f", v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static long parseNum(String s) {

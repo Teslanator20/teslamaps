@@ -60,10 +60,10 @@ public final class BetterContainers {
                     TeslaMapsConfig c = b.config();
                     b.label("Menu Look");
                     b.toggle("Better Containers", () -> c.betterContainers, v -> c.betterContainers = v)
-                            .desc("SkyBlock menus: hides the black filler panes and draws connected slot and button frames.");
+                            .desc("Hides filler panes and draws connected slot frames");
                     b.dropdown("  Style", STYLES, () -> c.betterContainersStyle, v -> c.betterContainersStyle = v);
                     b.toggle("  Toggles As Switches", () -> c.betterContainersToggles, v -> c.betterContainersToggles = v)
-                            .desc("Dyes with \"Click to enable/disable!\" are drawn as on/off switches.");
+                            .desc("Dyes with \"Click to enable/disable!\" are drawn as on/off switches");
                 });
     }
 

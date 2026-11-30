@@ -139,6 +139,6 @@ public class WatcherAddons {
     }
 
     private static String fmt(long ms) {
-        return String.format("%.1fs", ms / 1000.0);
+        return String.format(java.util.Locale.ROOT, "%.1fs", ms / 1000.0);
     }
 }

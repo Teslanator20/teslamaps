@@ -27,7 +27,7 @@ public final class ConfigBackups {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Backups");
                     b.toggle("Config Backups", () -> c.configBackups, v -> c.configBackups = v)
-                            .desc("Keeps timestamped copies of config.json (on launch, on quit and at most every 5 minutes while saving) when it changed. Restore one from the list.")
+                            .desc("Timestamped config.json copies on launch, quit and save")
                             .tags("backup", "restore", "undo");
                     b.slider("  Keep Backups", 3f, 50f, () -> (float) c.configBackupsMax, v -> c.configBackupsMax = Math.round(v), 0);
                     b.buttonRow(new String[]{"Back Up Now", "Restore..."}, new Runnable[]{

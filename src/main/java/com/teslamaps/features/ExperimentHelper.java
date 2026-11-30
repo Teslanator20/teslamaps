@@ -69,7 +69,7 @@ public final class ExperimentHelper {
                 .tickAlways(ExperimentHelper::tick)
                 .config("Inventory", b -> {
                     b.toggle("Experimentation Table Helper", () -> cfg().experimentHelper, v -> cfg().experimentHelper = v)
-                            .desc("Highlights the next clicks in the add-on experiments. Visual only, never clicks.");
+                            .desc("Highlights the next clicks, never clicks for you");
                     b.toggle("  Chronomatron", () -> cfg().experimentChronomatron, v -> cfg().experimentChronomatron = v);
                     b.toggle("  Ultrasequencer", () -> cfg().experimentUltrasequencer, v -> cfg().experimentUltrasequencer = v);
                     b.toggle("  Superpairs (keep revealed cards)", () -> cfg().experimentSuperpairs, v -> cfg().experimentSuperpairs = v);

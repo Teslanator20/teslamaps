@@ -38,7 +38,7 @@ public final class KuudraIchor {
                 .config("Kuudra", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Ichor Pool Circle", () -> c.kuuIchorPool, v -> c.kuuIchorPool = v)
-                            .desc("Draws the 8 block Ichor Pool circle for 20 s when you or a party member casts it");
+                            .desc("8 block Ichor Pool circle for 20 s after a cast");
                     b.color("  Circle Color", () -> c.kuuIchorColor, v -> c.kuuIchorColor = v);
                 });
     }

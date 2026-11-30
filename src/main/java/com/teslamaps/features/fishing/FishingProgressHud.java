@@ -61,8 +61,7 @@ public final class FishingProgressHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Dolphin / Expertise");
                     b.toggle("Dolphin & Expertise Display", () -> c.fishingProgressHud, v -> c.fishingProgressHud = v)
-                            .desc("Sea creature kills towards the next Dolphin pet milestone and the expertise kills of the held rod. "
-                                    + "Open a menu that shows \"Sea Creatures Killed\" (Dolphin milestone) once for the start value. Position in /tmap gui")
+                            .desc("Kills towards the Dolphin milestone and rod expertise")
                             .tags("dolphin", "expertise", "milestone", "kills", "rod");
                     b.toggle("  Dolphin Milestone", () -> c.fishingProgressDolphin, v -> c.fishingProgressDolphin = v);
                     b.toggle("  Expertise Kills", () -> c.fishingProgressExpertise, v -> c.fishingProgressExpertise = v);

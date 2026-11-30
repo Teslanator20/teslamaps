@@ -43,10 +43,10 @@ public final class UniqueGifting {
                     TeslaMapsConfig c = cfg();
                     b.label("Season of Jerry");
                     b.toggle("Unique Gifting Highlight", () -> c.uniqueGiftHighlight, v -> c.uniqueGiftHighlight = v)
-                            .desc("In December: glows every player you have not given a gift yet. NPCs, Ironman and foreign Bingo players are skipped.");
+                            .desc("December: glows players you have not gifted yet");
                     b.toggle("  Only While Holding A Gift", () -> c.uniqueGiftHoldingOnly, v -> c.uniqueGiftHoldingOnly = v);
                     b.toggle("  Detect Gifted From Nametag", () -> c.uniqueGiftNametag, v -> c.uniqueGiftNametag = v)
-                            .desc("Players with the red gift symbol over their head count as gifted.");
+                            .desc("Players with the red gift symbol over their head count as gifted");
                     b.color("  Highlight Color", () -> c.uniqueGiftColor, v -> c.uniqueGiftColor = v);
                 });
     }

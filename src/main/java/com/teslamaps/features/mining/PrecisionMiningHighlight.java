@@ -34,7 +34,7 @@ public final class PrecisionMiningHighlight {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Precision Mining Highlight", () -> c.precisionMiningHighlight, v -> c.precisionMiningHighlight = v)
-                            .desc("Boxes the tiny Precision Mining particle on the block you are mining. Cyan = the spot, green = you are looking at it.")
+                            .desc("Boxes the Precision Mining spot on your block")
                             .tags("precision mining", "particle", "hotm", "crit");
                 });
     }

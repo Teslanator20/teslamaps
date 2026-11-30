@@ -51,14 +51,14 @@ public final class MobIcons {
                     TeslaMapsConfig c = cfg();
                     b.label("Mob Type Icons");
                     b.toggle("Readable Mob Type Icons", () -> c.mobIcons, v -> c.mobIcons = v)
-                            .desc("Replaces the mob type symbols in name tags (Undead, Ender, ...) with text.");
+                            .desc("Mob type symbols in name tags become text");
                     b.dropdown("  Text", STYLES, () -> c.mobIconsStyle, v -> c.mobIconsStyle = v)
                             .desc("Short = UND, SKEL, ... Full = Undead, Skeletal, ...");
                     b.searchList("  Custom Colors", () -> OPTIONS,
                                     n -> c.mobIconColors.containsKey(n),
                                     n -> { if (c.mobIconColors.remove(n) == null) c.mobIconColors.put(n, "FFFFFF"); })
                             .colors(n -> c.mobIconColors.getOrDefault(n, "FFFFFF"), (n, hex) -> c.mobIconColors.put(n, hex))
-                            .desc("Ticked types get their own color, the rest keep Hypixel's.");
+                            .desc("Ticked types get their own color, the rest keep Hypixel's");
                 });
     }
 

@@ -27,7 +27,7 @@ public final class HuntingProfitTracker {
             Pattern.compile(".*CATCH! You caught(?: an?)? (?<name>.+) Shard(?: x(?<amount>\\d+))?!"),
             Pattern.compile("LOOT SHARE!? You received (?:an?|(?<amount>\\d+)x?) (?<name>.+) Shards? (?:for assisting .*|from .*)!"),
             Pattern.compile("CHARM! You charmed the .+ and received (?<amount>\\d+) (?<name>.+) Shards?!"),
-            Pattern.compile("CAPTURE! You (?:caught an?|found) .+ and (?:gained|as a reward (?:he|she|they) gave you) (?:an?|(?<amount>\\d+)x) (?<name>.+) Shard!"),
+            Pattern.compile("CAPTURE! You (?:caught an?|found) .+ and (?:gained|as a reward (?:he|she|they|it) gave you) (?:an?|(?<amount>\\d+)x) (?<name>.+) Shard!"),
     };
     private static final String CAUGHT = "HPT_CAUGHT";
 
@@ -49,8 +49,8 @@ public final class HuntingProfitTracker {
             if (caught <= 0) return out;
             long shards = 0;
             for (String k : tracker.keys()) if (!k.equals(CAUGHT)) shards += tracker.count(k, v);
-            out.add("§7Shards: §e" + shards + String.format(Locale.ROOT, " §7(%.2f per catch)", shards / (double) caught));
-            if (shards > 0) out.add("§eProfit/Shard: §6" + ItemPrice.format(tracker.profit(v) / shards));
+            out.add("§7Shards: §e" + ItemPrice.full(shards) + String.format(Locale.ROOT, " §7(%.2f per catch)", shards / (double) caught));
+            if (shards > 0) out.add("§eProfit/Shard	" + ItemPrice.signed(tracker.profit(v) / shards));
             return out;
         });
         HudEditElement.of("huntingProfitTracker", "Hunting Profit Tracker").section("Shards")

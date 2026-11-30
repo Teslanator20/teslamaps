@@ -25,8 +25,12 @@ public class TermSimPacketMixin {
     private void teslamaps$blockTermSimClicks(Packet<?> packet, ChannelFutureListener listener, boolean flush, CallbackInfo ci) {
         if (!(packet instanceof ServerboundContainerClickPacket click)) return;
         if (!(Minecraft.getInstance().gui.screen() instanceof TermSimGUI sim)) return;
-        if (click.containerInput() != ContainerInput.PICKUP_ALL) {
-            sim.clickIndex(click.slotNum(), click.buttonNum());
+        try {
+            if (click.containerInput() != ContainerInput.PICKUP_ALL) {
+                sim.clickIndex(click.slotNum(), click.buttonNum());
+            }
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("packet.termSimClick", t);
         }
         ci.cancel();
     }

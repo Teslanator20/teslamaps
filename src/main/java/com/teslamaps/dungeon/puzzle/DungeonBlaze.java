@@ -197,7 +197,8 @@ public class DungeonBlaze {
     }
 
     public static boolean shouldHideBlaze(net.minecraft.world.entity.Entity entity) {
-        if (!(entity instanceof net.minecraft.world.entity.monster.Blaze)) return false;
+        if (!(entity instanceof net.minecraft.world.entity.monster.Blaze)
+                && !(entity instanceof ArmorStand stand && allBlazes.contains(stand))) return false;
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         return cfg.solveBlaze && cfg.modernBlazeSolver && DungeonManager.isInDungeon();
     }

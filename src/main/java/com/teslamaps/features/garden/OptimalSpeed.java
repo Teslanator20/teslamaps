@@ -57,15 +57,15 @@ public final class OptimalSpeed {
                     TeslaMapsConfig c = cfg();
                     b.label("Optimal Speed");
                     b.toggle("Optimal Speed Helper", () -> c.gardenOptimalSpeed, v -> c.gardenOptimalSpeed = v)
-                            .desc("Knows the right speed for each crop: HUD, wrong-speed warning and a crop list on the Rancher's Boots sign.")
+                            .desc("Right speed per crop: HUD, warning and boots sign list")
                             .tags("speed", "rancher", "boots", "setmaxspeed", "farming");
                     b.toggle("  Show HUD", () -> c.gardenOptimalSpeedHud, v -> c.gardenOptimalSpeedHud = v)
-                            .desc("\"Optimal Speed: X (Current: Y)\" while holding a farming tool, green when right. Position in /tmap gui.");
+                            .desc("Optimal and current speed while holding a farming tool");
                     b.toggle("  Wrong Speed Warning", () -> c.gardenOptimalSpeedWarn, v -> c.gardenOptimalSpeedWarn = v)
-                            .desc("Title and chat line while farming with the wrong speed, at most every 20s. With Rancher's Boots the chat line has a clickable /setmaxspeed.");
+                            .desc("Title and chat while farming at the wrong speed");
                     b.toggle("    Only With Rancher's Boots", () -> c.gardenOptimalSpeedRanchersOnly, v -> c.gardenOptimalSpeedRanchersOnly = v);
                     b.toggle("  Rancher's Boots Sign List", () -> c.gardenOptimalSpeedSign, v -> c.gardenOptimalSpeedSign = v)
-                            .desc("Buttons with every crop's speed next to the Rancher's Boots speed sign, a click writes the value in.");
+                            .desc("Crop speed buttons at the Rancher's Boots sign");
                     for (GardenCrop crop : GardenCrop.ALL) {
                         if (crop == GardenCrop.MOONFLOWER) continue;
                         String label = crop == GardenCrop.SUNFLOWER ? "Sunflower / Moonflower" : crop.cropName;

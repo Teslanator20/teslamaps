@@ -50,7 +50,7 @@ public final class BitsWarning {
                     TeslaMapsConfig c = cfg();
                     b.label("Bits");
                     b.toggle("No Bits Warning", () -> c.noBitsWarning, v -> c.noBitsWarning = v)
-                            .desc("Title and a clickable /bz booster cookie line when you earn bits but have none left to claim. Open the SkyBlock Menu once so the mod knows your Bits Available");
+                            .desc("Warns when you earn bits with no booster cookie left");
                     b.toggle("  Warning Sound", () -> c.noBitsWarningSound, v -> c.noBitsWarningSound = v);
                 });
     }

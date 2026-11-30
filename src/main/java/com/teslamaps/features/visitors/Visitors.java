@@ -124,6 +124,25 @@ public final class Visitors {
 
     public static Visitor byName(String plain) { return visitors.get(plain); }
 
+    public static final Pattern OFFER_ACCEPTED = Pattern.compile("^OFFER ACCEPTED with (.+) \\((.+)\\)$");
+
+    public static boolean isAcceptOffer(ItemStack stack) {
+        return !stack.isEmpty() && StringUtil.stripTrim(stack.getHoverName().getString()).equals("Accept Offer");
+    }
+
+    /** Slot 13 of a visitor menu: four lore lines, the last one the accept counter. */
+    public static boolean isVisitorInfo(ItemStack stack) {
+        if (stack.isEmpty()) return false;
+        List<String> lore = ItemUtil.loreLines(stack);
+        return lore.size() == 4 && StringUtil.stripTrim(lore.get(3)).startsWith("Offers Accepted:");
+    }
+
+    /** Info item on 13 and Accept Offer on 29. */
+    public static boolean isVisitorMenu(List<Slot> slots) {
+        return slots.size() > REFUSE_SLOT && isAcceptOffer(slots.get(ACCEPT_SLOT).getItem())
+                && isVisitorInfo(slots.get(INFO_SLOT).getItem());
+    }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (!SkyblockUtils.isInGarden()) {
@@ -178,11 +197,10 @@ public final class Visitors {
         int id = cs.getMenu().containerId;
         if ((id == openMenu || id == checkedMenu) && ticks % 10 != 0) return;
         checkedMenu = id;
+        if (!isVisitorMenu(slots)) return;
         ItemStack info = slots.get(INFO_SLOT).getItem();
         ItemStack accept = slots.get(ACCEPT_SLOT).getItem();
-        if (accept.isEmpty() || !StringUtil.stripTrim(accept.getHoverName().getString()).equals("Accept Offer")) return;
         List<String> infoLore = ItemUtil.loreLines(info);
-        if (infoLore.size() != 4 || !infoLore.get(3).trim().startsWith("Offers Accepted:")) return;
         String colored = coloredName(info);
         String plain = StringUtil.stripTrim(colored);
         if (plain.isEmpty()) return;

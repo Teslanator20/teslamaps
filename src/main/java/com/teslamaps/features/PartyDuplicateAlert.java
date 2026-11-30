@@ -29,6 +29,7 @@ public class PartyDuplicateAlert {
             "Mage", "§b", "Berserk", "§c", "Healer", "§d", "Archer", "§6", "Tank", "§a");
     private static final Map<String, String> picks = new LinkedHashMap<>();
     private static boolean pending = false;
+    private static long mortAt;
     private static Object pickLevel;
 
     public static void onChatMessage(String message) {
@@ -36,6 +37,7 @@ public class PartyDuplicateAlert {
         if (!c.partyDuplicateAlert || !c.partyDuplicatePreStart) return;
         String s = com.teslamaps.utils.StringUtil.stripTrim(message);
         if (s.equals("Starting in 4 seconds.")) { pending = true; return; }
+        if (s.equals("[NPC] Mort: Here, I found this map when I first entered the dungeon.")) { mortAt = System.currentTimeMillis(); return; }
         Matcher m = SELECTED.matcher(s);
         if (m.matches()) {
             resetOnNewWorld();
@@ -50,6 +52,7 @@ public class PartyDuplicateAlert {
 
     private static void checkPreStart() {
         resetOnNewWorld();
+        if (mortAt != 0 && System.currentTimeMillis() - mortAt >= 500) { mortAt = 0; pending = true; }
         if (!pending) return;
         pending = false;
         Minecraft mc = Minecraft.getInstance();

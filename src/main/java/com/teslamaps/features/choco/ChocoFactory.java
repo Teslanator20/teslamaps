@@ -51,15 +51,15 @@ public final class ChocoFactory {
                     TeslaMapsConfig c = cfg();
                     b.label("Chocolate Factory");
                     b.toggle("Chocolate Factory Helper", () -> c.cfHelper, v -> c.cfHelper = v)
-                            .desc("Marks the best upgrade by cost per chocolate/s: green when affordable, yellow plus the best affordable one in green. Prestige slot green/red.");
+                            .desc("Marks the best upgrade by cost per chocolate/s, green if affordable");
                     b.toggle("  Levels On Slots", () -> c.cfHelperLevels, v -> c.cfHelperLevels = v);
                     b.toggle("  Tooltip Stats", () -> c.cfHelperTooltips, v -> c.cfHelperTooltips = v)
-                            .desc("Time until affordable, extra chocolate/s, cost per chocolate/s, time tower and prestige numbers.");
+                            .desc("Time until affordable, extra chocolate/s and cost per chocolate/s");
                     b.toggle("Chocolate Factory Stats", () -> c.cfStats, v -> c.cfStats = v)
-                            .desc("Panel with chocolate, production, multiplier, barn, leaderboard, time tower, prestige and hitman. Position in /tmap gui");
+                            .desc("Panel with chocolate, production, barn, time tower and prestige");
                     b.toggle("  Show Outside The Factory", () -> c.cfStatsOutside, v -> c.cfStatsOutside = v);
                     b.toggle("Chocolate Upgrade Warning", () -> c.cfUpgradeWarning, v -> c.cfUpgradeWarning = v)
-                            .desc("Chat line when the best upgrade became affordable. Uses the numbers from your last factory visit.");
+                            .desc("Chat line when the best upgrade becomes affordable");
                     b.slider("  Minutes Between Warnings", 1, 60, () -> (float) c.cfUpgradeWarnMinutes, v -> c.cfUpgradeWarnMinutes = Math.round(v));
                     b.toggle("  Warning Sound", () -> c.cfUpgradeWarnSound, v -> c.cfUpgradeWarnSound = v);
                 });

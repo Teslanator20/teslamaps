@@ -64,12 +64,9 @@ public final class CarryTracker {
                 .config("Combat", b -> {
                     b.label("Slayer Carries");
                     b.toggle("Carry Tracker", () -> cfg().slayerCarryTracker, v -> cfg().slayerCarryTracker = v)
-                            .desc("Counts your customers' boss kills through the \"Spawned by\" tag and books trade coins as paid. "
-                                    + "/tmap carry add <name> <rev5|sven4|eman3|blaze2|tara4|vamp3> <amount>, "
-                                    + "/tmap carry price <type> <coins>, /tmap carry pc <name>, /tmap carry remove <name>, /tmap carry clear");
+                            .desc("Counts your customers' boss kills and payments, /tmap carry");
                     b.toggle("Carry Mode (follow a boss)", () -> cfg().slayerCarryMode, v -> cfg().slayerCarryMode = v)
-                            .desc("Middle click a slayer boss to track it for boss ESP and the slayer HUDs. "
-                                    + "Without a pick, bosses of the carry tier below are tracked too.");
+                            .desc("Middle click a boss to track it for ESP and slayer HUDs");
                     b.slider("  Carry Tier", 1, 5, () -> (float) cfg().slayerCarryTier, v -> cfg().slayerCarryTier = Math.round(v), 0);
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
@@ -273,7 +270,7 @@ public final class CarryTracker {
         while (it.hasNext()) {
             Map.Entry<ArmorStand, Tracked> e = it.next();
             ArmorStand s = e.getKey();
-            boolean zero = s.getName().getString().endsWith(" 0❤");
+            boolean zero = SlayerHUD.isDeadTag(s.getName().getString());
             boolean gone = s.isRemoved();
             if (!zero && !gone) continue;
             it.remove();

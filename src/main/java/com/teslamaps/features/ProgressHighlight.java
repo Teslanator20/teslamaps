@@ -33,6 +33,7 @@ public class ProgressHighlight {
             "SkyBlock Leveling",
             "Your Skills",
             "Your Equipment",
+            "Stats & Equipment",
     };
 
     private static final String[] PROGRESS_WORDS = {

@@ -57,7 +57,7 @@ public final class VanquisherAlert {
                             .desc("Off = a [Share] button in chat and the key below");
                     b.keybind("  Share Key", () -> c.vanquisherShareKey, v -> c.vanquisherShareKey = v);
                     b.toggle("  Waypoints From Chat", () -> c.vanquisherWaypoints, v -> c.vanquisherWaypoints = v)
-                            .desc("Beam + tracer to Vanquisher coords others share, gone on arrival, after 60 s or on 'Vanquisher dead!'");
+                            .desc("Beam and tracer to shared Vanquisher coords");
                     b.toggle("    Also Read All Chat", () -> c.vanquisherReadAllChat, v -> c.vanquisherReadAllChat = v);
                 });
     }

@@ -61,33 +61,33 @@ public final class Recore {
                 .config("ADM Leap & Recore", b -> {
                     b.label("Recore");
                     b.toggle("Recore", () -> cfg().admRecore, v -> { cfg().admRecore = v; reset(); })
-                            .desc("The core after S4: the Core Leap Highlight (where the teammates already in the core are in the leap menu, so you flick there as it opens) and Paste Last In Core.");
+                            .desc("Core leap highlight and last-in-core message around S4");
                     b.toggle("Paste Last In Core", () -> cfg().admRecorePasteLast, v -> cfg().admRecorePasteLast = v)
-                            .desc("Says in party chat who was last into the core after S4 and their time (e.g. \"Last in core: Name 1.35s\"), once all five are in. Only when every time is exact and nobody has died.");
+                            .desc("Party chat: who was last into the core and their time");
                     b.toggle("Core Leap Highlight", () -> cfg().admRecoreCoreLeap, v -> cfg().admRecoreCoreLeap = v)
-                            .desc("Once S3 is done, the side of the screen where the first teammate inside the core will be in the leap menu, in gold. Shown behind terminals too, never over them.");
+                            .desc("Gold marker where the first core teammate sits in the leap menu");
                     b.label("Core Leap Look");
                     b.dropdown("Style", STYLES, () -> cfg().admRecoreStyle, v -> cfg().admRecoreStyle = v)
-                            .desc("Quadrant: the quarter of the screen with their box. Side: the whole left or right half. Top / Bottom: the whole top or bottom half. Edge Glow: a glow along that quarter's two outer edges. Corner Bracket: an L near the crosshair pointing at it. Leap Box: their leap menu box.");
-                    b.color("Color", () -> cfg().admRecoreColor, v -> cfg().admRecoreColor = v).desc("The highlight's colour and opacity.");
+                            .desc("How the highlighted area is drawn on screen");
+                    b.color("Color", () -> cfg().admRecoreColor, v -> cfg().admRecoreColor = v).desc("The highlight's colour and opacity");
                     b.dropdown("Fill", FILLS, () -> cfg().admRecoreFill, v -> cfg().admRecoreFill = v)
-                            .desc("Solid, or fading out toward the crosshair (strongest at the screen's edge), or the other way round. Quadrant, Side and Top / Bottom.");
+                            .desc("Solid, or fading toward or away from the crosshair");
                     b.slider("Centre Gap", 0, 120, () -> (float) cfg().admRecoreGap, v -> cfg().admRecoreGap = Math.round(v / 2f) * 2, 0)
-                            .desc("Leaves this much room around the crosshair clear (px). Quadrant, Side, Top / Bottom, Corner Bracket.");
+                            .desc("Free space around the crosshair in px");
                     b.slider("Glow Depth", 4, 50, () -> (float) cfg().admRecoreGlowDepth, v -> cfg().admRecoreGlowDepth = Math.round(v), 0)
-                            .desc("How far in from the edge the Edge Glow reaches, in % of the screen.");
+                            .desc("How far in from the edge the Edge Glow reaches, in % of the screen");
                     b.slider("Bracket Size", 6, 120, () -> (float) cfg().admRecoreBracketSize, v -> cfg().admRecoreBracketSize = Math.round(v / 2f) * 2, 0)
-                            .desc("Length of the Corner Bracket's arms (px).");
+                            .desc("Length of the Corner Bracket's arms (px)");
                     b.slider("Bracket Width", 1, 12, () -> (float) cfg().admRecoreBracketWidth, v -> cfg().admRecoreBracketWidth = Math.round(v), 0)
-                            .desc("Thickness of the Corner Bracket's arms (px).");
+                            .desc("Thickness of the Corner Bracket's arms (px)");
                     b.dropdown("Name Position", NAME_POS, () -> cfg().admRecoreNameAt, v -> cfg().admRecoreNameAt = v)
-                            .desc("In the middle of the highlighted area, or just off the crosshair toward it.");
+                            .desc("Name in the area centre or next to the crosshair");
                     b.slider("Name Scale", 0.5f, 4f, () -> cfg().admRecoreNameScale, v -> cfg().admRecoreNameScale = Math.round(v * 4f) / 4f, 2);
                     b.color("Name Color", () -> cfg().admRecoreNameColor, v -> cfg().admRecoreNameColor = v);
                     b.slider("Fade In", 0, 1000, () -> (float) cfg().admRecoreFadeIn, v -> cfg().admRecoreFadeIn = Math.round(v / 50f) * 50, 0)
-                            .desc("Fades in over this long (ms) once someone is in the core.");
+                            .desc("Fades in over this long (ms) once someone is in the core");
                     b.toggle("Hide When In Core", () -> cfg().admRecoreHideInCore, v -> cfg().admRecoreHideInCore = v)
-                            .desc("Off for the rest of the run once you've been in the core yourself (after S3), even if you step back out.");
+                            .desc("Stays off for the run once you were in the core");
                 });
     }
 

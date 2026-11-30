@@ -78,15 +78,15 @@ public final class SummoningMobs {
                     TeslaMapsConfig c = b.config();
                     b.label("Necromancy");
                     b.toggle("Necromancer Summon Helper", () -> c.summoningMobs, v -> c.summoningMobs = v)
-                            .desc("Your own Necromancer summons: HUD list with health, highlight, hidden nametags and a message when one dies.")
+                            .desc("Your summons: HUD list, highlight, no nametags, death message")
                             .tags("summon", "summoning", "necromancer", "necromancy", "soul");
                     b.toggle("  HUD List", () -> c.summoningMobsHud, v -> c.summoningMobsHud = v).desc("Position in /tmap gui");
                     b.toggle("  Green Highlight", () -> c.summoningMobsHighlight, v -> c.summoningMobsHighlight = v);
                     b.toggle("  Hide Nametags", () -> c.summoningMobsHideTags, v -> c.summoningMobsHideTags = v);
                     b.toggle("  Death Message + Hide Spawn Chat", () -> c.summoningMobsChat, v -> c.summoningMobsChat = v)
-                            .desc("Hides the spawn/despawn lines and prints \"Your Summoning Mob just died!\"");
+                            .desc("Hides spawn lines, prints a message when a summon dies");
                     b.toggle("Summoning Soul Names", () -> c.summoningSoulNames, v -> c.summoningSoulNames = v)
-                            .desc("Dropped Summoning Souls show the name of the mob they came from.")
+                            .desc("Dropped Summoning Souls show the name of the mob they came from")
                             .tags("summoning", "soul", "necromancer", "name");
                 });
     }

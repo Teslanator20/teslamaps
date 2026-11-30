@@ -54,9 +54,8 @@ public final class IHateDoors {
                 .config("ESP", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("I Hate Doors");
-                    b.toggle("Glass Dungeon Doors", () -> c.iHateDoors, v -> c.iHateDoors = v).cheat()
-                            .desc("Entrance, wither and blood doors are drawn as stained glass so you can see through them. "
-                                    + "Render only: the blocks stay real for the server, collision, Door ESP and the map.");
+                    b.toggle("Glass Dungeon Doors", () -> c.iHateDoors, v -> c.iHateDoors = v).legit()
+                            .desc("Dungeon doors drawn as glass. Render only, blocks stay solid");
                     b.toggle("  Entrance Door", () -> c.iHateDoorsEntrance, v -> c.iHateDoorsEntrance = v);
                     b.dropdown("    Entrance Glass", COLORS, () -> c.iHateDoorsEntranceColor, v -> c.iHateDoorsEntranceColor = v);
                     b.toggle("  Wither Door", () -> c.iHateDoorsWither, v -> c.iHateDoorsWither = v);
@@ -64,7 +63,7 @@ public final class IHateDoors {
                     b.toggle("  Blood Door", () -> c.iHateDoorsBlood, v -> c.iHateDoorsBlood = v);
                     b.dropdown("    Blood Glass", COLORS, () -> c.iHateDoorsBloodColor, v -> c.iHateDoorsBloodColor = v);
                     b.toggle("  Blood Room Walls", () -> c.iHateDoorsBloodWalls, v -> c.iHateDoorsBloodWalls = v)
-                            .desc("Stone brick and mossy stone brick walls inside the blood room, above the floor");
+                            .desc("Stone brick walls inside the blood room as glass");
                     b.dropdown("    Wall Glass", COLORS, () -> c.iHateDoorsBloodWallsColor, v -> c.iHateDoorsBloodWallsColor = v);
                 });
     }

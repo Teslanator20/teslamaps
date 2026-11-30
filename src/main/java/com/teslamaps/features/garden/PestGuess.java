@@ -41,7 +41,7 @@ public final class PestGuess {
                     TeslaMapsConfig c = cfg();
                     b.label("Pest Tracker Guess");
                     b.toggle("Pest Guess Waypoint", () -> c.pestGuess, v -> c.pestGuess = v)
-                            .desc("Left click with a vacuum: the pest tracker's particle trail is fitted to a curve and its end shown as a waypoint with a beam. Gone on arrival or when no pests are left.")
+                            .desc("Left click with a vacuum to get a waypoint at the pest's trail end")
                             .tags("pest", "vacuum", "tracker", "particle", "waypoint");
                     b.toggle("  Line To Crosshair", () -> c.pestGuessLine, v -> c.pestGuessLine = v);
                     b.toggle("  Mark Plot Middle Yellow", () -> c.pestGuessPlotMiddle, v -> c.pestGuessPlotMiddle = v)

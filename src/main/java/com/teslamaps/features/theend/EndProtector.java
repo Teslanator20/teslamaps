@@ -228,7 +228,7 @@ public class EndProtector {
             seconds = (endTicks - fightStartTicks) / 20.0;
             if (seconds > 0) {
                 dps = formatDps(myDamage / seconds);
-                duration = String.format("%.1fs", seconds);
+                duration = String.format(java.util.Locale.ROOT, "%.1fs", seconds);
             }
         }
 
@@ -295,7 +295,7 @@ public class EndProtector {
     }
 
     private static String formatDps(double dps) {
-        return dps >= 1000 ? String.format("%,.1fk", dps / 1000.0) : String.format("%,.1f", dps);
+        return dps >= 1000 ? String.format(java.util.Locale.ROOT, "%,.1fk", dps / 1000.0) : String.format(java.util.Locale.ROOT, "%,.1f", dps);
     }
 
     private static String qualityColour(int quality, int... required) {
@@ -609,7 +609,7 @@ public class EndProtector {
             return text;
         }
         double remaining = Math.max(0, stage5TargetTicks - ServerTicks.now());
-        if (remaining > 0) return String.format("§c§lPROTECTOR §c(%.1fs)", remaining / 20.0);
+        if (remaining > 0) return String.format(java.util.Locale.ROOT, "§c§lPROTECTOR §c(%.1fs)", remaining / 20.0);
         return (!hasRisen && !"None".equals(locationName))
                 ? "§c§lPROTECTOR §e(Soon)" : "§c§lPROTECTOR §c(Spawned)";
     }

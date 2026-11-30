@@ -47,8 +47,7 @@ public final class BestCropTime {
                     TeslaMapsConfig c = b.config();
                     b.label("Crop Milestones");
                     b.toggle("Best Crop Time", () -> c.bestCropTime, v -> c.bestCropTime = v)
-                            .desc("Ranks every crop by the time to its next milestone at your measured speed. "
-                                    + "Farm each crop a bit and open Crop Milestones once to fill it in.")
+                            .desc("Ranks crops by time to their next milestone")
                             .tags("milestone", "skyblock xp", "garden xp");
                     b.dropdown("  Rank By", TYPES, () -> c.bestCropTimeType, v -> c.bestCropTimeType = v);
                     b.slider("  Show Best", 1f, 13f, () -> (float) c.bestCropTimeTop,

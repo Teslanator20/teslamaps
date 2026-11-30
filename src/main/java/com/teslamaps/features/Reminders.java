@@ -4,8 +4,6 @@ package com.teslamaps.features;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.config.TeslaMapsConfig.Reminder;
-import com.teslamaps.registry.Feature;
-import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.utils.LoudSound;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
@@ -29,36 +27,30 @@ import java.util.regex.Pattern;
 public class Reminders {
 
     private static final Pattern PART = Pattern.compile("(\\d+)\\s*([dhms])");
-    private static final String SAMPLE = "§e2h 5m §7Forge abholen";
     private static final int HUD_MAX = 5;
 
-    private static HudEditElement hud;
     private static List<String> hudLines = List.of();
-    private static int hudWidth;
     private static int ticks;
 
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
+    /** Rows for the Custom Todos config: manual timers from /tmap remind. */
+    public static void config(com.teslamaps.screen.config.ConfigBuilder b, TeslaMapsConfig c) {
+        b.toggle("  Reminder Title", () -> c.remindersTitle, v -> c.remindersTitle = v);
+        b.toggle("  Delete Reminder After Firing", () -> c.remindersAutoDelete, v -> c.remindersAutoDelete = v)
+                .desc("Off: repeats until you click dismiss");
+        b.slider("  Reminder Repeat Every (min)", 1f, 60f,
+                () -> (float) c.remindersInterval, v -> c.remindersInterval = Math.round(v), 0);
+        b.toggle("  Reminders In HUD", () -> c.reminderHud, v -> c.reminderHud = v)
+                .desc("Remaining time of your /tmap remind timers in the Custom Todos HUD");
+    }
+
+    /** Reminder rows for the Custom Todos HUD. */
+    public static List<String> hudLines() {
+        return hudLines;
+    }
+
     public static void register() {
-        hud = HudEditElement.of("reminderHud", "Reminders").section("Timers")
-                .enabled(() -> cfg().reminders && cfg().reminderHud)
-                .size(() -> Math.max(hudWidth, Minecraft.getInstance().font.width(SAMPLE)), () -> Math.max(1, hudLines.size()) * 10)
-                .preview((g, mc, x, y, s) -> draw(g, mc, x, y, s, List.of(SAMPLE), mc.font.width(SAMPLE)));
-        Feature.of("Reminders").section("Timers").when(() -> cfg().reminders)
-                .tick(Reminders::tick)
-                .hud("reminderhud", Reminders::render)
-                .config("Timers", b -> {
-                    TeslaMapsConfig c = b.config();
-                    b.label("Reminders");
-                    b.toggle("Reminders", () -> c.reminders, v -> c.reminders = v)
-                            .desc("/tmap remind <time> <text>, e.g. /tmap remind 2h30m Forge. Also list, remove, edit, move.");
-                    b.toggle("  Show Title", () -> c.remindersTitle, v -> c.remindersTitle = v);
-                    b.toggle("  Delete After Firing", () -> c.remindersAutoDelete, v -> c.remindersAutoDelete = v)
-                            .desc("Off: repeats until you click dismiss.");
-                    b.slider("  Repeat Every (min)", 1f, 60f,
-                            () -> (float) c.remindersInterval, v -> c.remindersInterval = Math.round(v), 0);
-                    b.toggle("  Remaining Time HUD", () -> c.reminderHud, v -> c.reminderHud = v);
-                });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("remind")
                         .executes(c -> help(c.getSource()))
@@ -140,7 +132,7 @@ public class Reminders {
         if (ms < 0) { msg(src, "§cInvalid time, use e.g. 90s, 15m, 2h30m, 1d"); return 0; }
         cfg().reminderList.add(new Reminder(newId(), text, System.currentTimeMillis() + ms));
         TeslaMapsConfig.save();
-        msg(src, "§6Reminder set for " + format(ms) + (cfg().reminders ? "" : " §c(Reminders are off in the settings)"));
+        msg(src, "§6Reminder set for " + format(ms) + (cfg().customTodos ? "" : " §c(Custom Todos are off in the settings)"));
         return 1;
     }
 
@@ -210,7 +202,8 @@ public class Reminders {
                 .withHoverEvent(new HoverEvent.ShowText(Component.literal(hover))));
     }
 
-    private static void tick() {
+    /** From CustomTodos' tick. */
+    static void tick() {
         if (++ticks % 20 != 0) return;
         TeslaMapsConfig c = cfg();
         long now = System.currentTimeMillis();
@@ -223,6 +216,7 @@ public class Reminders {
         }
         if (!fired.isEmpty()) fire(c, fired);
         if (c.reminderHud) buildHud(c, now);
+        else hudLines = List.of();
     }
 
     private static void fire(TeslaMapsConfig c, List<Reminder> fired) {
@@ -254,24 +248,11 @@ public class Reminders {
         List<Reminder> l = new ArrayList<>(c.reminderList);
         l.sort(Comparator.comparingLong(r -> r.at));
         List<String> out = new ArrayList<>();
-        int w = 0;
-        Minecraft mc = Minecraft.getInstance();
         for (Reminder r : l) {
             if (out.size() >= HUD_MAX) break;
-            String s = (r.at <= now ? "§cdue" : "§e" + format(r.at - now)) + " §7" + r.text;
-            out.add(s);
-            w = Math.max(w, mc.font.width(s));
+            out.add((r.at <= now ? "§cdue" : "§e" + format(r.at - now)) + " §7" + r.text);
         }
         hudLines = out;
-        hudWidth = w;
-    }
-
-    private static void render(GuiGraphicsExtractor g, DeltaTracker d) {
-        List<String> lines = hudLines;
-        if (!cfg().reminderHud || lines.isEmpty() || hud == null) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.hud.isHidden()) return;
-        draw(g, mc, hud.x(), hud.y(), hud.scale(), lines, hudWidth);
     }
 
     public static void draw(GuiGraphicsExtractor g, Minecraft mc, int x, int y, float scale, List<String> lines, int w) {

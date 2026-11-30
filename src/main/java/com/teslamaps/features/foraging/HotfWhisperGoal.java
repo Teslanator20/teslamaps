@@ -43,11 +43,11 @@ public final class HotfWhisperGoal {
                     TeslaMapsConfig c = b.config();
                     b.label("Heart of the Forest Reminder");
                     b.toggle("HotF Whisper Reminder", () -> c.hotfWhisperGoal, v -> c.hotfWhisperGoal = v)
-                            .desc("Left-click a perk you can't afford in the HotF menu to set a reminder (click again to clear, the perk gets a blue background). Chat line (opens /hotf) once you have enough Forest Whispers. Spent/total, next 10 levels and rest until max: Mining > Powder / Whispers Per Perk.")
+                            .desc("Left-click a perk in HotF to get reminded when you can afford it")
                             .tags("hotf", "whispers", "reminder", "goal", "perk");
                     b.toggle("  Also Show Title", () -> c.hotfWhisperGoalTitle, v -> c.hotfWhisperGoalTitle = v);
                     b.toggle("  Repeat Until Bought", () -> c.hotfWhisperGoalRepeat, v -> c.hotfWhisperGoalRepeat = v)
-                            .desc("Off: remind once and forget the goal. On: repeat at the interval below until cleared.");
+                            .desc("Off: remind once. On: repeat until cleared");
                     b.slider("  Repeat Interval (min)", 1f, 60f, () -> (float) c.hotfWhisperGoalInterval,
                             v -> c.hotfWhisperGoalInterval = Math.round(v), 0);
                     b.button("  Clear Reminder", () -> { c.hotfWhisperGoals.clear(); TeslaMapsConfig.save(); });
@@ -81,7 +81,7 @@ public final class HotfWhisperGoal {
             goals.put(KEY, perk + "|" + cost);
             goalSlot = slot.index;
             lastReminder = 0;
-            msg("§7Reminder set: §e" + String.format("%,d", cost) + " §3Forest Whispers §7for §e" + perk + "§7.");
+            msg("§7Reminder set: §e" + String.format(java.util.Locale.ROOT, "%,d", cost) + " §3Forest Whispers §7for §e" + perk + "§7.");
         } else {
             return false;
         }

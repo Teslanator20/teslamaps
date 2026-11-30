@@ -43,7 +43,7 @@ public final class FrozenTreasureHighlighter {
                     TeslaMapsConfig c = b.config();
                     b.label("Jerry's Workshop");
                     b.toggle("Frozen Treasure Highlighter", () -> c.frozenTreasureHighlight, v -> c.frozenTreasureHighlight = v)
-                            .desc("Glacial Cave: boxes the ice blocks that hold a Frozen Treasure.")
+                            .desc("Glacial Cave: boxes the ice blocks that hold a Frozen Treasure")
                             .tags("jerry", "winter", "glacial", "ice", "treasure");
                     b.espStyle("Treasure", () -> c.frozenTreasureStyle);
                 });

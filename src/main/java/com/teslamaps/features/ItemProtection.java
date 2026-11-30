@@ -192,7 +192,7 @@ public class ItemProtection {
                 || t.startsWith("Emerald Chest") || t.startsWith("Iron Chest") || t.startsWith("Gold Chest")
                 || t.startsWith("Lapis Chest") || t.startsWith("Redstone Chest") || t.startsWith("Endstone Chest")
                 || t.startsWith("Skull Chest") || t.startsWith("Weapon Rack") || t.startsWith("Armor Stand")
-                || t.startsWith("Your Equipment and Stats") || t.contains("Equipment Sets")
+                || t.startsWith("Your Equipment and Stats") || t.contains("Stats & Equipment") || t.contains("Equipment Sets")
                 || t.contains("Armor Sets") || t.contains("Loadouts") || t.contains("Pets");
     }
 

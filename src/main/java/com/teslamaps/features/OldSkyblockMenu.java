@@ -40,7 +40,7 @@ public class OldSkyblockMenu {
                     "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvNGNiM2FjZ"
                             + "GMxMWNhNzQ3YmY3MTBlNTlmNGM4ZTliM2Q5NDlmZGQzNjRjNjg2OTgzMWNhODc4ZjA3NjNkMTc4NyJ9fX0=", true,
                     "A masterfully crafted Quiver", "which holds any kind of", "projectile you can think of!"),
-            new Btn("fishingbag", 43, "Fishing Bag",
+            new Btn("baitsack", 43, "Bait Sack",
                     "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZWI4ZT"
                             + "I5N2RmNmI4ZGZmY2YxMzVkYmE4NGVjNzkyZDQyMGFkOGVjYjQ1OGQxNDQyODg1NzJhODQ2MDNiMTYzMSJ9fX0=", true,
                     "A useful bag which can hold all", "types of fish, baits, and fishing", "loot!"),
@@ -70,7 +70,7 @@ public class OldSkyblockMenu {
                 .tick(OldSkyblockMenu::tick)
                 .config("Inventory", b -> {
                     b.toggle("Old SkyBlock Menu Shortcuts", () -> cfg().oldSkyblockMenu, v -> cfg().oldSkyblockMenu = v)
-                            .desc("Empty glass slots in the SkyBlock Menu become Trades, Accessory Bag (with Magical Power), Potion Bag, Quiver, Fishing Bag, Sack of Sacks and Chocolate Factory");
+                            .desc("Empty SkyBlock Menu slots become shortcuts to bags and menus");
                 });
     }
 

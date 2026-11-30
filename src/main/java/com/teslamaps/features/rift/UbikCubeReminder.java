@@ -47,9 +47,9 @@ public final class UbikCubeReminder {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Ubik's Cube Reminder", () -> c.ubikReminder, v -> c.ubikReminder = v)
-                            .desc("Remembers the 2h Split or Steal cooldown per profile and tells you in chat when Ubik's Cube is ready again.");
+                            .desc("Chat ping when Ubik's Cube is ready again (2h cooldown)");
                     b.toggle("  Show HUD", () -> c.ubikHud, v -> c.ubikHud = v)
-                            .desc("Cube icon with the time left, or 'Ready!' (/tmap gui).");
+                            .desc("Cube icon with the time left, or 'Ready!' (/tmap gui)");
                     b.toggle("  HUD Only When Ready", () -> c.ubikHudOnlyReady, v -> c.ubikHudOnlyReady = v);
                 });
     }

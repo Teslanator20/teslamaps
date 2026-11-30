@@ -43,7 +43,7 @@ public final class RareDianaMobs {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Rare Diana Mob Highlight", () -> c.rareDianaMobHighlight, v -> c.rareDianaMobHighlight = v)
-                            .desc("Sphinx, Minos Inquisitor, Manticore and King Minos get a highlight when they spawn")
+                            .desc("Highlights Sphinx, Inquisitor, Manticore and King Minos")
                             .tags("diana", "inquisitor", "inq", "sphinx", "manticore", "king minos", "mythological");
                     b.espStyle("Mob", () -> c.rareDianaMobStyle);
                     b.toggle("  Sound", () -> c.rareDianaMobSound, v -> c.rareDianaMobSound = v);

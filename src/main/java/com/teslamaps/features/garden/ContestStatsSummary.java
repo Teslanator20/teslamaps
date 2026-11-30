@@ -22,7 +22,7 @@ public final class ContestStatsSummary {
                     TeslaMapsConfig c = cfg();
                     b.label("Jacob's Contest");
                     b.toggle("Contest Stats Summary", () -> c.jacobContestSummary, v -> c.jacobContestSummary = v)
-                            .desc("Counts the contest crop you break during a Jacob's Contest and prints blocks, average BPS (red above 19) and time at the end. Changing the crop resets it.")
+                            .desc("Blocks, average BPS and time of your Jacob's Contest in chat")
                             .tags("jacob", "contest", "bps", "blocks");
                 });
     }

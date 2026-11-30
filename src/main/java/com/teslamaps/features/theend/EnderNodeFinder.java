@@ -54,7 +54,7 @@ public final class EnderNodeFinder {
                 .config("The End", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Ender Node Finder", () -> c.enderNodeFinder, v -> c.enderNodeFinder = v)
-                            .desc("Marks Ender Nodes found by their particles. Gone 5 s after the last sighting or when you mine it.")
+                            .desc("Marks Ender Nodes found by their particles")
                             .tags("ender", "node", "end", "waypoint");
                     b.color("  Node Color", () -> c.enderNodeFinderColor, v -> c.enderNodeFinderColor = v);
                 });

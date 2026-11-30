@@ -54,7 +54,7 @@ public final class BuildersWandPreview {
                     b.toggle("Builder's Wand Preview", () -> c.buildersWandPreview, v -> c.buildersWandPreview = v)
                             .desc("Private Island / Garden: boxes where the wand will place blocks");
                     b.toggle("  Builder's Ruler Preview", () -> c.buildersRulerPreview, v -> c.buildersRulerPreview = v)
-                            .desc("Garden: the ruler line, red boxes for the blocks it removes while sneaking");
+                            .desc("Garden: ruler line, red boxes for blocks it removes");
                     b.toggle("  Block Zapper Preview", () -> c.blockZapperPreview, v -> c.blockZapperPreview = v)
                             .desc("Private Island: red boxes for the blocks the zapper would remove");
                     b.toggle("  Left-Click Zapper = /undozap", () -> c.blockZapperUndo, v -> c.blockZapperUndo = v);

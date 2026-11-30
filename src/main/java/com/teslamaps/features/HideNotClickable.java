@@ -52,7 +52,7 @@ public final class HideNotClickable {
                 .tick(HideNotClickable::tick)
                 .config("Inventory", b -> {
                     b.toggle("Hide Not Clickable Items", () -> cfg().hideNotClickable, v -> cfg().hideNotClickable = v)
-                            .desc("Greys out own items the open menu won't take (NPC sell, salvage, trade, bazaar/AH, bags, equipment...), reason in the tooltip. Hold ctrl to bypass");
+                            .desc("Greys out your items the open menu won't take. Ctrl bypasses");
                     b.toggle("  Block Clicks", () -> cfg().hideNotClickableBlock, v -> cfg().hideNotClickableBlock = v);
                     b.toggle("  Green Line On Usable Items", () -> cfg().hideNotClickableGreen, v -> cfg().hideNotClickableGreen = v);
                     b.slider("  Grey Opacity", 0.1f, 1f, () -> cfg().hideNotClickableOpacity, v -> cfg().hideNotClickableOpacity = v, 2);
@@ -150,7 +150,7 @@ public final class HideNotClickable {
             if (sack(id, name)) return no("Sacks cannot be auctioned!");
             return null;
         }
-        if (title.startsWith("Accessory Bag")) {
+        if (com.teslamaps.utils.StringUtil.menuName(title).equals("Accessory Bag")) {
             if (menu) return menuItem("go into the accessory bag");
             if (ItemUtil.loreContains(st, "ACCESSORY") || ItemUtil.loreContains(st, "HATCESSORY")) return null;
             return no("This item is not an accessory!");
@@ -171,11 +171,6 @@ public final class HideNotClickable {
             if (menu) return menuItem("go into the trick or treat bag");
             return CANDY.contains(name) ? null : no("This item is not a spooky candy!");
         }
-        if (title.startsWith("Fishing Bag")) {
-            if (menu) return menuItem("go into the fishing bag");
-            for (String l : ItemUtil.loreLines(st)) if (l.trim().equals("Fishing Bait")) return null;
-            return no("This item is not a fishing bait!");
-        }
         if (title.startsWith("Potion Bag")) {
             if (menu) return menuItem("go into the potion bag");
             return name.endsWith(" Potion") || name.equals("Water Bottle") ? null : no("This item is not a potion!");
@@ -184,7 +179,7 @@ public final class HideNotClickable {
             CompoundTag tag = tag(st);
             return tag != null && tag.contains("attributes") ? null : no("This item has no attributes!");
         }
-        if (title.startsWith("Your Equipment")) {
+        if (title.startsWith("Your Equipment") || title.equals("Stats & Equipment")) {
             if (menu) return menuItem("be put into your equipment");
             return EQUIPMENT.contains(SkyblockItems.category(id)) ? null : no("This item cannot be put into your equipment!");
         }

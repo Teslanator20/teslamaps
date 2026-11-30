@@ -30,7 +30,7 @@ public final class VisitorStatusHighlight {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Visitor Status Highlight", () -> c.visitorStatusHighlight, v -> c.visitorStatusHighlight = v)
-                            .desc("Visitors glow in their status colour: yellow new, green items ready (inventory + sacks), grey accepted, red refused.")
+                            .desc("Visitors glow by status: new, ready, accepted, refused")
                             .tags("visitor", "ready", "glow", "npc");
                     b.toggle("  Status Text Above Head", () -> c.visitorStatusText, v -> c.visitorStatusText = v);
                     b.toggle("  Rare Rewards Above Head", () -> c.visitorStatusRare, v -> c.visitorStatusRare = v);

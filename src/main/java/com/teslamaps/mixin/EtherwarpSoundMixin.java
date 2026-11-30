@@ -26,7 +26,11 @@ public class EtherwarpSoundMixin {
         }
 
         if (packet.getVolume() == 1.0f && Math.abs(packet.getPitch() - 0.53968257f) < 0.0005f) {
-            if (!Etherwarp.coveredByZeroPing()) Minecraft.getInstance().execute(Etherwarp::playCustomSound);
+            try {
+                if (!Etherwarp.coveredByZeroPing()) Minecraft.getInstance().execute(Etherwarp::playCustomSound);
+            } catch (Throwable t) {
+                com.teslamaps.features.ErrorManager.caught("packet.etherwarpSound", t);
+            }
             ci.cancel();
         }
     }

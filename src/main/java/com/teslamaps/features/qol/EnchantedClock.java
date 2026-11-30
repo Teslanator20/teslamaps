@@ -51,7 +51,7 @@ public class EnchantedClock {
                     TeslaMapsConfig c = b.config();
                     b.label("SkyBlock Reminders");
                     b.toggle("Enchanted Time Clock Reminder", () -> c.enchantedClockReminder, v -> c.enchantedClockReminder = v)
-                            .desc("Chat + pling when a Time Clock boost is off its 48h cooldown. Open the clock once to read the cooldowns.");
+                            .desc("Chat and pling when a Time Clock boost is ready");
                     b.searchList("  Boosts", () -> NAMES, s -> !c.enchantedClockDisabled.contains(s),
                             s -> { if (!c.enchantedClockDisabled.remove(s)) c.enchantedClockDisabled.add(s); });
                     b.slider("  Repeat Every (min, 0 = once)", 0f, 60f, () -> c.enchantedClockRepeatMin, v -> c.enchantedClockRepeatMin = v, 0);

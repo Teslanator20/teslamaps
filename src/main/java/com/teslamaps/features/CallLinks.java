@@ -31,7 +31,7 @@ public final class CallLinks {
                     TeslaMapsConfig c = cfg();
                     b.label("Call Links");
                     b.toggle("Clickable /call Links", () -> c.callLinks, v -> c.callLinks = v)
-                            .desc("Adds a clickable chat line to call the right Abiphone contact.");
+                            .desc("Adds a clickable chat line to call the right Abiphone contact");
                     b.toggle("  Queen Mismyla (commission done)", () -> c.callLinkMismyla, v -> c.callLinkMismyla = v);
                     b.toggle("  Redial Fred (bad signal)", () -> c.callLinkFred, v -> c.callLinkFred = v);
                     b.toggle("  Trevor (new animal)", () -> c.callLinkTrevor, v -> c.callLinkTrevor = v);

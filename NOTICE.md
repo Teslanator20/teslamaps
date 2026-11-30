@@ -23,6 +23,7 @@ architecture. Ported files carry a `// Ported from <project>'s <file>` pointer.
 | SkyOcean | SkyOcean License v1 (code: MIT) |
 | critterMod (MrCloudy2) | MIT |
 | [NoammAddons](https://github.com/Noamm9/NoammAddons), WpcMod | CC0 1.0 |
+| [Lucide](https://lucide.dev) icons (font subset, config screen) | ISC |
 
 LGPL-2.1 §3 and LGPL-3.0 §2.2 both allow conveying the covered work under the GNU
 General Public License, which is how that code is redistributed here. CC0 requires

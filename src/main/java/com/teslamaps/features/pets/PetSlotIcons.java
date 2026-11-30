@@ -60,15 +60,14 @@ public final class PetSlotIcons {
                     TeslaMapsConfig c = b.config();
                     b.label("Pet Items & Menus");
                     b.toggle("Pet Candy On Icon", () -> c.petCandyOnIcon, v -> c.petCandyOnIcon = v)
-                            .desc("Red number top right on a pet's icon: how many Pet Candies were used on it")
+                            .desc("Pet Candies used shown on the pet icon")
                             .tags("candy", "pet");
                     b.toggle("  Not On Max Level Pets", () -> c.petCandyHideMaxed, v -> c.petCandyHideMaxed = v);
                     b.toggle("Candy Line On Max Level Pets", () -> c.petCandyLore, v -> c.petCandyLore = v)
-                            .desc("Hypixel hides \"(n/10) Pet Candy Used\" once a pet is max level, this puts it back")
+                            .desc("Restores the Pet Candy line on max level pets")
                             .tags("candy", "pet", "lore");
                     b.toggle("Pet Item Symbol On Icon", () -> c.petItemSymbol, v -> c.petItemSymbol = v)
-                            .desc("A symbol for the held pet item bottom right on the pet's icon, in every inventory. "
-                                    + "/tmap petsymbol <ITEM_ID> <symbol|off|reset> sets your own, § colours work")
+                            .desc("Held pet item symbol on the icon, /tmap petsymbol sets your own")
                             .tags("pet item", "held item", "symbol", "tier boost");
                     b.slider("  Symbol Scale", 0.3f, 1.5f, () -> c.petItemSymbolScale, v -> c.petItemSymbolScale = v, 2);
                 });

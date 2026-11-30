@@ -46,9 +46,9 @@ public final class Reparty {
                 .config("Party", b -> {
                     b.label("Reparty");
                     b.toggle("Reparty Command (/rp)", () -> cfg().repartyCommand, v -> cfg().repartyCommand = v)
-                            .desc("/rp or /reparty: disbands your party and invites everyone again. Leader only. Off: the command goes to the server; switching needs a rejoin.");
+                            .desc("/rp disbands and re-invites the party, leader only");
                     b.toggle("Auto-Accept Reparty Invites", () -> cfg().repartyAutoAccept, v -> cfg().repartyAutoAccept = v)
-                            .desc("After someone disbands, their invite within 60s is accepted for you.")
+                            .desc("After someone disbands, their invite within 60s is accepted for you")
                             .cheat();
                 });
     }

@@ -55,7 +55,7 @@ public class StartGUI extends TermSimGUI {
     public static List<Component> getTermPB(TerminalTypes type) {
         Float pb = TerminalSimulator.termSimPBs().get(type.name());
         if (pb == null) return List.of(Component.literal("§7No PB set!"));
-        return List.of(Component.literal("§7Personal Best: §d" + String.format("%.2f", pb) + "s"));
+        return List.of(Component.literal("§7Personal Best: §d" + String.format(java.util.Locale.ROOT, "%.2f", pb) + "s"));
     }
 
     @Override

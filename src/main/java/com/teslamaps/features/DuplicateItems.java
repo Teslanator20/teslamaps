@@ -38,9 +38,9 @@ public final class DuplicateItems {
                 .tick(DuplicateItems::tick)
                 .config("Inventory", b -> {
                     b.toggle("Mark Duplicate Items", () -> cfg().duplicateItems, v -> cfg().duplicateItems = v)
-                            .desc("Highlights items whose Hypixel item UUID shows up more than once in your inventory (duped items).");
+                            .desc("Highlights duped items that share one item UUID");
                     b.toggle("  Mark Everywhere", () -> cfg().duplicateItemsEverywhere, v -> cfg().duplicateItemsEverywhere = v)
-                            .desc("Also in every GUI, and against the storage / item search snapshots of other containers.");
+                            .desc("Also in every menu and against saved storage");
                     b.color("  Highlight Color", () -> cfg().colorDuplicateItem, v -> cfg().colorDuplicateItem = v);
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

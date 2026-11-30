@@ -36,7 +36,7 @@ public final class GaiaConstructHits {
                 .tick(GaiaConstructHits::tick)
                 .world(GaiaConstructHits::render)
                 .config("Combat", b -> b.toggle("Gaia Construct Hit Counter", () -> cfg().gaiaConstructHits, v -> cfg().gaiaConstructHits = v)
-                        .desc("Shows \"Hits: x / needed\" above Gaia Constructs (Diana). Red until the phase has enough hits, then green")
+                        .desc("Hits counter above Gaia Constructs (Diana)")
                         .tags("diana", "mythological", "golem", "gaia"));
     }
 

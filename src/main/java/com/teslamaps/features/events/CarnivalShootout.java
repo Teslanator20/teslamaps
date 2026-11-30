@@ -101,7 +101,7 @@ public final class CarnivalShootout {
                     TeslaMapsConfig c = b.config();
                     b.label("Carnival");
                     b.toggle("Zombie Shootout Helper", () -> c.carnivalZombieShootout, v -> c.carnivalZombieShootout = v)
-                            .desc("Carnival Zombie Shootout: zombies glow in their armor colour (leather/iron/gold/diamond), lit redstone lamps are boxed. Needs the Chivalrous Carnival perk.")
+                            .desc("Zombie Shootout: zombies glow by armor, lit lamps boxed")
                             .tags("carnival", "zombie", "shootout", "lamp");
                     b.toggle("  Only Highest Value", () -> c.carnivalShootoutHighestOnly, v -> c.carnivalShootoutHighestOnly = v);
                     b.toggle("  Despawn Timers", () -> c.carnivalShootoutTimers, v -> c.carnivalShootoutTimers = v);
@@ -109,7 +109,7 @@ public final class CarnivalShootout {
                     b.toggle("  Lamp Timer HUD", () -> c.carnivalShootoutLampTimer, v -> c.carnivalShootoutLampTimer = v)
                             .desc("Time until the lit lamp goes out again. Position in /tmap gui");
                     b.toggle("Catch a Fish Helper", () -> c.carnivalCatchAFish, v -> c.carnivalCatchAFish = v)
-                            .desc("Carnival Catch a Fish: the yellow (bonus) fish glow.")
+                            .desc("Carnival Catch a Fish: the yellow (bonus) fish glow")
                             .tags("carnival", "fish", "yellow");
                 });
     }
@@ -180,7 +180,7 @@ public final class CarnivalShootout {
         if (lamp != null && System.currentTimeMillis() - lampAt > 8000) lamp = null;
         if (lamp != null && c.carnivalShootoutLampTimer) {
             long left = 6000 - (System.currentTimeMillis() - lampAt);
-            lampLines = List.of("§6Lamp disappears in " + prefix(left, 6000) + String.format("%.1fs", Math.max(0, left) / 1000.0));
+            lampLines = List.of("§6Lamp disappears in " + prefix(left, 6000) + String.format(java.util.Locale.ROOT, "%.1fs", Math.max(0, left) / 1000.0));
         } else if (!lampLines.isEmpty()) {
             lampLines = List.of();
         }

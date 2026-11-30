@@ -25,14 +25,13 @@ public final class ConfigAccess {
                     TeslaMapsConfig c = cfg();
                     b.label("Config Access");
                     b.toggle("Reset Options To Default", () -> c.configResetOptions, v -> c.configResetOptions = v)
-                            .desc("Right-click a setting to put it back to its default. Adds a \"Reset To Defaults\" button "
-                                    + "above each category (click twice).")
+                            .desc("Right-click a setting to reset it to its default")
                             .tags("reset", "default");
                     b.toggle("Pause Menu Button", () -> c.pauseMenuConfigButton, v -> c.pauseMenuConfigButton = v)
-                            .desc("Gear in the top right of the pause menu, opens this screen and returns to the menu.")
+                            .desc("Gear in the pause menu that opens this screen")
                             .tags("pause", "escape", "gear");
                     b.toggle("SkyBlock Menu Button", () -> c.skyblockMenuConfigButton, v -> c.skyblockMenuConfigButton = v)
-                            .desc("Small gear in the top right of the SkyBlock Menu.")
+                            .desc("Small gear in the top right of the SkyBlock Menu")
                             .tags("skyblock menu", "gear");
                 });
 

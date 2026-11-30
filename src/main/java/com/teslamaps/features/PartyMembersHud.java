@@ -51,9 +51,9 @@ public final class PartyMembersHud {
                 .config("Party", b -> {
                     b.label("Party Members HUD");
                     b.toggle("Party Members HUD", () -> cfg().partyHud, v -> cfg().partyHud = v)
-                            .desc("Everyone in your party, leader crown, you in green, dungeon class and level when known. Hidden when you are alone.");
+                            .desc("Party list with leader crown, class and level");
                     b.toggle("  Only In Party Areas", () -> cfg().partyHudOnlyAreas, v -> cfg().partyHudOnlyAreas = v)
-                            .desc("Dungeon Hub, dungeons, Kuudra and Crimson Isle only.");
+                            .desc("Dungeon Hub, dungeons, Kuudra and Crimson Isle only");
                     b.slider("  Max Members Shown", 1f, 20f, () -> (float) cfg().partyHudMax, v -> cfg().partyHudMax = Math.round(v), 0);
                     b.info("Position and scale in /tmap gui");
                 });

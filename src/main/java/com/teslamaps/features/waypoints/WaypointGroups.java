@@ -81,7 +81,7 @@ public final class WaypointGroups {
                 .config("Ordered Waypoints", b -> {
                     b.label("Waypoint Groups");
                     b.toggle("Waypoint Groups", () -> cfg().waypointGroups, v -> cfg().waypointGroups = v)
-                            .desc("Named waypoint sets per island, free or as an ordered route. /tmap wpgroup")
+                            .desc("Named waypoint sets or routes per island, /tmap wpgroup")
                             .tags("waypoints", "groups", "route");
                     b.toggle("  Beam", () -> cfg().waypointGroupsBeam, v -> {
                         cfg().waypointGroupsBeam = v;

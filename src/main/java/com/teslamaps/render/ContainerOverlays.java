@@ -67,6 +67,7 @@ public class ContainerOverlays {
         }
 
         com.teslamaps.features.BazaarOwnOrders.render(context);
+        com.teslamaps.features.bazaar.BazaarOrderTracker.renderSlots(context);
         com.teslamaps.features.TradeValue.render(context);
         com.teslamaps.features.BitsShopHelper.render(context);
         com.teslamaps.features.foraging.StarlynCouponProfit.render(context, mouseX, mouseY);

@@ -66,7 +66,7 @@ public final class TiaRelayHelper {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Tia Relay Helper", () -> c.tiaRelayHelper, v -> c.tiaRelayHelper = v)
-                            .desc("Network Relay menu: right-click the 4 slots, the order #1-#4 appears on the slots (measured from the sound pitch).");
+                            .desc("Right-click the 4 relay slots to see the order #1-#4");
                     b.toggle("  Mute Wolf Whine", () -> c.tiaRelayMute, v -> c.tiaRelayMute = v);
                     b.toggle("  Waypoint To Next Relay", () -> c.tiaRelayNextWaypoint, v -> c.tiaRelayNextWaypoint = v);
                     b.toggle("  Show All Relays On Island", () -> c.tiaRelayAllWaypoints, v -> c.tiaRelayAllWaypoints = v);

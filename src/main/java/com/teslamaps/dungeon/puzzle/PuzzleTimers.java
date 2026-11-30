@@ -73,7 +73,7 @@ public class PuzzleTimers {
 
     /** Main thread. Reward chest opening, tick-exact unlike the map checkmark. */
     public static void onBlockEvent(BlockPos pos, Block block) {
-        if (block != Blocks.CHERRY_LOG || current == null || reported || currentRoom == null) return;
+        if ((block != Blocks.JUNGLE_LOG && block != Blocks.CHERRY_LOG) || current == null || reported || currentRoom == null) return;
         if (!TeslaMapsConfig.get().puzzleTimers) return;
         int[][] targets = CHEST_POS.get(current);
         if (targets == null) return;
@@ -112,12 +112,12 @@ public class PuzzleTimers {
         boolean newPb = pb == null || secs < pb;
         String suffix;
         if (newPb) {
-            suffix = pb == null ? " §6§l(NEW PB!)" : String.format(" §6§l(NEW PB!§r §7old: %.2fs§6§l)", pb);
+            suffix = pb == null ? " §6§l(NEW PB!)" : String.format(java.util.Locale.ROOT, " §6§l(NEW PB!§r §7old: %.2fs§6§l)", pb);
             c.puzzlePbs.put(name, secs);
             TeslaMapsConfig.save();
         } else {
-            suffix = String.format(" §7(PB: %.2fs)", pb);
+            suffix = String.format(java.util.Locale.ROOT, " §7(PB: %.2fs)", pb);
         }
-        mc.player.sendSystemMessage(Component.literal(String.format("§b[TeslaMaps] §f%s solved in §a%.2fs%s", name, secs, suffix)));
+        mc.player.sendSystemMessage(Component.literal(String.format(java.util.Locale.ROOT, "§b[TeslaMaps] §f%s solved in §a%.2fs%s", name, secs, suffix)));
     }
 }

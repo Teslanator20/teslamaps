@@ -31,10 +31,10 @@ public final class PlayerChat {
     private static final Pattern NPC = Pattern.compile("^\\[NPC] (?<author>[^:]{1,40}?): (?<msg>.*)$", Pattern.DOTALL);
     // [level] emblem [rank] name: message
     private static final Pattern ALL = Pattern.compile(
-            "^(?:\\[(?<level>\\d{1,4})] )?(?<author>(?:[^\\w\\s\\[]{1,2} )?(?:\\[[^\\]]{1,20}] )?[A-Za-z0-9_]{1,16})(?: [^\\w\\s:]{1,2})?: (?<msg>.*)$",
+            "^(?:\\[(?<level>\\d{1,4})] )?(?<author>(?:[^\\w\\s\\[]{1,2} )?(?:\\[[^\\]]{1,20}] )*[A-Za-z0-9_]{1,16})(?: [^\\w\\s:]{1,2})?: (?<msg>.*)$",
             Pattern.DOTALL);
     private static final Pattern SHOW_ITEM = Pattern.compile(
-            "^(?:\\[(?<level>\\d{1,4})] )?(?<author>(?:[^\\w\\s\\[]{1,2} )?(?:\\[[^\\]]{1,20}] )?[A-Za-z0-9_]{1,16})(?: ♲)* (?<msg>(?:is holding|is friends with a|is wearing|has) \\[.+])$",
+            "^(?:\\[(?<level>\\d{1,4})] )?(?<author>(?:[^\\w\\s\\[]{1,2} )?(?:\\[[^\\]]{1,20}] )*[A-Za-z0-9_]{1,16})(?: ♲)* (?<msg>(?:is holding|is friends with a|is wearing|has) \\[.+])$",
             Pattern.DOTALL);
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
     // Hypixel's own speakers use the player shape too

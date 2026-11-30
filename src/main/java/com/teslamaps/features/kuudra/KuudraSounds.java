@@ -24,7 +24,7 @@ public final class KuudraSounds {
                     TeslaMapsConfig c = cfg();
                     b.label("Build Sounds");
                     b.toggle("Ballista Build Sounds", () -> c.kuuBallistaSounds, v -> c.kuuBallistaSounds = v)
-                            .desc("Only during the build phase: mutes the anvil hammering, all sounds, or swaps the anvil for your own sound");
+                            .desc("Build phase: mute the anvil, all sounds, or swap the anvil");
                     b.dropdown("  Mode", MODES, () -> c.kuuBallistaSoundMode, v -> c.kuuBallistaSoundMode = v);
                     b.soundDropdown("  Replacement Sound", SoundOptions.keys(), () -> c.kuuBallistaSoundType, v -> c.kuuBallistaSoundType = v);
                     b.slider("  Replacement Volume", 0f, 2f, () -> c.kuuBallistaSoundVolume, v -> c.kuuBallistaSoundVolume = v, 2);

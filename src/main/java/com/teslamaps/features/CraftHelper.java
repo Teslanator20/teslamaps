@@ -58,7 +58,7 @@ public final class CraftHelper {
                 .config(SECTION, b -> {
                     b.label("Craft Helper");
                     b.toggle("Craft Helper", () -> cfg().craftHelper, v -> cfg().craftHelper = v)
-                            .desc("Recipe tree for a target item with progress from inventory, sacks and storage. /tmap craft <item> [amount]");
+                            .desc("Recipe tree with progress for an item: /tmap craft <item>");
                     b.toggle("  Count Sacks", () -> cfg().craftHelperSacks, v -> cfg().craftHelperSacks = v);
                     b.toggle("  Count Storage", () -> cfg().craftHelperStorage, v -> cfg().craftHelperStorage = v);
                     b.toggle("  Done Message", () -> cfg().craftHelperDoneMessage, v -> cfg().craftHelperDoneMessage = v);
@@ -301,7 +301,7 @@ public final class CraftHelper {
     }
 
     private static String fmt(long n) {
-        return n >= 100_000 ? com.teslamaps.utils.NumberUtil.formatSuffixed(n) : String.valueOf(n);
+        return n >= 100_000 ? com.teslamaps.utils.NumberUtil.formatSuffixed(n) : com.teslamaps.utils.ItemPrice.full(n);
     }
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker d) {

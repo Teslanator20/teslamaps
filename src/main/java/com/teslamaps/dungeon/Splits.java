@@ -64,7 +64,7 @@ public class Splits {
     }
 
     private static final String MORT = "\\[NPC] Mort: Here, I found this map when I first entered the dungeon\\.|\\[NPC] Mort: Right-click the Orb for spells, and Left-click \\(or Drop\\) to use your Ultimate!";
-    private static final String BLOOD_OPEN = "^\\[BOSS] The Watcher: (Congratulations, you made it through the Entrance\\.|Ah, you've finally arrived\\.|Ah, we meet again\\.\\.\\.|So you made it this far\\.\\.\\. interesting\\.|You've managed to scratch and claw your way here, eh\\?|I'm starting to get tired of seeing you around here\\.\\.\\.|Oh\\.\\. hello\\?|Things feel a little more roomy now, eh\\?)$|^The BLOOD DOOR has been opened!$";
+    private static final String BLOOD_OPEN = "^\\[BOSS] The Watcher: (Congratulations, you made it through the Entrance\\.|Ah, you've finally arrived\\.|Ah, we meet again\\..*|So you made it this far\\.\\.\\. interesting\\.|You've managed to scratch and claw your way here, eh\\?|I'm starting to get tired of seeing you around here\\.\\.\\.|Oh\\.\\. hello\\?|Things feel a little more roomy now, eh\\?|Ah, we meet again\\. As I foresaw\\.\\.\\.)$|^The BLOOD DOOR has been opened!$";
     private static final String PORTAL_ENTRY = "\\[BOSS] The Watcher: You have proven yourself\\. You may pass\\.";
     private static final String TOTAL = "^\\s*☠ Defeated (.+) in 0?([\\dhms ]+?)\\s*(\\(NEW RECORD!\\))?$";
 
@@ -288,10 +288,12 @@ public class Splits {
     }
 
     private static void sendSplit(String name, long durationMs) {
+        Long pb = TeslaMapsConfig.get().splitPbs.get(pbKey(name));
         updatePb(name, durationMs);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.sendSystemMessage(Component.literal("§a[TeslaMaps] " + name + " §7- §f" + formatTime(durationMs)));
+        String pbText = pb == null ? "" : durationMs < pb ? " §d(PB! " + shortTime(pb) + ")" : " §8(" + shortTime(pb) + ")";
+        mc.player.sendSystemMessage(Component.literal("§a[TeslaMaps] " + name + " §7- §f" + formatTime(durationMs) + pbText));
     }
 
     private static void sendAllSplits() {
@@ -324,7 +326,7 @@ public class Splits {
 
     private static void updatePb(String name, long durationMs) {
         if (durationMs <= 0) return;
-        if (com.teslamaps.adm.sim.P3Sim.inSim()) return;
+        if (com.teslamaps.adm.SimBridge.inSim()) return;
         TeslaMapsConfig c = TeslaMapsConfig.get();
         String key = pbKey(name);
         Long pb = c.splitPbs.get(key);
@@ -477,6 +479,12 @@ public class Splits {
         bossEntryTick = null;
         currentLine = null;
         doorsLine = score300Time = score300Tick = null;
+    }
+
+    /** 8.8 under a minute, 1:02.3 above. */
+    private static String shortTime(long ms) {
+        if (ms >= 60_000) return formatTime(ms);
+        return (ms / 1000) + "." + (ms % 1000) / 100;
     }
 
     private static String formatTime(long ms) {

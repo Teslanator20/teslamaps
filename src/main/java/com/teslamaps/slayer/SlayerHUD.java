@@ -19,17 +19,35 @@ import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.phys.AABB;
 
 public class SlayerHUD {
-    private static final Pattern INFERNO_PATTERN = Pattern.compile("Inferno Demonlord (I{1,3}V?|IV|V)\\s*(ᛤ)?\\s*([\\d.]+)([kKmMbB]?)❤");
+    private static final Pattern INFERNO_PATTERN = Pattern.compile("Inferno Demonlord (I{1,3}V?|IV|V)\\s*(ᛤ)?\\s*([\\d.]+)([kKmMbB]?)(?:/([\\d.]+)([kKmMbB]?))?❤");
+    /** Boss HP tag "cur❤" or "cur/max❤": group 1 = cur, group 2 = max or null. */
+    public static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)(?:/([\\d.,]+[kKmMbB]?))?❤");
+    private static final Pattern DEAD_HP =Pattern.compile("(?<![\\d.,])0(?:/[\\d.,]+[kKmMbB]?)?❤");
 
     private static final Pattern PHASE_PATTERN = Pattern.compile("(SPIRIT|ASHEN|CRYSTAL|AURIC)\\s*♨(\\d+)");
 
-    private static final Pattern MINIBOSS_PATTERN_FLARE = Pattern.compile("(?:♨\\s*)?(Burningsoul|Kindleheart|Flare)\\s*Demon\\s*([\\d.]+)([kKmMbB]?)❤");
-    private static final Pattern MINIBOSS_PATTERN = Pattern.compile("♨\\s*(Burningsoul|Kindleheart)\\s*Demon\\s*([\\d.]+)([kKmMbB]?)❤");
+    private static final Pattern MINIBOSS_PATTERN_FLARE = Pattern.compile("(?:♨\\s*)?(Burningsoul|Kindleheart|Flare)\\s*Demon\\s*([\\d.]+)([kKmMbB]?)(?:/[\\d.]+[kKmMbB]?)?❤");
+    private static final Pattern MINIBOSS_PATTERN = Pattern.compile("♨\\s*(Burningsoul|Kindleheart)\\s*Demon\\s*([\\d.]+)([kKmMbB]?)(?:/[\\d.]+[kKmMbB]?)?❤");
 
-    private static final Pattern QUAZII_PATTERN = Pattern.compile("ⓆⓊⒶⓏⒾⒾ\\s*([\\d.]+)([kKmMbB]?)❤");
-    private static final Pattern TYPHOEUS_PATTERN = Pattern.compile("ⓉⓎⓅⒽⓄⒺⓊⓈ\\s*([\\d.]+)([kKmMbB]?)❤");
+    private static final Pattern QUAZII_PATTERN = Pattern.compile("ⓆⓊⒶⓏⒾⒾ\\s*([\\d.]+)([kKmMbB]?)(?:/[\\d.]+[kKmMbB]?)?❤");
+    private static final Pattern TYPHOEUS_PATTERN = Pattern.compile("ⓉⓎⓅⒽⓄⒺⓊⓈ\\s*([\\d.]+)([kKmMbB]?)(?:/[\\d.]+[kKmMbB]?)?❤");
 
     private static final Pattern SPAWNED_BY_PATTERN = Pattern.compile("(?i)spawned\\s*by:?\\s*(\\w+)");
+    private static final Pattern OWNER_PATTERN = Pattern.compile("(\\w{1,16})'s? SLAYER BOSS");
+
+    /** "Spawned by: X" (old) or "X's SLAYER BOSS" (new) owner line, null if neither. */
+    public static String ownerLine(String name) {
+        String clean = com.teslamaps.utils.StringUtil.stripTrim(name);
+        Matcher m = OWNER_PATTERN.matcher(clean);
+        if (m.find()) return m.group(1);
+        m = SPAWNED_BY_PATTERN.matcher(clean);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** Boss tag at 0 HP, old " 0❤" and new "0/max❤". */
+    public static boolean isDeadTag(String name) {
+        return DEAD_HP.matcher(com.teslamaps.utils.StringUtil.strip(name)).find();
+    }
 
     // non-Inferno slayer bosses/minibosses, matched against nametag armor stands (need a ❤ HP tag)
     private static final String[] GENERIC_BOSSES = {
@@ -38,7 +56,7 @@ public class SlayerHUD {
     };
     private static final String[] GENERIC_MINIBOSSES = {
         "Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant",
-        "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula",
+        "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula", "Primordial Jockey", "Primordial Viscount",
         "Pack Enforcer", "Sven Follower", "Sven Alpha",
         "Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac"
     };
@@ -177,7 +195,10 @@ public class SlayerHUD {
                 hasShield = shield != null && !shield.isEmpty();
 
                 double baseMax = bossTier > 0 && bossTier < INFERNO_MAX_HP.length ? INFERNO_MAX_HP[bossTier] : 50_000_000;
-                if (hasShield) {
+                if (bossMatcher.group(5) != null) {
+                    maxHP = parseHP(bossMatcher.group(5), bossMatcher.group(6));
+                    phaseMaxHP = maxHP;
+                } else if (hasShield) {
                     maxHP = baseMax * 3;
                     phaseMaxHP = baseMax * 3;
                 } else {
@@ -352,7 +373,7 @@ public class SlayerHUD {
             ArmorStand as = stands.get(i);
             String name = names[i];
             if (!isBossTag(name)) continue;
-            if (!as.isAlive() || name.endsWith(" 0❤")) continue;
+            if (!as.isAlive() || isDeadTag(name)) continue;
             String owner = ownerOf(as);
             if (owner != null && owner.equalsIgnoreCase(me)) {
                 bossOwner = owner;
@@ -383,10 +404,10 @@ public class SlayerHUD {
         String cached = ownerCache.get(bossTag.getId());
         if (cached != null) return cached;
         for (ArmorStand s : NametagMobs.namedStands(bossTag, 1.5)) {
-            Matcher m = SPAWNED_BY_PATTERN.matcher(s.getName().getString());
-            if (m.find()) {
-                ownerCache.put(bossTag.getId(), m.group(1));
-                return m.group(1);
+            String o = ownerLine(s.getName().getString());
+            if (o != null) {
+                ownerCache.put(bossTag.getId(), o);
+                return o;
             }
         }
         return null;
@@ -501,6 +522,13 @@ public class SlayerHUD {
         return name.contains("Burningsoul Demon") || name.contains("Kindleheart Demon")
                 || (TeslaMapsConfig.get().slayerFlareDemon && name.contains("Flare Demon"))
                 || containsAny(name, GENERIC_MINIBOSSES);
+    }
+
+    /** Miniboss name in a nametag, null if none. */
+    public static String minibossName(String name) {
+        for (String n : GENERIC_MINIBOSSES) if (name.contains(n)) return n;
+        for (String n : new String[]{"Burningsoul Demon", "Kindleheart Demon", "Flare Demon"}) if (name.contains(n)) return n;
+        return null;
     }
 
     private static int parseTier(String tierStr) {
@@ -714,7 +742,7 @@ public class SlayerHUD {
 
         double bph = com.teslamaps.features.SkillTracker.bossesPerHour();
         if (bph > 0) {
-            msg.append(ChatFormatting.WHITE).append(" | B/h: ").append(ChatFormatting.GOLD).append(String.format("%.1f", bph));
+            msg.append(ChatFormatting.WHITE).append(" | B/h: ").append(ChatFormatting.GOLD).append(String.format(java.util.Locale.ROOT, "%.1f", bph));
         }
 
         mc.player.sendSystemMessage(Component.literal(msg.toString()));

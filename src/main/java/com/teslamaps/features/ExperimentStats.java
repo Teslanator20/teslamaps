@@ -109,18 +109,17 @@ public final class ExperimentStats {
                     TeslaMapsConfig c = cfg();
                     b.label("Experimentation Stats");
                     b.toggle("Experiments Dry Streak", () -> c.expDryStreak, v -> { c.expDryStreak = v; rebuildDry(); })
-                            .desc("Superpairs attempts and Enchanting Exp since your last ULTRA-RARE, shown at the table. Position in /tmap gui.");
+                            .desc("Attempts and Enchanting Exp since your last ULTRA-RARE");
                     b.toggle("  Attempts", () -> c.expDryStreakAttempts, v -> { c.expDryStreakAttempts = v; rebuildDry(); });
                     b.toggle("  Enchanting Exp", () -> c.expDryStreakXp, v -> { c.expDryStreakXp = v; rebuildDry(); });
                     b.button("  Reset Dry Streak", ExperimentStats::resetDry);
                     b.toggle("Experiments Profit Tracker", () -> c.expProfitTracker, v -> c.expProfitTracker = v)
-                            .desc("Loot, Enchanting Exp, bits for bonus charges and XP bottles used, with profit per hour "
-                                    + "and time at the table. Shown at the table. Position in /tmap gui.");
+                            .desc("Loot, exp and bottle costs with profit per hour");
                     b.toggle("  Count Used XP Bottles", () -> c.expProfitTrackBottles, v -> c.expProfitTrackBottles = v);
                     b.priceSource("  Price Source", () -> c.expProfitPriceSource, v -> c.expProfitPriceSource = v);
                     b.trackerButtons(tracker);
                     b.toggle("Guardian Pet Reminder", () -> c.expGuardianReminder, v -> c.expGuardianReminder = v)
-                            .desc("Chat, sound and a warning over the table menu when you open it without a Guardian pet.");
+                            .desc("Warns when you open the table without a Guardian pet");
                 });
     }
 
@@ -146,7 +145,7 @@ public final class ExperimentStats {
             return;
         }
         long[] d = dry();
-        String attempts = d[0] + (d[0] == 1 ? " Attempt" : " Attempts");
+        String attempts = com.teslamaps.utils.ItemPrice.full(d[0]) + (d[0] == 1 ? " Attempt" : " Attempts");
         String xp = shortNum(d[1]) + " XP";
         List<String> out = new ArrayList<>();
         out.add("§cDry-Streak since last §5ULTRA-RARE");
@@ -427,9 +426,6 @@ public final class ExperimentStats {
     }
 
     private static String shortNum(long n) {
-        if (n >= 1_000_000_000) return String.format(Locale.ROOT, "%.1fB", n / 1e9);
-        if (n >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", n / 1e6);
-        if (n >= 1_000) return String.format(Locale.ROOT, "%.1fk", n / 1e3);
-        return String.valueOf(n);
+        return com.teslamaps.utils.ItemPrice.format(n);
     }
 }

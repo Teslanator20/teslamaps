@@ -37,7 +37,7 @@ public final class AccessoryData {
 
     private static final String MISC_URL =
             "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/misc.json";
-    private static final Pattern BAG_TITLE = Pattern.compile("^Accessory Bag(?: \\((\\d+)/\\d+\\))?$");
+    private static final Pattern BAG_TITLE = Pattern.compile("^(?:\\((\\d+)/\\d+\\) )?Accessory Bag(?: \\((\\d+)/\\d+\\))?$");
 
     public enum Status {
         COLLECTED("§a✔", "§aCollected"),
@@ -113,7 +113,8 @@ public final class AccessoryData {
         }
         if (now - openedMs < 500 || now - lastCaptureMs < 500) return;
         lastCaptureMs = now;
-        int page = m.group(1) == null ? 1 : Integer.parseInt(m.group(1));
+        String pg = m.group(1) != null ? m.group(1) : m.group(2);
+        int page = pg == null ? 1 : Integer.parseInt(pg);
         List<String> ids = new ArrayList<>();
         List<String> rec = new ArrayList<>();
         for (Slot slot : cs.getMenu().slots) {

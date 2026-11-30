@@ -16,12 +16,12 @@ public final class BigItems {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Big Items");
                     b.toggle("Big Items", () -> c.bigItems, v -> c.bigItems = v)
-                            .desc("Draws item icons in container slots bigger.");
+                            .desc("Draws item icons in container slots bigger");
                     b.slider("  Size", 1f, 1.6f, () -> c.bigItemsScale, v -> c.bigItemsScale = v, 2);
                     b.toggle("  Heads Only", () -> c.bigItemsHeadsOnly, v -> c.bigItemsHeadsOnly = v)
-                            .desc("Only player heads get bigger.");
+                            .desc("Only player heads get bigger");
                     b.toggle("  Scale With Rarity", () -> c.bigItemsRarity, v -> c.bigItemsRarity = v)
-                            .desc("Rarer items get more of the extra size, commons stay small.");
+                            .desc("Rarer items get more of the extra size, commons stay small");
                 });
     }
 

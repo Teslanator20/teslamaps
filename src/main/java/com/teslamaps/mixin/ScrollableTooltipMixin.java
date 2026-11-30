@@ -43,13 +43,15 @@ public class ScrollableTooltipMixin {
     }
 
     @ModifyVariable(
-        method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V",
+        method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;Z)V",
         at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private List<Component> teslamaps$prepareBackpackTooltip(List<Component> lines) {
         return BackpackPreview.prepareTooltip(lines);
     }
 
-    @ModifyVariable(method = "setTooltipForNextFrameInternal", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+    @ModifyVariable(
+        method = "setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;ZZ)V",
+        at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private List<ClientTooltipComponent> teslamaps$insertBackpackGrid(List<ClientTooltipComponent> components) {
         BackpackPreview.applyGrid(components);
         return components;

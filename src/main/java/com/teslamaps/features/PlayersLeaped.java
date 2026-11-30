@@ -75,7 +75,7 @@ public final class PlayersLeaped {
                 .config("F7 / M7", b -> {
                     b.label("Players Leaped");
                     b.toggle("Players Leaped Counter", () -> cfg().playersLeaped, v -> cfg().playersLeaped = v)
-                            .desc("NoammAddons' \"0/4 Players Leaped\" at SS, EE2, EE3, Core and P5. Position in /tmap gui.");
+                            .desc("Leaped x/4 counter at SS, EE2, EE3, Core and P5");
                     b.toggle("  Everyone Leaped Alert", () -> cfg().playersLeapedAlert, v -> cfg().playersLeapedAlert = v);
                 });
     }

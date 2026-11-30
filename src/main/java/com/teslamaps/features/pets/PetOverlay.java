@@ -37,9 +37,9 @@ public class PetOverlay {
     }
 
     public static final String LINES_ID = "petOverlay";
-    private static final String[] LINE_KEYS = {"name", "progress", "total", "rate", "eta", "item", "share", "last"};
+    private static final String[] LINE_KEYS = {"name", "progress", "total", "rate", "eta", "session", "item", "share", "last"};
     private static final String[] LINE_LABELS = {"Name + Level", "Level Progress", "Total Pet XP", "XP/h",
-            "Until Next / Max Level", "Pet Item", "Exp Share Pets", "Last Pet"};
+            "Until Next / Max Level", "Session Leveling", "Pet Item", "Exp Share Pets", "Last Pet"};
 
     static {
         com.teslamaps.utils.LineOrder.define(LINES_ID, LINE_KEYS, LINE_LABELS);
@@ -98,7 +98,7 @@ public class PetOverlay {
 
     public static void render(GuiGraphicsExtractor ctx, DeltaTracker delta) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        if (!c.petOverlay || c.petLevelTracker) return;
+        if (!c.petOverlay) return;
         if (!PetTracker.hasPet()) {
             if (com.teslamaps.features.TabWidgetHint.on() && PetTracker.widgetMissing()) {
                 com.teslamaps.features.TabWidgetHint.draw(ctx, Minecraft.getInstance(), c.petOverlayX, c.petOverlayY, c.petOverlayScale, MISSING);
@@ -122,8 +122,16 @@ public class PetOverlay {
     public static void drawPreview(GuiGraphicsExtractor ctx, Minecraft mc, int x, int y, float scale) {
         boolean live = PetTracker.hasPet() && cachedLines != null;
         ItemStack icon = live ? cachedIcon : PetIcons.forType("GOLDEN_DRAGON");
-        draw(ctx, mc, x, y, scale, live ? cachedLines : PREVIEW_LINES, icon,
+        draw(ctx, mc, x, y, scale, live ? cachedLines : preview(), icon,
                 live ? cachedProgress : 0.5f);
+    }
+
+    private static String[] preview() {
+        if (!TeslaMapsConfig.get().petOverlaySession) return PREVIEW_LINES;
+        List<String> out = new ArrayList<>(List.of(PREVIEW_LINES));
+        out.addAll(PetLevelTracker.SAMPLE_MAIN);
+        out.addAll(PetLevelTracker.SAMPLE_SHARE);
+        return out.toArray(new String[0]);
     }
 
     private static ItemStack icon() {
@@ -174,6 +182,12 @@ public class PetOverlay {
             }
         }
 
+        if (c.petOverlaySession) {
+            l.key("session");
+            for (String s : PetLevelTracker.mainLines()) l.add(s);
+            l.key("share");
+            for (String s : PetLevelTracker.shareLines()) l.add(s);
+        }
         String held = PetTracker.heldItem();
         if (held != null && !held.isEmpty()) l.key("item").add("§ePet Item§7: §9" + held);
         if (c.petOverlayExpShare) {
@@ -181,9 +195,9 @@ public class PetOverlay {
             int active = com.teslamaps.api.ElectionApi.hasPerk("Sharing is Caring") ? 3 : 1;
             for (int i = 0; i < share.length; i++) {
                 PetStore.Pet p = share[i];
-                if (p == null || p.type == null) continue;
+                if (p == null || p.type == null || (c.petOverlaySession && i < active)) continue;
                 l.key("share").add((i >= active ? "§8Share (off): §7" : "§eShare§7: ") + "[Lvl " + p.level + "] "
-                        + rarityCode(p.rarity) + PetConstants.displayName(p.type));
+                        + PetRarity.code(p.rarity) + PetConstants.displayName(p.type));
             }
         }
         String last = PetTracker.lastPetLine();
@@ -191,19 +205,6 @@ public class PetOverlay {
         List<String> out = l.build();
         if (com.teslamaps.features.TabWidgetHint.on() && PetTracker.widgetMissing()) out.add("§cPet tab widget missing §7(/tab)");
         return out.toArray(new String[0]);
-    }
-
-    private static String rarityCode(String rarity) {
-        if (rarity == null) return "§7";
-        return switch (rarity) {
-            case "COMMON" -> "§f";
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            default -> "§7";
-        };
     }
 
     private static String eta(double xp, double rate) {
@@ -224,7 +225,7 @@ public class PetOverlay {
         int textOffset = hasIcon ? iconBox + 2 : 0;
         int w = width(mc, ls) + textOffset;
         ItemStack[] share = hasIcon ? cachedShare : NO_SHARE;
-        int h = Math.max(ls.length * 10, hasIcon ? iconBox + (share.length > 0 ? 10 : 0) : 0);
+        int h = Math.max(height(ls), hasIcon ? iconBox + (share.length > 0 ? 10 : 0) : 0);
 
         var pose = ctx.pose();
         pose.pushMatrix();
@@ -251,8 +252,31 @@ public class PetOverlay {
                 if (i < off.length && off[i]) ctx.fill(sx, sy, sx + 8, sy + 8, 0x99000000);
             }
         }
-        for (int i = 0; i < ls.length; i++) ctx.text(mc.font, ls[i], textOffset, i * 10, 0xFFFFFFFF, true);
+        int ty = 0;
+        for (String l : ls) {
+            if (isBar(l)) {
+                int sep = l.indexOf('|');
+                float p = Float.parseFloat(l.substring(1, sep));
+                int color = (int) Long.parseLong(l.substring(sep + 1), 16);
+                ctx.fill(textOffset, ty, w, ty + 3, 0xFF2A2A2A);
+                ctx.fill(textOffset, ty, textOffset + Math.round((w - textOffset) * p), ty + 3, color);
+                ty += 5;
+            } else {
+                ctx.text(mc.font, l, textOffset, ty, 0xFFFFFFFF, true);
+                ty += 10;
+            }
+        }
         pose.popMatrix();
+    }
+
+    private static boolean isBar(String l) {
+        return !l.isEmpty() && l.charAt(0) == PetLevelTracker.BAR;
+    }
+
+    private static int height(String[] ls) {
+        int h = 0;
+        for (String l : ls) h += isBar(l) ? 5 : 10;
+        return h;
     }
 
     /** Rarity disc with an xp arc, clockwise from the top. */
@@ -278,20 +302,23 @@ public class PetOverlay {
             case "§5" -> 0xAA00AA;
             case "§6" -> 0xFFAA00;
             case "§d" -> 0xFF55FF;
+            case "§b" -> 0x55FFFF;
+            case "§c" -> 0xFF5555;
+            case "§4" -> 0xAA0000;
             default -> 0xAAAAAA;
         };
     }
 
     private static int width(Minecraft mc, String[] ls) {
         int w = 0;
-        for (String l : ls) w = Math.max(w, mc.font.width(l));
+        for (String l : ls) if (!isBar(l)) w = Math.max(w, mc.font.width(l));
         return w;
     }
 
     public static int[] previewSize(Minecraft mc) {
-        String[] ls = PetTracker.hasPet() && cachedLines != null ? cachedLines : PREVIEW_LINES;
+        String[] ls = PetTracker.hasPet() && cachedLines != null ? cachedLines : preview();
         int iconBox = TeslaMapsConfig.get().petOverlayRing ? 24 : 18;
-        return new int[]{width(mc, ls) + iconBox + 2 + 8, Math.max(ls.length * 10, iconBox + (cachedShare.length > 0 ? 10 : 0)) + 4};
+        return new int[]{width(mc, ls) + iconBox + 2 + 8, Math.max(height(ls), iconBox + (cachedShare.length > 0 ? 10 : 0)) + 4};
     }
 
     private static String separators(double v) {

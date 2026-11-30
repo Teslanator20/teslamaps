@@ -35,7 +35,7 @@ public final class ChargeBottleNotice {
                     TeslaMapsConfig c = cfg();
                     b.label("Charge Bottles");
                     b.toggle("Full Bottle Warning", () -> c.chargeBottleNotice, v -> c.chargeBottleNotice = v)
-                            .desc("Every 10 s while fishing: chat note when a Thunder, Storm or Hurricane in a Bottle is full and no empty one is in your inventory")
+                            .desc("Chat note when your bottle is full and you have no empty one")
                             .tags("thunder", "storm", "hurricane", "bottle", "jawbus", "fishing");
                 });
     }

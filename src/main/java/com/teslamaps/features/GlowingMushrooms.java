@@ -42,7 +42,7 @@ public final class GlowingMushrooms {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Glowing Mushroom Highlight", () -> c.glowingMushrooms, v -> c.glowingMushrooms = v)
-                            .desc("Marks the glowing mushrooms in the Glowing Mushroom Cave (The Farming Islands), found by their particles.")
+                            .desc("Marks glowing mushrooms in the Farming Islands cave")
                             .tags("mushroom", "glowing", "barn", "farming islands", "cave");
                     b.espStyle("Mushroom", () -> c.glowingMushroomStyle);
                 });

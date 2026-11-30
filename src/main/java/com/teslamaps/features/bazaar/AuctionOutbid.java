@@ -19,12 +19,12 @@ public final class AuctionOutbid {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("AuctionOutbid").when(() -> cfg().auctionOutbidWarning)
+        Feature.of("AuctionOutbid").section("Inventory").when(() -> cfg().auctionOutbidWarning)
                 .serverChat(AuctionOutbid::onChat)
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Auction Outbid Warning", () -> c.auctionOutbidWarning, v -> c.auctionOutbidWarning = v)
-                            .desc("Title \"You have been outbid!\" when someone outbids you on the auction house")
+                            .desc("Title when someone outbids you on the AH")
                             .tags("auction", "outbid", "bid", "ah");
                     b.toggle("  Sound", () -> c.auctionOutbidSound, v -> c.auctionOutbidSound = v);
                 });

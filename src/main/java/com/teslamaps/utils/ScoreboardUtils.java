@@ -35,25 +35,40 @@ public class ScoreboardUtils {
 
         if (objective == null) return cached = lines;
 
-        for (ScoreHolder scoreHolder : scoreboard.getTrackedPlayers()) {
-            var scoresMap = scoreboard.listPlayerScores(scoreHolder);
-            if (!scoresMap.containsKey(objective)) continue;
-
-            PlayerTeam team = scoreboard.getPlayersTeam(scoreHolder.getScoreboardName());
-            if (team != null) {
-                String prefix = team.getPlayerPrefix().getString();
-                String suffix = team.getPlayerSuffix().getString();
-                String line = prefix + suffix;
-                if (!line.trim().isEmpty()) {
-                    lines.add(line);
-                }
-            }
+        // bottom row first, the reverse below puts the title on top
+        List<net.minecraft.world.scores.PlayerScoreEntry> entries = new ArrayList<>(scoreboard.listPlayerScores(objective));
+        entries.sort(java.util.Comparator.comparingInt(net.minecraft.world.scores.PlayerScoreEntry::value)
+                .thenComparing(net.minecraft.world.scores.PlayerScoreEntry::owner, String.CASE_INSENSITIVE_ORDER.reversed()));
+        for (net.minecraft.world.scores.PlayerScoreEntry e : entries) {
+            PlayerTeam team = scoreboard.getPlayersTeam(e.owner());
+            if (team == null) continue;
+            String line = team.getPlayerPrefix().getString() + team.getPlayerSuffix().getString();
+            if (!line.trim().isEmpty()) lines.add(line);
         }
 
         lines.add(objective.getDisplayName().getString());
         java.util.Collections.reverse(lines);
 
         return cached = lines;
+    }
+
+    /** Text of a location line ("⏣ Village"), null for any other line. */
+    public static String areaName(String line) {
+        if (line == null) return null;
+        String s = cleanLine(line);
+        if (s.isEmpty()) return null;
+        char c = s.charAt(0);
+        if (c != '⏣' && c != 'ф' && c != '\uE067' && c != '\uE020') return null;
+        return s.substring(1).trim();
+    }
+
+    /** Scoreboard sub-area, "" when none. */
+    public static String subArea() {
+        for (String line : getScoreboardLines()) {
+            String a = areaName(line);
+            if (a != null) return a;
+        }
+        return "";
     }
 
     public static String cleanLine(String line) {

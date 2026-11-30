@@ -47,7 +47,7 @@ public final class EnigmaSouls {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Enigma Soul Waypoints", () -> c.riftEnigmaSouls, v -> c.riftEnigmaSouls = v)
-                            .desc("Boxes on all 52 enigma souls in the Rift. Found souls are remembered per profile. /tmap enigma found|missing|closest");
+                            .desc("Boxes on all 52 enigma souls, found ones remembered");
                     b.toggle("  Show Found Souls", () -> c.riftEnigmaShowFound, v -> c.riftEnigmaShowFound = v);
                     b.toggle("  Beacon Beams", () -> c.riftEnigmaBeams, v -> c.riftEnigmaBeams = v);
                     b.color("  Missing Color", () -> c.riftEnigmaMissingColor, v -> c.riftEnigmaMissingColor = v);

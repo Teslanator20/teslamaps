@@ -28,11 +28,11 @@ public final class NametagMobs {
     private static final String LEVEL = "(?:\\[Lv(?<level>\\d+)\\] )?";
 
     private static final Pattern BASIC = Pattern.compile(
-            "^" + LEVEL + TYPE + "(?<corrupted>.Corrupted )?(?<name>[^ᛤ]*?)(?: ᛤ)? [\\dBMk.,/❤]+$");
+            "^" + LEVEL + TYPE + "(?<corrupted>.Corrupted )?(?<name>[^ᛤ]*?)(?: ᛤ)? [\\dBMk.,/❤\\uE010]+$");
     private static final Pattern SLAYER = Pattern.compile(
             "^" + TYPE + ". (?<name>.*?)(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood)) \\d+.*");
     private static final Pattern BOSS = Pattern.compile(
-            "^. " + LEVEL + TYPE + "(?<name>[^ᛤ\\n]*?)(?: ᛤ)?(?: [\\d/BMk.,❤]+| █+)? .$");
+            "^. " + LEVEL + TYPE + "(?<name>[^ᛤ\\n]*?)(?: ᛤ)?(?: [\\d/BMk.,❤\\uE010]+| █+)? .$");
     private static final Pattern DUNGEON = Pattern.compile(
             "^" + LEVEL + TYPE + "(?:(?<star>✯)\\s)?"
                     + "(?:(?:Flaming|Stormy|Speedy|Fortified|Healthy|Healing|Boomer|Golden|Stealth)\\s)?"

@@ -23,7 +23,7 @@ public final class NoCropRotation {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("No Crop Rotation", () -> c.noCropRotation, v -> c.noCropRotation = v)
-                            .desc("Plants lose their random position offset and model rotation, so rows look even. Garden only unless set below.")
+                            .desc("Plants lose random offset and rotation, rows look even")
                             .tags("crop", "rotation", "offset", "flower", "random");
                     b.toggle("  Everywhere", () -> c.noCropRotationEverywhere, v -> c.noCropRotationEverywhere = v);
                 });

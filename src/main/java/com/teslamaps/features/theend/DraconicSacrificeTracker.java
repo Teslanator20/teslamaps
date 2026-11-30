@@ -50,7 +50,7 @@ public final class DraconicSacrificeTracker {
                 .config("The End", b -> {
                     b.label("Draconic Sacrifice");
                     b.toggle("Draconic Sacrifice Tracker", () -> cfg().draconicTracker, v -> cfg().draconicTracker = v)
-                            .desc("Counts sacrificed items, Dragon Essence and bonus loot with profit. Shown in The End (/tmap gui)");
+                            .desc("Sacrificed items, essence and bonus loot with profit");
                     b.toggle("  Only At The Altar", () -> cfg().draconicOnlyAltar, v -> cfg().draconicOnlyAltar = v);
                     b.priceSource("  Price Source", () -> cfg().draconicPriceSource, v -> cfg().draconicPriceSource = v);
                     b.trackerButtons(tracker);

@@ -45,7 +45,7 @@ import java.util.regex.Pattern;
 
 public final class IslandNavigation {
 
-    private static final String URL = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/island_graphs/%s.json";
+    private static final String URL = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/island_graphs/%s.json";
     private static final double REACHED = 3.0;
     private static final List<String> SAMPLE = List.of("§aVillage", "§7Farm §8(84m)", "§7Mountain §8(132m)");
 
@@ -155,7 +155,7 @@ public final class IslandNavigation {
                     TeslaMapsConfig c = cfg();
                     b.label("Island Navigation");
                     b.toggle("Island Navigation", () -> c.islandNav, v -> c.islandNav = v)
-                            .desc("Path finding over SkyHanni's island graphs. /tmap navigate <place>, /tmap navigate areas, /tmap navigateall <type>, /tmap navclipboard.");
+                            .desc("Pathfinding on islands, /tmap navigate <place>");
                     b.color("  Path Color", () -> c.islandNavColor, v -> c.islandNavColor = v);
                     b.toggle("  Area List HUD", () -> c.islandNavAreaHud, v -> c.islandNavAreaHud = v);
                     b.toggle("  Title On New Area", () -> c.islandNavAreaTitle, v -> c.islandNavAreaTitle = v);
@@ -209,8 +209,8 @@ public final class IslandNavigation {
         String key = ISLANDS.get(area);
         if ("DWARVEN_MINES".equals(key)) {
             for (String line : ScoreboardUtils.getScoreboardLines()) {
-                if (line == null || line.indexOf('⏣') < 0) continue;
-                String clean = StringUtil.stripTrim(line).replace("⏣", "").trim();
+                String clean = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+                if (clean == null) continue;
                 if (GLACITE.contains(clean)) return "GLACITE_TUNNELS";
                 break;
             }

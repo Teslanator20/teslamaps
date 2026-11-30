@@ -57,11 +57,11 @@ public final class CapsulePreview {
                 .world(CapsulePreview::render)
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = b.config();
-                    b.toggle("Capsule Path Preview", () -> c.safariCapsulePath, v -> c.safariCapsulePath = v).cheat()
-                            .desc("Draws the Critter Capsule's throw arc while you hold one, up to 64 blocks. A cyan cross marks a critter it would hit first, an amber ring the block or Rockmite mound. Dashed where the arc is a guess (moving, masterful, water, outside pitch -10..1).")
+                    b.toggle("Capsule Path Preview", () -> c.safariCapsulePath, v -> c.safariCapsulePath = v).legit()
+                            .desc("Draws the Critter Capsule throw arc and its landing spot")
                             .tags("capsule", "throw", "trajectory", "arc", "critter", "path");
                     b.toggle("Capsule Path Through Terrain", () -> c.safariCapsulePathThroughTerrain, v -> c.safariCapsulePathThroughTerrain = v)
-                            .desc("The arc stays visible behind blocks.");
+                            .desc("The arc stays visible behind blocks");
                     b.slider("Capsule Path Width", 1f, 5f, () -> c.safariCapsulePathWidth, v -> c.safariCapsulePathWidth = Math.round(v * 2f) / 2f, 1);
                     b.color("Capsule Path Color", () -> c.colorSafariCapsulePath, v -> c.colorSafariCapsulePath = v);
                     b.color("Capsule Critter Hit Color", () -> c.colorSafariCapsuleHit, v -> c.colorSafariCapsuleHit = v);

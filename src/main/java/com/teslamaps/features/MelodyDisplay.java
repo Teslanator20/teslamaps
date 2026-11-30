@@ -41,6 +41,7 @@ public class MelodyDisplay {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && m.author().equals(mc.player.getName().getString())) return;
         String msg = m.message();
+        if (msg.endsWith(")")) return;
         // 3 rows since the october melody change; old 4-row senders still parse
         int progress = -1, max = 3;
         for (int i = 3; i >= 0 && progress < 0; i--) if (msg.contains(i + "/3")) progress = i;

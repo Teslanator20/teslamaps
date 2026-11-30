@@ -29,7 +29,7 @@ public final class AcceptLastInvite {
         Feature.of("AcceptLastInvite").section("Party").when(() -> cfg().acceptLastInvite)
                 .serverChat(AcceptLastInvite::onChat)
                 .config("Party", b -> b.toggle("Accept Last Party Invite", () -> cfg().acceptLastInvite, v -> cfg().acceptLastInvite = v)
-                        .desc("/p accept or /party accept without a name accepts the last invite you got"));
+                        .desc("/p accept without a name takes the last invite"));
     }
 
     private static void onChat(String raw) {

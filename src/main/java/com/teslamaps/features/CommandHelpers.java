@@ -53,19 +53,19 @@ public final class CommandHelpers {
                 .config("Chat", b -> {
                     b.label("Command Helpers");
                     b.toggle("SkyBlock Command Fixes", () -> cfg().commandHelpers, v -> cfg().commandHelpers = v)
-                            .desc("Small fixes for commands typed on SkyBlock.");
+                            .desc("Small fixes for commands typed on SkyBlock");
                     b.toggle("  /warp is -> /is", () -> cfg().cmdWarpIs, v -> cfg().cmdWarpIs = v);
                     b.toggle("  /viewrecipe Lowercase & Spaces", () -> cfg().cmdViewRecipe, v -> cfg().cmdViewRecipe = v)
-                            .desc("/viewrecipe hyperion 2 is sent as /viewrecipe HYPERION 2.");
+                            .desc("/viewrecipe hyperion 2 is sent as /viewrecipe HYPERION 2");
                     b.toggle("  Tab-Complete /viewrecipe Items", () -> cfg().cmdViewRecipeTab, v -> cfg().cmdViewRecipeTab = v)
-                            .desc("Suggests SkyBlock item ids. Needs a rejoin after switching.");
+                            .desc("Suggests SkyBlock item ids. Needs a rejoin after switching");
                     b.toggle("Confirm /coopadd & /g leave", () -> cfg().coopAddConfirm, v -> cfg().coopAddConfirm = v)
-                            .desc("The first /coopadd or /g leave is blocked with a warning; repeat it within 10s to send it.")
+                            .desc("Send the command twice within 10s to confirm")
                             .tags("coop", "scam", "guild");
                     b.toggle("  Block Co-op Request Button", () -> cfg().coopRequestBlock, v -> cfg().coopRequestBlock = v)
-                            .desc("Swallows clicks on the Co-op Request diamond in a player's profile menu.");
+                            .desc("Blocks the Co-op Request diamond in profile menus");
                     b.toggle("Warp Names As Shortcuts", () -> cfg().warpShortcuts, v -> cfg().warpShortcuts = v)
-                            .desc("Every warp name works as a command: /crimson is sent as /warp crimson. Your own shortcuts win. /jerry on your island and /barn in the Garden stay untouched.")
+                            .desc("/crimson is sent as /warp crimson")
                             .tags("warp", "alias", "shortcut");
                     b.info("/tmap colors lists all & codes, /tmap clearchat empties the chat");
                 });

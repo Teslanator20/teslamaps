@@ -53,9 +53,9 @@ public final class EnchantTablePanel {
                 .config("Inventory", b -> {
                     b.label("Enchanting");
                     b.toggle("Enchant Table & Hex Panel", () -> cfg().enchantTablePanel, v -> cfg().enchantTablePanel = v)
-                            .desc("Side panel in the Enchant Item and Hex menus: every enchant seen across the pages with cost and current level, plus what is on the item.");
+                            .desc("Side panel listing every enchant with cost and level");
                     b.toggle("  Sort By Name", () -> cfg().enchantPanelSortName, v -> cfg().enchantPanelSortName = v)
-                            .desc("Off = sorted by cost.");
+                            .desc("Off = sorted by cost");
                     b.toggle("  Mark Conflicts", () -> cfg().enchantPanelConflicts, v -> cfg().enchantPanelConflicts = v);
                 });
     }

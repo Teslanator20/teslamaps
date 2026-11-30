@@ -44,7 +44,7 @@ public final class TreeProgressHud {
                 .config("Foraging", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Tree Progress HUD", () -> c.treeProgressHud, v -> c.treeProgressHud = v)
-                            .desc("Break progress of the closest Fig / Mangrove / Helix tree. Position in /tmap gui")
+                            .desc("Break progress of the closest Fig, Mangrove or Helix tree")
                             .tags("tree", "progress", "percent");
                     b.toggle("  Compact", () -> c.treeProgressCompact, v -> c.treeProgressCompact = v).desc("Fig 45%");
                     b.toggle("  Only With Axe In Hand", () -> c.treeProgressAxeOnly, v -> c.treeProgressAxeOnly = v);

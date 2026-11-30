@@ -19,10 +19,10 @@ public class CompactorPreview {
 
     private static int[] gridForTier(int tier) {
         return switch (tier) {
-            case 7000 -> new int[]{2, 6};
-            case 6000 -> new int[]{1, 7};
-            case 5000 -> new int[]{1, 3};
-            case 4000 -> new int[]{1, 1};
+            case 7000 -> new int[]{4, 7};
+            case 6000 -> new int[]{3, 7};
+            case 5000 -> new int[]{2, 7};
+            case 4000 -> new int[]{1, 7};
             default -> null;
         };
     }

@@ -51,8 +51,7 @@ public final class JacobContestFF {
                     TeslaMapsConfig c = b.config();
                     b.label("Jacob Contests");
                     b.toggle("Fortune Needed Per Medal", () -> c.jacobContestFF, v -> c.jacobContestFF = v)
-                            .desc("Your Contests menu: hover a contest to see the farming fortune each medal needed, "
-                                    + "for that contest and the average of your last 10 of that crop. Position in /tmap gui.");
+                            .desc("Contests menu: farming fortune each medal needed (/tmap gui)");
                 });
     }
 

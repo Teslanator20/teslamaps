@@ -51,6 +51,7 @@ public final class DevAutopilot {
         TeslaMaps.LOGGER.info("[Autopilot] {} (screen {})", line, s == null ? "none" : s.getClass().getSimpleName());
         switch (a[0]) {
             case "cmd" -> { if (mc.getConnection() != null) mc.getConnection().sendCommand(rest); }
+            case "use" -> { if (mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult b && mc.gameMode != null) mc.gameMode.useItemOn(mc.player, net.minecraft.world.InteractionHand.MAIN_HAND, b); }
             case "click" -> {
                 String[] p = rest.split(" ");
                 if (s == null) return;
@@ -66,6 +67,15 @@ public final class DevAutopilot {
             }
             case "type" -> { if (s != null) for (int c : rest.codePoints().toArray()) s.charTyped(new CharacterEvent(c)); }
             case "esc" -> { if (s != null) s.onClose(); }
+            case "dump" -> {
+                if (s instanceof com.teslamaps.screen.nia.NiaConfigScreen n) {
+                    try {
+                        n.dump(mc.gameDirectory.toPath().resolve("config-dump.txt"));
+                    } catch (java.io.IOException e) {
+                        TeslaMaps.LOGGER.warn("[Autopilot] dump: {}", e.toString());
+                    }
+                }
+            }
             case "info" -> TeslaMaps.LOGGER.info("[Autopilot] guiScale={} screen={}x{}", mc.getWindow().getGuiScale(),
                     s == null ? 0 : s.width, s == null ? 0 : s.height);
             case "set" -> {

@@ -71,6 +71,7 @@ public final class TrevorTrapper {
     private static boolean callPending;
     private static long callAt;
     private static volatile String acceptCmd;
+    private static volatile ClickEvent.Custom acceptCustom;
     private static volatile long acceptAt;
     private static volatile long lastTrevorLine;
 
@@ -97,11 +98,11 @@ public final class TrevorTrapper {
                     TeslaMapsConfig c = cfg();
                     b.label("Trevor the Trapper");
                     b.toggle("Trevor the Trapper Helper", () -> c.trevorHelper, v -> c.trevorHelper = v)
-                            .desc("The Farming Islands: highlights your pelt animal, shows its area, Talbot's Theodolite circles and Trevor's cooldown")
+                            .desc("Farming Islands: pelt animal, area, Talbot circles, cooldown")
                             .tags("trevor", "trapper", "pelt", "talbot", "mushroom desert");
                     b.espStyle("Animal", () -> c.trevorMobEsp);
                     b.toggle("  Area Waypoint", () -> c.trevorAreaWaypoint, v -> c.trevorAreaWaypoint = v)
-                            .desc("Beam at the area Trevor names, height narrowed by Talbot's Theodolite");
+                            .desc("Beam at Trevor's area, narrowed by Talbot's Theodolite");
                     b.toggle("  Talbot Circles", () -> c.trevorTalbotCircles, v -> c.trevorTalbotCircles = v)
                             .desc("Ring from each Talbot's Theodolite reading, the animal sits on it")
                             .tags("theodolite", "talbot");
@@ -113,7 +114,7 @@ public final class TrevorTrapper {
                     b.keybind("  Warp To Trapper Key", () -> c.trevorWarpKey, v -> c.trevorWarpKey = v)
                             .desc("Sends /warp trapper when pressed");
                     b.toggle("Trevor Auto Call & Accept", () -> c.trevorAuto, v -> c.trevorAuto = v).cheat()
-                            .desc("Calls Trevor once his cooldown is over after a finished hunt, and clicks [YES] on his quest prompt")
+                            .desc("Calls Trevor after the cooldown and clicks [YES]")
                             .tags("trevor", "trapper", "call", "accept", "auto");
                     b.toggle("  Auto Call", () -> c.trevorAutoCall, v -> c.trevorAutoCall = v);
                     b.toggle("  Auto Accept Quest", () -> c.trevorAutoAccept, v -> c.trevorAutoAccept = v);
@@ -142,7 +143,10 @@ public final class TrevorTrapper {
         }
         if (acceptCmd != null && now >= acceptAt) {
             boolean send = c.trevorAutoAccept && now - acceptAt < 10_000 && !questActive;
-            if (send) mc.getConnection().sendCommand(acceptCmd);
+            ClickEvent.Custom custom = acceptCustom;
+            acceptCustom = null;
+            if (send && custom != null) mc.getConnection().send(new net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket(custom.id(), custom.payload()));
+            else if (send) mc.getConnection().sendCommand(acceptCmd);
             acceptCmd = null;
             if (send) return;
         }
@@ -163,9 +167,18 @@ public final class TrevorTrapper {
         if (!t.contains("[YES]") || !t.contains("Click an option")) return;
         if (System.currentTimeMillis() - lastTrevorLine > 5000) return;
         for (Component part : message.toFlatList()) {
-            if (!(part.getStyle().getClickEvent() instanceof ClickEvent.RunCommand run)) continue;
+            ClickEvent ev = part.getStyle().getClickEvent();
+            if (ev instanceof ClickEvent.Custom custom && custom.id().getPath().equals("dialogue_response")
+                    && part.getString().contains("YES")) {
+                acceptCustom = custom;
+                acceptCmd = "custom";
+                acceptAt = System.currentTimeMillis() + autoDelay();
+                return;
+            }
+            if (!(ev instanceof ClickEvent.RunCommand run)) continue;
             String cmd = run.command();
             if (!cmd.contains("YES")) continue;
+            acceptCustom = null;
             acceptCmd = cmd.startsWith("/") ? cmd.substring(1) : cmd;
             acceptAt = System.currentTimeMillis() + autoDelay();
             return;

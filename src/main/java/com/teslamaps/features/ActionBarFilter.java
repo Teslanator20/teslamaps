@@ -19,6 +19,7 @@ public class ActionBarFilter {
     // 5 spaces between segments, 1 space between stats inside a segment
     private static final Pattern SEP = Pattern.compile("\\s{2,}");
     private static final Pattern SKILL_XP = Pattern.compile("\\+[\\d.,]+ [A-Za-z]+ \\(");
+    private static final Pattern LABEL = Pattern.compile("[A-Za-z]+");
     private static final Pattern ARMOR_STACK = Pattern.compile("\\d+[\u1750\u2051|\u0489\u046A\u26B6]");
 
     private static boolean debug;
@@ -42,6 +43,7 @@ public class ActionBarFilter {
 
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         boolean cutSkill = SkillExpDisplay.onActionBar(raw);
+        if (cfg.actionBarFilter && cfg.actionBarHideAll) return Component.empty();
         if ((!cfg.actionBarFilter && !cutSkill) || raw.isEmpty()) return message;
 
         List<int[]> segs = new ArrayList<>();
@@ -118,11 +120,16 @@ public class ActionBarFilter {
     private static boolean cutStats(TeslaMapsConfig cfg, String raw, int from, int to, boolean[] cut) {
         int keptEnd = -1;
         int i = from;
+        boolean prevDropped = false;
         while (i < to) {
             if (raw.charAt(i) == ' ') { i++; continue; }
             int end = raw.indexOf(' ', i);
             if (end < 0 || end > to) end = to;
-            if (dropStat(cfg, raw.substring(i, end))) {
+            String stat = raw.substring(i, end);
+            // "1,234❈ Defense": the label after a dropped number goes too
+            boolean label = prevDropped && LABEL.matcher(StringUtil.strip(stat)).matches();
+            prevDropped = label || dropStat(cfg, stat);
+            if (prevDropped) {
                 mark(cut, i, end);
             } else {
                 mark(cut, keptEnd >= 0 ? keptEnd : from, keptEnd >= 0 ? Math.max(keptEnd, i - 1) : i);
@@ -139,8 +146,8 @@ public class ActionBarFilter {
         if (cfg.abHideHealth && (stat.indexOf('\uE010') >= 0 || stat.indexOf('\u2764') >= 0)) return true;
         if (cfg.abHideDefense && (stat.indexOf('\uE008') >= 0 || stat.indexOf('\u2748') >= 0)) return true;
         if (cfg.abHideMana && (stat.indexOf('\uE003') >= 0 || stat.indexOf('\u270E') >= 0)) return true;
-        if (cfg.abHideOverflowMana && stat.indexOf('\uE017') >= 0) return true;
-        if (cfg.abHideVitality && stat.indexOf('\uE028') >= 0) return true;
+        if (cfg.abHideOverflowMana && (stat.indexOf('\uE017') >= 0 || stat.indexOf('\u02AC') >= 0)) return true;
+        if (cfg.abHideVitality && (stat.indexOf('\uE028') >= 0 || stat.indexOf('\u2668') >= 0)) return true;
         if (cfg.abHideRiftTime && (stat.indexOf('\uE020') >= 0 || stat.indexOf('\u0444') >= 0)) return true;
         if (cfg.abHideArmorStacks && ARMOR_STACK.matcher(StringUtil.strip(stat)).find()) return true;
         return false;

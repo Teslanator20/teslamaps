@@ -53,10 +53,10 @@ public final class GardenPlotMenu {
                 .config("Garden", b -> {
                     b.label("Configure Plots Menu");
                     b.toggle("Plot Status Colors", () -> cfg().gardenPlotMenuHighlight, v -> cfg().gardenPlotMenuHighlight = v)
-                            .desc("Colours the plots in /desk > Configure Plots: current green, pests red (number = pests), spray gold (number = minutes left), locked grey, pasting yellow.")
+                            .desc("Colours plots by state in Configure Plots (pests, spray, locked)")
                             .tags("plot", "desk", "spray", "pest", "locked");
                     b.toggle("Next Plot Price", () -> cfg().gardenPlotMenuPrice, v -> cfg().gardenPlotMenuPrice = v)
-                            .desc("Coin value of the unlock cost in the tooltip of a locked plot.");
+                            .desc("Coin value of the unlock cost in the tooltip of a locked plot");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (!inMenu || !cfg().gardenPlotMenuPrice || feature == null || !feature.active()) return;

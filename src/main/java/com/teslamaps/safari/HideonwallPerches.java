@@ -113,7 +113,10 @@ public final class HideonwallPerches {
 
     private static boolean isCapsule(Display.ItemDisplay d) {
         ItemStack stack = itemOf(d);
-        return !stack.isEmpty() && StringUtil.strip(stack.getHoverName().getString()).equals("Critter Capsule");
+        if (stack.isEmpty()) return false;
+        String id = com.teslamaps.utils.ItemUtil.skyblockId(stack);
+        return "CRITTER_CAPSULE".equals(id) || "MASTERFUL_CRITTER_CAPSULE".equals(id)
+                || StringUtil.strip(stack.getHoverName().getString()).equals("Critter Capsule");
     }
 
     private static ItemStack itemOf(Display.ItemDisplay d) {

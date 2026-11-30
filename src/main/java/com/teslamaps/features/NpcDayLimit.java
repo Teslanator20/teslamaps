@@ -53,7 +53,7 @@ public final class NpcDayLimit {
                 .config("Tooltips & Value", b -> {
                     b.label("NPC Sell Limit");
                     b.toggle("NPC Sell Day Limit", () -> cfg().npcDayLimit, v -> cfg().npcDayLimit = v)
-                            .desc("Adds up every \"You sold X for N Coins!\" against the 500M daily NPC limit (reset midnight GMT, per profile). Position in /tmap gui")
+                            .desc("Tracks NPC sales against the 500M daily limit (/tmap gui)")
                             .tags("npc", "sell", "limit", "500m");
                     b.toggle("  Short Numbers", () -> cfg().npcDayLimitShort, v -> cfg().npcDayLimitShort = v)
                             .desc("400M/500M instead of 400,000,000/500,000,000");

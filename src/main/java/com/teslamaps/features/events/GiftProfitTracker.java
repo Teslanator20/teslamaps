@@ -79,9 +79,7 @@ public final class GiftProfitTracker {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Gift Profit Tracker", () -> c.giftProfitTracker, v -> c.giftProfitTracker = v)
-                            .desc("Tracks what opened gifts give you: items, coins, North Stars, skill XP and reward rarities. "
-                                    + "Add used gifts with /tmap gift add <white|green|red|party> [amount], their cost is "
-                                    + "taken off the profit. Shows while holding a gift or right after gifting. Move it in /tmap gui.")
+                            .desc("Items, coins and XP from opened gifts, minus gift cost")
                             .tags("gift", "winter", "jerry", "north star", "profit");
                     b.toggle("  Only While Holding A Gift", () -> c.giftProfitOnlyHolding, v -> c.giftProfitOnlyHolding = v);
                     b.priceSource("  Price Source", () -> c.giftProfitPriceSource, v -> c.giftProfitPriceSource = v);
@@ -91,7 +89,7 @@ public final class GiftProfitTracker {
                                     () -> { tracker.resetTotal(); stats.resetTotal(); },
                                     tracker::toggleView});
                     b.toggle("Hide Gift Error Messages", () -> c.giftSpamFilter, v -> c.giftSpamFilter = v)
-                            .desc("Hides gift error lines (too close to spawn/NPC, not a player, profile mode, refunded ...).")
+                            .desc("Hides gifting error chat lines")
                             .tags("gift", "spam", "filter");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
@@ -118,7 +116,7 @@ public final class GiftProfitTracker {
         mc.execute(() -> {
             tracker.add(id, -amount);
             if (mc.player != null) mc.player.sendSystemMessage(Component.literal(
-                    "§a[TeslaMaps] Added §2" + amount + "x §7" + id + " §ato used gifts."));
+                    "§a[TeslaMaps] Added §2" + com.teslamaps.utils.ItemPrice.full(amount) + "x §7" + id + " §ato used gifts."));
         });
         return 1;
     }

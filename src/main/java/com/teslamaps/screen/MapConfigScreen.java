@@ -592,7 +592,7 @@ public class MapConfigScreen extends Screen {
                 "Livid Finder", "Livid Tracer", "Mimic Chest ESP", "Mimic Chest Tracers",
                 "Highlight Teammates",
                 "Dropped Item ESP", "Item Pickup Readiness",
-                "Miniboss ESP", "Enable Auto GFS", "Auto Wish (Healer Ult)", "Critter ESP",
+                "Miniboss ESP", "Auto GFS", "Auto Wish (Healer Ult)", "Critter ESP",
                 "Critter ESP (Safari)", "Bee Nest ESP", "Exploding Frog ESP", "Hidden Critter Walls",
                 // only the master: the sub-labels ("Glow", "Tracers", ...) collide with other
                 // categories, and MobVisuals.active() already refuses to run under Legit Mode
@@ -1311,6 +1311,7 @@ public class MapConfigScreen extends Screen {
         default boolean isToggle() { return false; }
         default String description() { return null; }
         default boolean matchesMeta(String q) { return false; }
+        default boolean matchesTags(String q) { return false; }
         /** Current value for reset-to-default, null = not resettable. */
         default Object readValue() { return null; }
         default void writeValue(Object v) {}
@@ -1412,6 +1413,10 @@ public class MapConfigScreen extends Screen {
 
         @Override public boolean matchesMeta(String q) {
             if (descLower != null && descLower.contains(q)) return true;
+            return matchesTags(q);
+        }
+
+        @Override public boolean matchesTags(String q) {
             if (tags != null) for (String t : tags) if (t.contains(q)) return true;
             return false;
         }

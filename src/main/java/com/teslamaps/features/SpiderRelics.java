@@ -71,11 +71,11 @@ public class SpiderRelics {
                     TeslaMapsConfig c = b.config();
                     b.label("Spider's Den Relics");
                     b.toggle("Relic Waypoints", () -> c.spiderRelics, v -> c.spiderRelics = v)
-                            .desc("Missing relics yellow in Spider's Den. Picked-up ones are remembered per profile. /tmap relics foundall | reset")
+                            .desc("Marks missing Spider's Den relics, /tmap relics")
                             .tags("relic", "spider");
                     b.toggle("  Show Found (brown)", () -> c.spiderRelicsShowFound, v -> c.spiderRelicsShowFound = v);
                     b.toggle("  Route Line + Progress", () -> c.spiderRelicsPath, v -> c.spiderRelicsPath = v)
-                            .desc("Line to the next missing relic on a short route, with found/total.");
+                            .desc("Line to the next missing relic on a short route, with found/total");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("relics")

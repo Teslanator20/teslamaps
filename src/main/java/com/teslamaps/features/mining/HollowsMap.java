@@ -42,7 +42,7 @@ public final class HollowsMap {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Crystal Hollows Map", () -> c.hollowsMap, v -> c.hollowsMap = v)
-                            .desc("Minimap of the Hollows with your position and the structures the Crystal Hollows Scanner found. Move and scale it in /tmap gui.")
+                            .desc("Hollows map with your position and scanned structures")
                             .tags("minimap", "crystal hollows", "map", "hud");
                     b.toggle("  Show Locations", () -> c.hollowsMapLocations, v -> c.hollowsMapLocations = v);
                     b.slider("  Location Size", 2f, 12f, () -> (float) c.hollowsMapLocationSize,

@@ -22,28 +22,28 @@ public final class PerfOptions {
                     TeslaMapsConfig c = cfg();
                     b.label("Performance & Compat");
                     b.button("Toggle All Rendering (temporary)", GlobalRender::toggle)
-                            .desc("Turns every TeslaMaps HUD, ESP, glow, entity hider and slot overlay off until pressed again or restart. Same as /tmap rendertoggle. Useful to check if a problem comes from this mod.")
+                            .desc("All mod rendering off until pressed again, /tmap rendertoggle")
                             .tags("render", "disable", "conflict", "rendertoggle");
                     b.toggle("Quiet Hypixel Log Spam", () -> c.suppressLogSpam, v -> c.suppressLogSpam = v)
-                            .desc("On Hypixel: drops the skin signature, scoreboard/team, passenger and player-info warnings from latest.log and skips the invalid entity data exceptions.")
+                            .desc("Drops common Hypixel warnings from latest.log")
                             .tags("log", "spam", "console");
                     b.toggle("Use Hypixel Mod API", () -> c.hypixelModApi, v -> c.hypixelModApi = v)
                             .desc(HypixelModApi.present()
-                                    ? "Server type and party come straight from Hypixel instead of scoreboard/chat scraping."
-                                    : "Needs the Hypixel Mod API mod installed (not found). Without it nothing changes.")
+                                    ? "Server type and party straight from Hypixel"
+                                    : "Needs the Hypixel Mod API mod (not found)")
                             .tags("modapi", "location", "party");
                     b.toggle("Iris Shader Compat", () -> c.irisCompat, v -> {
                         c.irisCompat = v;
                         if (v) IrisCompat.apply();
                     }).desc(IrisCompat.irisLoaded()
-                            ? "Registers the ESP pipelines with Iris so boxes and lines still draw with a shader pack. Turning it off needs a restart."
+                            ? "ESP draws with shader packs, turning off needs a restart"
                             : "Only does something with Iris installed (not found).")
                             .tags("iris", "shader");
                 })
                 .config("ESP", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("GPU Instanced Boxes", () -> c.espInstancing, v -> c.espInstancing = v)
-                            .desc("Filled ESP boxes are drawn as instances of one cube, one draw call per 341 boxes. Experimental: turn off if boxes vanish or look wrong.")
+                            .desc("Faster filled ESP boxes, turn off if they look wrong")
                             .tags("instancing", "performance", "fps");
                 })
                 .config("Map", b -> {
@@ -51,7 +51,7 @@ public final class PerfOptions {
                     b.toggle("Cache Map As Texture", () -> c.mapTextureCache, v -> {
                         c.mapTextureCache = v;
                         MapTexture.invalidate();
-                    }).desc("Rooms and doors are painted into a texture 4 times a second instead of every frame. Room colours can lag up to 0.25 s.")
+                    }).desc("Map repainted 4x a second, colors can lag 0.25 s")
                             .tags("performance", "fps", "texture");
                 });
     }

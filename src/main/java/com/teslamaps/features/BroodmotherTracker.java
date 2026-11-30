@@ -24,13 +24,13 @@ import java.util.Locale;
 public final class BroodmotherTracker {
 
     private enum Stage {
-        SLAIN("§eSlain", 10), DORMANT("§eDormant", 9), SOON("§6Soon", 6), AWAKENING("§6Awakening", 3),
-        IMMINENT("§4Imminent", 1), ALIVE("§4Alive!", 0);
+        SLAIN("§eSlain", 150), DORMANT("§eDormant", 120), SOON("§6Soon", 90), AWAKENING("§6Awakening", 60),
+        IMMINENT("§4Imminent", 30), ALIVE("§4Alive!", 0);
 
         final String label;
-        final int minutes;
+        final int seconds;
 
-        Stage(String label, int minutes) { this.label = label; this.minutes = minutes; }
+        Stage(String label, int seconds) { this.label = label; this.seconds = seconds; }
 
         static Stage of(String s) {
             try {
@@ -41,7 +41,7 @@ public final class BroodmotherTracker {
         }
     }
 
-    private static final String SAMPLE = "§4Broodmother spawning in §b4m 12s";
+    private static final String SAMPLE = "§4Broodmother spawning in §b1m 12s";
 
     private static Stage stage, last;
     private static long spawnAt;
@@ -73,13 +73,13 @@ public final class BroodmotherTracker {
                     b.toggle("  Countdown HUD", () -> c.broodmotherHud, v -> c.broodmotherHud = v)
                             .desc("Time until it spawns, estimated from the stage. Position in /tmap gui");
                     b.toggle("  Stage Changes In Chat", () -> c.broodmotherChat, v -> c.broodmotherChat = v)
-                            .desc("\"Broodmother: Dormant -> Soon. 6 minutes until it spawns!\"");
+                            .desc("\"Broodmother: Dormant -> Soon. 1m 30s until it spawns!\"");
                     b.toggle("  Imminent Warning", () -> c.broodmotherImminent, v -> c.broodmotherImminent = v)
-                            .desc("Sound + chat when it turns Imminent (60 s left)");
+                            .desc("Sound + chat when it turns Imminent (30 s left)");
                     b.toggle("  Spawn Alert", () -> c.broodmotherSpawnAlert, v -> c.broodmotherSpawnAlert = v)
                             .desc("Title + sound on spawn, plus a chat line you can click to /warp nest");
                     b.toggle("  Bal Alert (Crystal Hollows)", () -> c.balAlert, v -> c.balAlert = v)
-                            .desc("Title + sound when Bal (big Magma Cube) shows up in the Crystal Hollows")
+                            .desc("Title and sound when Bal spawns in the Crystal Hollows")
                             .tags("bal", "crystal hollows", "magma");
                 });
     }
@@ -119,7 +119,7 @@ public final class BroodmotherTracker {
         last = stage;
         stage = s;
         if (last == null) {
-            spawnAt = s == Stage.ALIVE ? 0 : System.currentTimeMillis() + s.minutes * 60_000L;
+            spawnAt = s == Stage.ALIVE ? 0 : System.currentTimeMillis() + s.seconds * 1000L;
             return;
         }
         if (s == Stage.IMMINENT && last == Stage.ALIVE) return;
@@ -135,10 +135,10 @@ public final class BroodmotherTracker {
             }
             return;
         }
-        spawnAt = System.currentTimeMillis() + s.minutes * 60_000L;
+        spawnAt = System.currentTimeMillis() + s.seconds * 1000L;
         if (s == Stage.IMMINENT && c.broodmotherImminent) {
             LoudSound.play(SoundEvents.NOTE_BLOCK_PLING.value(), 1.0f, 0.5f);
-            mc.player.sendSystemMessage(Component.literal("§eThe Broodmother is §4Imminent§e! It will spawn in §b60 seconds§e!"));
+            mc.player.sendSystemMessage(Component.literal("§eThe Broodmother is §4Imminent§e! It will spawn in §b30 seconds§e!"));
             return;
         }
         if (!c.broodmotherChat) return;
@@ -146,7 +146,7 @@ public final class BroodmotherTracker {
             mc.player.sendSystemMessage(Component.literal("§eThe Broodmother was killed!"));
         } else {
             mc.player.sendSystemMessage(Component.literal("§eBroodmother: " + last.label + " §e-> " + s.label + "§e. §b"
-                    + s.minutes + (s.minutes == 1 ? " minute" : " minutes") + " §euntil it spawns!"));
+                    + (s.seconds >= 60 ? s.seconds / 60 + "m " : "") + (s.seconds % 60 > 0 ? s.seconds % 60 + "s " : "") + "§euntil it spawns!"));
         }
     }
 

@@ -29,7 +29,7 @@ public final class ArachneTagHider {
                     TeslaMapsConfig c = cfg();
                     b.label("Name Tags");
                     b.toggle("Hide Arachne Loot Tags", () -> c.hideArachneLootTags, v -> c.hideArachneLootTags = v)
-                            .desc("Spider's Den: hides the floating Luxurious Spool / String / Arachne Fragment / Spider Eye tags.");
+                            .desc("Spider's Den: hides floating loot name tags");
                 });
     }
 

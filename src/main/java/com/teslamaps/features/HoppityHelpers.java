@@ -57,11 +57,11 @@ public final class HoppityHelpers {
                 .config("Events", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Rabbit the Fish Protection", () -> c.hoppityRabbitFish, v -> c.hoppityRabbitFish = v)
-                            .desc("Meal egg menu: Rabbit the Fish is marked red and the menu can't be closed until you click it. Hold Shift to close anyway");
+                            .desc("Meal egg menu can't be closed before Rabbit the Fish. Shift bypasses");
                     b.toggle("Mythic Rabbit Pet Warning", () -> c.hoppityPetWarning, v -> c.hoppityPetWarning = v)
-                            .desc("Using the Egglocator without a Mythic Rabbit pet shows \"No Rabbit Pet!\". Reads the tab list pet widget");
+                            .desc("Warns when using the Egglocator without a Mythic Rabbit pet");
                     b.dropdown("Egg Open Sounds", SOUND_MODES, () -> c.hoppityEggSounds, v -> c.hoppityEggSounds = v)
-                            .desc("The note block sounds when you open a meal egg: leave them, mute them, or play the old eating sound");
+                            .desc("Meal egg note block sounds: keep, mute or old eating sound");
                 });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             if (level.isClientSide() && cfg().hoppityPetWarning && feature.active()

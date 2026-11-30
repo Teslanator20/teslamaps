@@ -57,10 +57,10 @@ public final class HoppityCollectionStats {
                 .config("Events", b -> {
                     b.label("Hoppity");
                     b.toggle("Hoppity Collection Stats", () -> cfg().hoppityCollectionStats, v -> cfg().hoppityCollectionStats = v)
-                            .desc("Panel in Hoppity's Collection: found rabbits per rarity, duplicates, missing egg locations.");
+                            .desc("Found rabbits per rarity in Hoppity's Collection");
                     b.toggle("  Highlight Obtainable Rabbits", () -> cfg().hoppityHighlightRequirements,
                             v -> cfg().hoppityHighlightRequirements = v)
-                            .desc("Green = not found yet, requirement already met.");
+                            .desc("Green = not found yet, requirement already met");
                 });
     }
 

@@ -40,8 +40,8 @@ public final class ChestEsp {
                 .tick(ChestEsp::tick)
                 .world(ChestEsp::render)
                 .config("ESP", b -> {
-                    b.toggle("Chest ESP", () -> cfg().chestEsp, v -> cfg().chestEsp = v).cheat()
-                            .desc("Every chest through walls (Crystal Hollows loot chests, dungeon secret chests)");
+                    b.toggle("Chest ESP", () -> cfg().chestEsp, v -> cfg().chestEsp = v).legit()
+                            .desc("Chests visible through walls");
                     b.dropdown("  Show In", WHERE, () -> cfg().chestEspWhere, v -> cfg().chestEspWhere = v);
                     b.toggle("  Hide Opened Chests", () -> cfg().chestEspHideClicked, v -> cfg().chestEspHideClicked = v);
                     b.espStyle("Chest", () -> cfg().chestEspStyle);

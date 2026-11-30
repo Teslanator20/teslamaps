@@ -49,7 +49,7 @@ public final class RemainingSlayerKills {
                     TeslaMapsConfig c = b.config();
                     b.label("Slayer Helpers");
                     b.toggle("Remaining Slayer Kills", () -> c.remainingSlayerKills, v -> c.remainingSlayerKills = v)
-                            .desc("HUD with the kills left until the boss spawns. XP per kill is measured from the scoreboard progress, so wisdom, combo, pets and mayor are already in it. Position in /tmap gui")
+                            .desc("Kills left until the boss spawns")
                             .tags("slayer", "kills", "remaining", "xp");
                 });
     }
@@ -117,7 +117,7 @@ public final class RemainingSlayerKills {
     }
 
     private static String fmt(double d) {
-        return String.format("%,d", Math.round(d));
+        return String.format(java.util.Locale.ROOT, "%,d", Math.round(d));
     }
 
     private static double num(String s) {

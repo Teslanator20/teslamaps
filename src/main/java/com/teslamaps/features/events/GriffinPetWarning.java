@@ -26,8 +26,7 @@ public final class GriffinPetWarning {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Griffin Pet Warning", () -> c.griffinPetWarning, v -> c.griffinPetWarning = v)
-                            .desc("Title \"Griffin Pet!\" when you hold a Diana spade in the Hub without a Griffin pet out. "
-                                    + "Reads the pet from the tab list Pet widget (needs the Skills section on).")
+                            .desc("Title when holding a spade in the Hub without Griffin")
                             .tags("diana", "mythological", "spade", "griffin", "pet");
                 });
     }

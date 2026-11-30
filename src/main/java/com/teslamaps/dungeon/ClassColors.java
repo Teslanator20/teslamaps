@@ -17,7 +17,7 @@ public final class ClassColors {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Class Colors");
                     b.toggle("Custom Class Colors", () -> c.customClassColors, v -> c.customClassColors = v)
-                            .desc("One colour per dungeon class, used by the map heads, the leap menu and Highlight Teammates.")
+                            .desc("One colour per class: map heads, leap menu, teammates")
                             .tags("class", "colour", "archer", "berserk", "healer", "mage", "tank");
                     b.color("  Archer", () -> c.classColorArcher, v -> c.classColorArcher = v);
                     b.color("  Berserk", () -> c.classColorBerserk, v -> c.classColorBerserk = v);

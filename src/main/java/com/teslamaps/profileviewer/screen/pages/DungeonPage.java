@@ -1,5 +1,6 @@
 package com.teslamaps.profileviewer.screen.pages;
 
+import com.teslamaps.utils.ItemPrice;
 import com.teslamaps.api.DungeonData;
 import com.teslamaps.profileviewer.data.SkyblockProfile;
 import com.teslamaps.profileviewer.screen.NeuStyle;
@@ -84,21 +85,21 @@ public class DungeonPage extends ProfileViewerPage {
         NeuStyle.bar(ctx, cx, cy + 10, SECTION, data.getCatacombsProgress(), CATA_COLOR);
 
         aligned(ctx, tr, "Total XP:", formatXp(data.getCatacombsXp()), cx, cy + 20, NeuStyle.TEXT);
-        aligned(ctx, tr, "Secrets:", String.valueOf(data.getSecretsFound()), cx, cy + 32, NeuStyle.TEXT);
+        aligned(ctx, tr, "Secrets:", ItemPrice.full(data.getSecretsFound()), cx, cy + 32, NeuStyle.TEXT);
 
         // the achievement counts every profile the account ever had, deleted ones included
         long totalSecrets = profiles == null ? -1 : profiles.getTotalSecrets();
         if (totalSecrets >= 0) {
-            aligned(ctx, tr, "Total Secrets:", String.valueOf(totalSecrets), cx, cy + 44, NeuStyle.TEXT_AQUA);
+            aligned(ctx, tr, "Total Secrets:", ItemPrice.full(totalSecrets), cx, cy + 44, NeuStyle.TEXT_AQUA);
         }
 
         int totalRuns = 0;
         for (DungeonData.FloorData floor : data.getNormalFloors().values()) totalRuns += floor.getCompletions();
         for (DungeonData.FloorData floor : data.getMasterFloors().values()) totalRuns += floor.getCompletions();
-        aligned(ctx, tr, "Runs:", String.valueOf(totalRuns), cx, cy + 56, NeuStyle.TEXT);
+        aligned(ctx, tr, "Runs:", ItemPrice.full(totalRuns), cx, cy + 56, NeuStyle.TEXT);
 
         double secretsPerRun = totalRuns > 0 ? (double) data.getSecretsFound() / totalRuns : 0;
-        aligned(ctx, tr, "S/R:", String.format("%.2f", secretsPerRun), cx, cy + 68, NeuStyle.TEXT);
+        aligned(ctx, tr, "S/R:", String.format(java.util.Locale.ROOT, "%.2f", secretsPerRun), cx, cy + 68, NeuStyle.TEXT);
 
         String highest = data.getHighestMaster() > 0 ? "M" + data.getHighestMaster()
                 : data.getHighestNormal() > 0 ? "F" + data.getHighestNormal() : "-";
@@ -125,7 +126,7 @@ public class DungeonPage extends ProfileViewerPage {
 
             ctx.text(tr, name, fx, rowY, played ? NeuStyle.TEXT : NeuStyle.TEXT_DARK);
             // four digit completion counts used to run straight into the floor name
-            String runs = String.valueOf(runsCount);
+            String runs = ItemPrice.full(runsCount);
             ctx.text(tr, runs, fx + 52 - tr.width(runs), rowY, played ? NeuStyle.TEXT_GRAY : NeuStyle.TEXT_DARK);
             if (played) {
                 int barWidth = Math.max(1, 52 * runsCount / mostRuns);
@@ -176,7 +177,7 @@ public class DungeonPage extends ProfileViewerPage {
                     + (masterFloor == null ? 0 : masterFloor.getCompletions());
             int center = stripX + (i - 1) * cellWidth + cellWidth / 2;
             String boss = BOSSES[i];
-            String count = String.valueOf(kills);
+            String count = ItemPrice.full(kills);
             ctx.text(tr, boss, center - tr.width(boss) / 2, bossY + 12, kills > 0 ? NeuStyle.TEXT : NeuStyle.TEXT_DARK);
             ctx.text(tr, count, center - tr.width(count) / 2, bossY + 22, kills > 0 ? NeuStyle.TEXT_GOLD : NeuStyle.TEXT_DARK);
         }
@@ -211,7 +212,7 @@ public class DungeonPage extends ProfileViewerPage {
             classRow += 21;
         }
 
-        String avg = String.format("%.2f", classSum / Math.max(1, data.getClasses().size()));
+        String avg = String.format(java.util.Locale.ROOT, "%.2f", classSum / Math.max(1, data.getClasses().size()));
         aligned(ctx, tr, "Class Average:", avg, clx, classRow + 2, NeuStyle.TEXT_PURPLE);
 
         if (tooltip != null) {

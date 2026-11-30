@@ -48,11 +48,11 @@ public final class AgroSphere {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Agro Sphere");
                     b.toggle("Agro Sphere", () -> c.admAgroSphere, v -> c.admAgroSphere = v)
-                            .desc("F7 only: in P1/P2, a see-through sphere around Maxor/Storm through the closest player: the aggro boundary. If you're closest, it shows your margin to the 2nd closest.");
+                            .desc("F7 P1/P2: sphere showing the Maxor/Storm aggro boundary");
                     b.color("  Sphere Color", () -> c.admSphereColor, v -> c.admSphereColor = v)
-                            .desc("Sphere colour when someone else has aggro.");
+                            .desc("Sphere colour when someone else has aggro");
                     b.color("  Sphere Color (Your Aggro)", () -> c.admAggroColor, v -> c.admAggroColor = v)
-                            .desc("Sphere colour when you are the closest and it shows the 2nd closest.");
+                            .desc("Sphere colour when you are the closest and it shows the 2nd closest");
                 });
     }
 

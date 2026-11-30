@@ -56,12 +56,12 @@ public final class AbiphoneHelper {
                             .desc("Favourite contacts, contact requirements and a remove confirmation")
                             .tags("abiphone", "contacts", "favourite");
                     b.toggle("  Favorite Contacts", () -> cfg().abiphoneFavorites, v -> cfg().abiphoneFavorites = v)
-                            .desc("Shift-click a contact to favourite it. The top middle slot switches between all and favourites only.");
+                            .desc("Shift-click a contact to favourite it");
                     b.color("  Favorite Color", () -> cfg().abiphoneFavoriteColor, v -> cfg().abiphoneFavoriteColor = v);
                     b.toggle("  Contact Requirements", () -> cfg().abiphoneRequirements, v -> cfg().abiphoneRequirements = v)
                             .desc("Contacts Directory tooltip lists what each NPC needs (NEU repo)");
                     b.toggle("  Confirm Removing Contacts", () -> cfg().abiphoneRemoveConfirm, v -> cfg().abiphoneRemoveConfirm = v)
-                            .desc("The first right-click on a contact is blocked; repeat within 3s to remove it");
+                            .desc("Right-click twice within 3s to remove a contact");
                     b.info("NPC Finder key over a contact tracks its NPC, shift = warp there");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
@@ -79,7 +79,7 @@ public final class AbiphoneHelper {
         }
         if (cs != lastScreen) {
             lastScreen = cs;
-            String title = StringUtil.stripTrim(cs.getTitle().getString());
+            String title = StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString())).trim();
             inDirectory = title.equals("Contacts Directory");
             inAbiphone = (title.startsWith("Abiphone ") || title.equals("AⒷiphone")) && !title.equals("Abiphone Shop");
             if (inDirectory && cfg().abiphoneRequirements) loadRequirements();

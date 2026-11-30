@@ -45,24 +45,22 @@ public class BloodCamp {
             Pattern.compile("^\\[BOSS] The Watcher: I'm starting to get tired of seeing you around here\\.\\.\\.$"),
             Pattern.compile("^\\[BOSS] The Watcher: You've managed to scratch and claw your way here, eh\\?$"),
             Pattern.compile("^\\[BOSS] The Watcher: So you made it this far\\.\\.\\. interesting\\.$"),
-            Pattern.compile("^\\[BOSS] The Watcher: Ah, we meet again\\.\\.\\.$"),
+            Pattern.compile("^\\[BOSS] The Watcher: Ah, we meet again\\..*$"),
             Pattern.compile("^\\[BOSS] The Watcher: Ah, you've finally arrived\\.$"),
+            Pattern.compile("^\\[BOSS] The Watcher: Congratulations, you made it through the Entrance\\.$"),
+            Pattern.compile("^\\[BOSS] The Watcher: Ah, we meet again\\. As I foresaw\\.\\.\\.$"),
     };
     private static final Pattern MOVE_MESSAGE = Pattern.compile("^\\[BOSS] The Watcher: Let's see how you can handle this\\.$");
 
     private static long tickCounter = 0L;
-    private static long openTimeMs = 0L;     // real time the blood opened (a greeting message)
-    private static long openTick = 0L;       // tickCounter at blood open
     private static boolean hasFinal = false; // a move is scheduled
-    private static long finalTick = 0L;      // tickCounter of the predicted move (= Kill Blood moment)
+    private static long finalTick = 0L;      // ServerTickTimer.now() of the move (= Kill Blood moment)
 
     private static long currentTickTime = 0L;           // ms, +50 per client tick (matches Odin's server-tick clock)
     private static Zombie currentWatcherEntity = null;
     private static boolean firstSpawns = true;          // first spawn wave travels 16.1 blocks, later ones 11.9
-    private static long nextMoveEstimateTick = -1L;     // early seed countdown until "Let's see" refines it precisely
     private static volatile long serverTicks = 0L;
     private static volatile int lastPingId = Integer.MIN_VALUE;
-    private static long openServerTick = 0L;            // serverTicks captured at blood open
 
     public static void onServerPing(int id) {
         if (id == lastPingId) return;
@@ -99,9 +97,8 @@ public class BloodCamp {
             PingMeter.requestSilent();
         }
 
-        if (hasFinal && tickCounter >= finalTick) {
+        if (hasFinal && com.teslamaps.utils.ServerTickTimer.now() >= finalTick) {
             hasFinal = false;
-            nextMoveEstimateTick = -1L; // move happened -> stop the countdown
             if (c.bloodCampMoveAlert) { title("§4§lKILL BLOOD"); playAlert(c.bloodCampMoveSound, c.bloodCampMoveVolume); }
         }
     }
@@ -126,54 +123,37 @@ public class BloodCamp {
     public static void onChatMessage(String message) {
         TeslaMapsConfig config = TeslaMapsConfig.get();
         if (!config.bloodCampClasses.allowsLocal()) return;
-        if (!config.bloodCampMoveTimer && !config.bloodCampAssist && !config.bloodReturnTimer && !config.bloodCampMoveMessage && !config.bloodCampPartyMessage) return;
+        if (!config.bloodCampMoveTimer && !config.bloodCampMoveAlert && !config.bloodCampAssist && !config.bloodReturnTimer && !config.bloodCampMoveMessage && !config.bloodCampPartyMessage) return;
 
-        if (message.contains("Watcher")) dbg("Watcher msg: \"" + message + "\"");
+        String clean = com.teslamaps.utils.StringUtil.stripTrim(message);
+        if (clean.contains("Watcher")) dbg("Watcher msg: \"" + clean + "\"");
 
-        for (Pattern p : OPEN_MESSAGES) {
-            if (p.matcher(message).matches()) {
-                openTimeMs = System.currentTimeMillis();
-                openTick = tickCounter;
-                openServerTick = serverTicks;
-                nextMoveEstimateTick = tickCounter + config.bloodReturnEstimate * 20L;
-                dbg("Blood open matched");
-                return;
-            }
+        if (MOVE_MESSAGE.matcher(clean).matches()) {
+            firstSpawns = false;
+            return;
         }
 
-        if (!MOVE_MESSAGE.matcher(message).matches()) return;
-        firstSpawns = false;
-        if (openTimeMs <= 0) { dbg("move line but no blood-open seen -> abort"); return; }
+        boolean open = false;
+        for (Pattern p : OPEN_MESSAGES) {
+            if (p.matcher(clean).matches()) { open = true; break; }
+        }
+        if (!open) return;
 
-        double bloodMove = (System.currentTimeMillis() - openTimeMs) / 1000.0 + 0.1;   // real seconds since open
-        double bloodMoveTime = (serverTicks - openServerTick) * 0.05 + 0.1;            // server seconds since open
-        double bloodLag = bloodMove - bloodMoveTime;
-        openTimeMs = 0L;
-        double base;
-        if (bloodMoveTime >= 31 && bloodMoveTime <= 34) base = 36;
-        else if (bloodMoveTime >= 28 && bloodMoveTime <= 31) base = 33;
-        else if (bloodMoveTime >= 25 && bloodMoveTime <= 28) base = 30;
-        else if (bloodMoveTime >= 22 && bloodMoveTime <= 25) base = 27;
-        else if (bloodMoveTime >= 1 && bloodMoveTime <= 22) base = 24;
-        else { dbg("bloodMoveTime=" + bloodMoveTime + " outside [1,34] -> invalid"); return; }
+        // fixed 20s after the greeting, 20.5s on F7/M7
+        DungeonFloor floor = DungeonManager.getCurrentFloor();
+        int moveTicks = floor != null && floor.getLevel() == 7 ? 410 : 400;
+        finalTick = com.teslamaps.utils.ServerTickTimer.now() + moveTicks;
+        hasFinal = true;
 
-        double prediction = bloodLag + base; // total real seconds from blood open until the move
-
-        String secs = String.format(java.util.Locale.US, "%.2f", prediction);
+        String secs = String.format(java.util.Locale.US, "%.2f", moveTicks / 20.0);
         Minecraft mc = Minecraft.getInstance();
         if (config.bloodCampMoveMessage && mc.player != null) {
-            mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Move Prediction: §f" + secs + " Seconds§7."));
+            mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Watcher will move in §f" + secs + "s§7."));
         }
         if (config.bloodCampPartyMessage && mc.getConnection() != null) {
-            com.teslamaps.features.ChatQueue.command("pc Move Prediction: " + secs + " Seconds.");
+            com.teslamaps.features.ChatQueue.command("pc Watcher will move in " + secs + "s.");
         }
-
-        double delaySec = prediction - bloodMoveTime - 0.15;
-        finalTick = tickCounter + Math.round(delaySec * 20);
-        hasFinal = finalTick > tickCounter;
-        nextMoveEstimateTick = hasFinal ? finalTick : -1L; // refine the early countdown to the precise move
-        dbg("Move Prediction " + secs + "s (serverElapsed=" + String.format(java.util.Locale.US, "%.2f", bloodMoveTime)
-                + ", lag=" + String.format(java.util.Locale.US, "%.2f", bloodLag) + ", moveTick=" + finalTick + ")");
+        dbg("Blood open matched, move in " + moveTicks + " server ticks (moveTick=" + finalTick + ")");
     }
 
     public static void onSetEquipmentPacket(ClientboundSetEquipmentPacket packet) {
@@ -324,12 +304,11 @@ public class BloodCamp {
         if (mc.player == null) return;
 
         List<String> lines = new ArrayList<>();
+        float remaining = Math.max(0, finalTick - com.teslamaps.utils.ServerTickTimer.now()) * 0.05f;
         if (config.bloodCampMoveTimer && hasFinal) {
-            float remaining = Math.max(0, (finalTick - tickCounter)) * 0.05f;
-            lines.add(String.format("§cMove Timer: §f%.2fs", remaining));
-        } else if (config.bloodReturnTimer && nextMoveEstimateTick > tickCounter) {
-            float rem = (nextMoveEstimateTick - tickCounter) * 0.05f;
-            if (rem <= 120f) lines.add(String.format("§eReturn to Blood: §f~%.1fs", rem));
+            lines.add(String.format(java.util.Locale.ROOT, "§cMove Timer: §f%.2fs", remaining));
+        } else if (config.bloodReturnTimer && hasFinal) {
+            lines.add(String.format(java.util.Locale.ROOT, "§eReturn to Blood: §f~%.1fs", remaining));
         }
         if (lines.isEmpty()) return;
 
@@ -374,10 +353,6 @@ public class BloodCamp {
         currentTickTime = 0L;
         currentWatcherEntity = null;
         firstSpawns = true;
-        openTimeMs = 0L;
-        openTick = 0L;
-        openServerTick = 0L;
-        nextMoveEstimateTick = -1L;
         entityDataMap.clear();
         renderDataMap.clear();
     }

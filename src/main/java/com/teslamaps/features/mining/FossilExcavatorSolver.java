@@ -112,7 +112,7 @@ public final class FossilExcavatorSolver {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Fossil Excavator Solver", () -> c.fossilSolver, v -> c.fossilSolver = v)
-                            .desc("In the Fossil Excavator every hidden tile gets its fossil chance from all shapes that still fit; the best one is green. The tooltip shows possible patterns, minimum tiles left against your chisel charges and the fossil once it is certain.")
+                            .desc("Marks the best tile to chisel in the Fossil Excavator")
                             .tags("fossil", "excavator", "chisel", "glacite", "solver");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

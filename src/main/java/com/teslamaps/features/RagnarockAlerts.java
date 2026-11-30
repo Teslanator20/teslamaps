@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 public final class RagnarockAlerts {
 
     private static final Pattern CANCEL = Pattern.compile("^Ragnarock was cancelled due to (?:being hit|taking damage)!$");
-    private static final Pattern STRENGTH = Pattern.compile("^Strength: \\+([\\d,]+)");
+    private static final Pattern STRENGTH = Pattern.compile("^Strength: \\+([\\d,]+(?:\\.\\d+)?)");
 
     private RagnarockAlerts() {}
 
@@ -30,7 +30,7 @@ public final class RagnarockAlerts {
                     TeslaMapsConfig c = b.config();
                     b.label("Ragnarock");
                     b.toggle("Ragnarock Alerts", () -> c.ragnarockAlerts, v -> c.ragnarockAlerts = v)
-                            .desc("Title when you cast the Ragnarock Axe or it gets cancelled, plus the strength you gained.")
+                            .desc("Titles on Ragnarock cast and cancel, plus strength gained")
                             .tags("rag", "ragnarock", "axe", "cancel", "strength");
                     b.toggle("  Cast Title", () -> c.ragnarockCastTitle, v -> c.ragnarockCastTitle = v);
                     b.toggle("  Cancel Title", () -> c.ragnarockCancelTitle, v -> c.ragnarockCancelTitle = v);
@@ -59,18 +59,18 @@ public final class RagnarockAlerts {
         if (!"RAGNAROCK_AXE".equals(ItemUtil.skyblockId(held))) return;
         if (c.ragnarockCastTitle) title("§aCasted Rag");
         if (!c.ragnarockStrengthMessage) return;
-        int str = strength(held);
+        double str = strength(held);
         if (str <= 0) return;
         int gained = (int) (str * 1.5);
         mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Gained strength: §4" + gained));
         Announce.send(c.ragnarockStrengthChannel, "Gained strength from Ragnarock: " + gained);
     }
 
-    private static int strength(ItemStack st) {
+    private static double strength(ItemStack st) {
         for (String l : ItemUtil.loreLines(st)) {
-            Matcher m = STRENGTH.matcher(l.trim());
+            Matcher m = STRENGTH.matcher(StringUtil.stripTrim(l));
             if (m.find()) {
-                try { return Integer.parseInt(m.group(1).replace(",", "")); } catch (NumberFormatException e) { return 0; }
+                try { return Double.parseDouble(m.group(1).replace(",", "")); } catch (NumberFormatException e) { return 0; }
             }
         }
         return 0;

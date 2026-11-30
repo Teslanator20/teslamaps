@@ -74,7 +74,7 @@ public final class OdgerHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Trophy Fishing Extras");
                     b.toggle("Odger Helpers", () -> c.odgerHelper, v -> c.odgerHelper = v)
-                            .desc("Trophy fish QoL around Odger: total per fish in his menu, a waypoint to him and the Magmafish you get for filleting")
+                            .desc("Trophy fish totals in Odger's menu, plus a waypoint to him")
                             .tags("odger", "trophy", "fillet", "magmafish", "crimson");
                     b.toggle("  Total In Odger Menu", () -> c.odgerTotal, v -> c.odgerTotal = v)
                             .desc("\"Total: N\" per trophy fish, in the colour of the best tier you have");
@@ -83,7 +83,7 @@ public final class OdgerHelper {
                     b.toggle("  Fillet Value Tooltip", () -> c.trophyFilletTooltip, v -> c.trophyFilletTooltip = v)
                             .desc("Magmafish and coins for filleting, hold Shift for the whole stack");
                     b.toggle("  Fillet Panel", () -> c.trophyFilletPanel, v -> c.trophyFilletPanel = v)
-                            .desc("Next to Odger's menus: Magmafish yield of every trophy fish in your inventory");
+                            .desc("Magmafish yield of your trophy fish next to Odger");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             TeslaMapsConfig c = cfg();

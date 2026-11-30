@@ -53,14 +53,14 @@ public final class ScathaAlerts {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Scatha Alerts", () -> c.scathaAlerts, v -> c.scathaAlerts = v)
-                            .desc("Crystal Hollows worm farming: spawn title (Worm or Scatha), 30 s spawn cooldown and Scatha pet drop.")
+                            .desc("Worm spawn title, spawn cooldown and Scatha pet drop")
                             .tags("scatha", "worm", "crystal hollows", "pet drop", "cooldown");
                     b.toggle("  Spawn Title", () -> c.scathaWormTitle, v -> c.scathaWormTitle = v);
                     b.toggle("  Ping While Alive", () -> c.scathaAliveSound, v -> c.scathaAliveSound = v)
-                            .desc("XP sound every 5 ticks while the worm lives.");
+                            .desc("XP sound every 5 ticks while the worm lives");
                     b.toggle("  Cooldown Over Title", () -> c.scathaCooldownTitle, v -> c.scathaCooldownTitle = v);
                     b.toggle("  Rewrite Pet Drop", () -> c.scathaPetRewrite, v -> c.scathaPetRewrite = v)
-                            .desc("Adds the rarity to the Scatha PET DROP line.");
+                            .desc("Adds the rarity to the Scatha PET DROP line");
                     b.toggle("  Pet Drop Title", () -> c.scathaPetTitle, v -> c.scathaPetTitle = v);
                 });
     }
@@ -100,11 +100,11 @@ public final class ScathaAlerts {
             if (as.isRemoved() || announced.contains(as.getUUID())) continue;
             if (!WORM_TEXTURE.equals(SoulweaverHider.headTextureUrl(as.getItemBySlot(EquipmentSlot.HEAD)))) continue;
             int hp = Math.round(as.getMaxHealth());
-            if (hp != 5 && hp != 10) continue;
+            if (hp != 5 && hp != 20 && hp != 10 && hp != 40) continue;
             announced.add(as.getUUID());
             worm = as;
             if (!cfg().scathaWormTitle) break;
-            if (hp == 10) {
+            if (hp == 10 || hp == 40) {
                 title("§6§lScatha", "§c§lPRAY TO RNGESUS!", 30);
                 plings = 5;
             } else {

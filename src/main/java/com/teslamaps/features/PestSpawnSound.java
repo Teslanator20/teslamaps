@@ -34,7 +34,7 @@ public final class PestSpawnSound {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.dropdown("Pest Spawn Sound", MODES, () -> c.pestSpawnSoundMode, v -> c.pestSpawnSoundMode = v)
-                            .desc("Hypixel's pest spawn note: keep it, mute it, replace it with a repeated sound of your choice, or play a short plumber melody.")
+                            .desc("Keep, mute or replace the pest spawn sound")
                             .tags("pest", "spawn", "sound", "mute", "plumber", "mario");
                     b.soundDropdown("  Sound", SoundOptions.keys(), () -> c.pestSpawnSoundName, v -> c.pestSpawnSoundName = v);
                     b.slider("  Pitch", 0.5f, 2f, () -> c.pestSpawnSoundPitch, v -> c.pestSpawnSoundPitch = v, 2);

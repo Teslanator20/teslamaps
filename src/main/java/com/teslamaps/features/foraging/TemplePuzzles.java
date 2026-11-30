@@ -88,7 +88,7 @@ public final class TemplePuzzles {
                 .config("Torrhus Canyon", b -> {
                     b.label("Desert Temple");
                     b.toggle("Desert Temple Puzzle", () -> cfg().desertTemplePuzzle, v -> cfg().desertTemplePuzzle = v)
-                            .desc("Button order from the glass floor (rarest colour first) and arrows for the animal statues.")
+                            .desc("Button order and animal statue arrows")
                             .tags("desert", "temple", "puzzle", "solver");
                 });
         Feature.of("ForestTemplePuzzle").section("Foraging").when(() -> cfg().forestTemplePuzzle)
@@ -97,7 +97,7 @@ public final class TemplePuzzles {
                 .config("Foraging", b -> {
                     b.label("Forest Temple");
                     b.toggle("Forest Temple Puzzle", () -> cfg().forestTemplePuzzle, v -> cfg().forestTemplePuzzle = v)
-                            .desc("Galatea: rotations per floor terracotta. Positive = right click, negative = left click.")
+                            .desc("Clicks per floor terracotta: positive right, negative left")
                             .tags("forest", "temple", "terracotta", "puzzle", "solver");
                 });
     }

@@ -60,7 +60,7 @@ public final class FancyWarpMenu {
                 .config("Inventory", b -> {
                     b.label("Fast Travel");
                     b.toggle("Fancy Warp Menu", () -> cfg().fancyWarpMenu, v -> cfg().fancyWarpMenu = v)
-                            .desc("Draws the Fast Travel menu as an island map. Left click warps, right click opens that island's warps");
+                            .desc("Fast Travel menu as an island map");
                 });
     }
 

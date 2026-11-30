@@ -25,12 +25,12 @@ public final class RouteKeys {
                 .config("Ordered Waypoints", b -> {
                     b.label("Editor & Keys");
                     b.toggle("Route Editor Extras", () -> cfg().routeEditorExtras, v -> cfg().routeEditorExtras = v)
-                            .desc("Editor: Ctrl+Z / Ctrl+Y (64 steps), drag rows by their number to reorder, Add At Crosshair. Plus the keys below.")
+                            .desc("Route editor undo and redo, row dragging, extra keys")
                             .tags("undo", "redo", "drag", "keybind", "route");
                     b.keybind("  Edit Looked-At Point Key", () -> cfg().routeEditKey, v -> cfg().routeEditKey = v)
-                            .desc("Opens the editor of the loaded route with the waypoint under the crosshair selected");
+                            .desc("Opens the route editor on the point you look at");
                     b.keybind("  Place Point Key", () -> cfg().routePlaceKey, v -> cfg().routePlaceKey = v)
-                            .desc("Adds a point at your feet, while sneaking at the crosshair block (128 blocks). Saved right away.");
+                            .desc("Adds a point at your feet, sneak for the crosshair block");
                     b.keybind("  Pause / Resume Key", () -> cfg().routePauseKey, v -> cfg().routePauseKey = v);
                     b.keybind("  Next Point Key", () -> cfg().routeNextKey, v -> cfg().routeNextKey = v);
                     b.keybind("  Previous Point Key", () -> cfg().routePrevKey, v -> cfg().routePrevKey = v);

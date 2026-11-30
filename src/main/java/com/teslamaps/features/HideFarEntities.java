@@ -48,14 +48,14 @@ public final class HideFarEntities {
                     b.toggle("Hide Far Entities", () -> c.hideFarEntities, v -> {
                         c.hideFarEntities = v;
                         if (!v) hidden = new IntOpenHashSet();
-                    }).desc("SkyBlock: only the nearest entities are drawn. Bosses, starred mobs, party members and highlighted mobs always show.")
+                    }).desc("Draws only the nearest entities for FPS. Bosses always show")
                             .tags("fps", "performance", "entities");
                     b.slider("  Min Distance", 3f, 30f, () -> (float) c.hideFarEntitiesMinDistance,
                             v -> c.hideFarEntitiesMinDistance = Math.round(v), 0)
-                            .desc("Everything this close always shows.");
+                            .desc("Everything this close always shows");
                     b.slider("  Max Amount", 1f, 150f, () -> (float) c.hideFarEntitiesMaxAmount,
                             v -> c.hideFarEntitiesMaxAmount = Math.round(v), 0)
-                            .desc("At most this many entities past the min distance, nearest first.");
+                            .desc("At most this many entities past the min distance, nearest first");
                 });
     }
 

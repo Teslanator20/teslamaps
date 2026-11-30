@@ -73,8 +73,7 @@ public final class BestiaryMenuData {
                     TeslaMapsConfig c = b.config();
                     b.label("Bestiary Menu");
                     b.toggle("Bestiary Menu Overview", () -> c.bestiaryMenuData, v -> c.bestiaryMenuData = v)
-                            .desc("In the Bestiary menu: percent on every family, and a panel with the page's categories and "
-                                    + "families, sorted the way you pick. Type in the container searchbar to filter it")
+                            .desc("Percent on every family plus a sortable overview panel")
                             .tags("bestiary", "family", "percent", "sort", "search");
                     b.dropdown("  Sort", SORTS, () -> c.bestiaryMenuSort, v -> c.bestiaryMenuSort = v);
                     b.toggle("  Percent On Items", () -> c.bestiaryMenuPercent, v -> c.bestiaryMenuPercent = v);

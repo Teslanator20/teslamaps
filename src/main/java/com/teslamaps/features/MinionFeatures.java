@@ -121,7 +121,7 @@ public final class MinionFeatures {
     public static void config(ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("Minion Overlay", () -> c.minionOverlay, v -> c.minionOverlay = v)
-                .desc("Private Island: name + tier and time since the hopper was emptied above each minion you opened once. Stored per profile.");
+                .desc("Island: tier and time since emptied above each opened minion");
         b.toggle("  Name + Tier", () -> c.minionOverlayName, v -> c.minionOverlayName = v);
         b.toggle("    Only Tier", () -> c.minionOverlayOnlyTier, v -> c.minionOverlayOnlyTier = v);
         b.toggle("  Hopper Emptied Time", () -> c.minionOverlayEmptied, v -> c.minionOverlayEmptied = v);
@@ -132,12 +132,12 @@ public final class MinionFeatures {
         b.toggle("  Hide Mob Nametags Near Minions", () -> c.minionHideMobNametags, v -> c.minionHideMobNametags = v);
         b.button("  Remove Bugged Minion Spots", () -> removeBugged(true));
         b.toggle("Minion Warnings", () -> c.minionWarnings, v -> c.minionWarnings = v)
-                .desc("Title + sound when a minion nametag says its storage is full or it can't reach its mobs");
+                .desc("Title and sound when a minion is full or can't reach mobs");
         b.toggle("  Storage Full", () -> c.minionWarnFull, v -> c.minionWarnFull = v);
         b.toggle("  Can't Reach Mobs", () -> c.minionWarnReach, v -> c.minionWarnReach = v);
         b.soundDropdown("  Sound", SoundOptions.keys(), () -> c.minionWarnSound, v -> c.minionWarnSound = v);
         b.toggle("Minion XP In Tooltips", () -> c.minionXpTooltip, v -> c.minionXpTooltip = v)
-                .desc("Minion and minion storage menus: skill XP for collecting each item, total on Collect All (Moar Skillz included)");
+                .desc("Skill XP per item in minion menus, total on Collect All");
     }
 
     // --- storage ---
@@ -486,7 +486,7 @@ public final class MinionFeatures {
     }
 
     private static String collectLine(String skill, double amount) {
-        String n = amount == Math.floor(amount) ? String.format("%,d", (long) amount) : String.format("%,.1f", amount);
+        String n = amount == Math.floor(amount) ? String.format(java.util.Locale.ROOT, "%,d", (long) amount) : String.format(java.util.Locale.ROOT, "%,.1f", amount);
         return "§7Collect to get: §b" + n + " §e" + skill + " XP";
     }
 
@@ -501,7 +501,7 @@ public final class MinionFeatures {
         }
         long dur = Math.max(1, now - m.emptied);
         long perDay = (long) (coins / dur * 86_400_000d);
-        return "§7Coins/day with " + hopperName + "§7: §6" + String.format("%,d", perDay) + " coins";
+        return "§7Coins/day with " + hopperName + "§7: §6" + String.format(java.util.Locale.ROOT, "%,d", perDay) + " coins";
     }
 
     private static void onTooltip(ItemStack stack, List<Component> lines) {

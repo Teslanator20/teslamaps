@@ -48,6 +48,28 @@ public final class ElectionApi {
     private static volatile boolean fetching = false;
     private static volatile long nextFetch = 0L;
     private static long clearAt = 0L;
+    private static volatile String staleMayor = "";
+    private static volatile long staleUntil = 0L;
+
+    public static final java.util.Map<String, String> PERK_MAYOR = perkMayors();
+
+    private static java.util.Map<String, String> perkMayors() {
+        java.util.Map<String, String> m = new java.util.HashMap<>();
+        String[][] t = {
+                {"Aatrox", "SLASHED Pricing", "Slayer XP Buff", "Pathfinder"},
+                {"Cole", "Prospection", "Mining XP Buff", "Mining Fiesta", "Molten Forge"},
+                {"Diana", "Huntress' Intuition", "Mythological Ritual", "Pet XP Buff", "Sharing is Caring"},
+                {"Diaz", "Volume Trading", "Shopping Spree", "Stock Exchange", "Long Term Investment"},
+                {"Finnegan", "Pelt-pocalypse", "Grand Feast", "GOATed", "Blooming Business", "Pest Eradicator"},
+                {"Foxy", "Sweet Benevolence", "A Time for Giving", "Chivalrous Carnival", "Extra Event"},
+                {"Marina", "Fishing XP Buff", "Luck of the Sea 2.0", "Fishing Festival", "Double Trouble"},
+                {"Paul", "Marauder", "EZPZ", "Benediction"},
+                {"Scorpius", "Bribe", "Darker Auctions"},
+                {"Derpy", "TURBO MINIONS!!!", "QUAD TAXES!!!", "DOUBLE MOBS HP!!!", "MOAR SKILLZ!!!"},
+                {"Aura", "Fundraising", "Minion Union", "Universal Income", "Work Better", "Work Harder", "Work Smarter"}};
+        for (String[] row : t) for (int i = 1; i < row.length; i++) m.put(row[i], row[0]);
+        return m;
+    }
 
     private ElectionApi() {}
 
@@ -65,6 +87,8 @@ public final class ElectionApi {
         long now = System.currentTimeMillis();
         if (clearAt == 0L) clearAt = nextElectionEnd(now);
         if (now >= clearAt) {
+            staleMayor = mayor;
+            staleUntil = now + 30 * 60_000L;
             mayor = "";
             minister = "";
             perks = Set.of();
@@ -73,7 +97,7 @@ public final class ElectionApi {
             candidates = java.util.List.of();
             loaded = false;
             clearAt = nextElectionEnd(now + 60_000L);
-            nextFetch = now + RETRY_MS;
+            nextFetch = now + 60_000L;
             TeslaMaps.LOGGER.info("[Election] new mayor elected, perks cleared until the next fetch");
         }
         if (fetching || now < nextFetch) return;
@@ -102,6 +126,8 @@ public final class ElectionApi {
                 JsonObject root = JsonParser.parseString(resp.body()).getAsJsonObject();
                 JsonObject m = root.getAsJsonObject("mayor");
                 if (m == null) throw new IllegalStateException("no mayor");
+                if (!staleMayor.isEmpty() && staleMayor.equals(str(m, "name")) && System.currentTimeMillis() < staleUntil)
+                    throw new IllegalStateException("api still on the old mayor");
 
                 Set<String> p = new HashSet<>();
                 addPerks(p, m.getAsJsonArray("perks"));
@@ -110,7 +136,7 @@ public final class ElectionApi {
                 if (mi != null) {
                     min = str(mi, "name");
                     JsonObject mp = mi.getAsJsonObject("perk");
-                    if (mp != null) p.add(str(mp, "name").toLowerCase(Locale.ROOT));
+                    if (mp != null) p.add(key(str(mp, "name")));
                 }
                 mayorFull = new Person(str(m, "name"), perkList(m.getAsJsonArray("perks"), false));
                 ministerFull = mi == null ? null : new Person(min, mi.getAsJsonObject("perk") == null ? java.util.List.of()
@@ -129,7 +155,7 @@ public final class ElectionApi {
                 loaded = true;
                 TeslaMaps.LOGGER.info("[Election] mayor={} minister={} perks={}", mayor, minister, perks);
             } catch (Throwable e) {
-                nextFetch = System.currentTimeMillis() + RETRY_MS;
+                nextFetch = System.currentTimeMillis() + (System.currentTimeMillis() < staleUntil ? 60_000L : RETRY_MS);
                 TeslaMaps.LOGGER.warn("[Election] fetch failed: {}", e.toString());
             } finally {
                 fetching = false;
@@ -161,7 +187,7 @@ public final class ElectionApi {
     private static void addPerks(Set<String> out, JsonArray arr) {
         if (arr == null) return;
         for (JsonElement e : arr) {
-            if (e.isJsonObject()) out.add(str(e.getAsJsonObject(), "name").toLowerCase(Locale.ROOT));
+            if (e.isJsonObject()) out.add(key(str(e.getAsJsonObject(), "name")));
         }
     }
 
@@ -184,7 +210,17 @@ public final class ElectionApi {
 
     /** Perk name, case-insensitive, from the mayor or the minister. */
     public static boolean hasPerk(String name) {
-        return perks.contains(name.toLowerCase(Locale.ROOT));
+        if (perks.contains(key(name))) return true;
+        TeslaMapsConfig c = TeslaMapsConfig.get();
+        if (!"Jerry".equals(mayor) || c.jerryMayorUntil <= System.currentTimeMillis()) return false;
+        for (java.util.Map.Entry<String, String> e : PERK_MAYOR.entrySet())
+            if (e.getValue().equals(c.jerryMayorName) && key(e.getKey()).equals(key(name))) return true;
+        return false;
+    }
+
+    // derpy perks end in "!!!"
+    private static String key(String name) {
+        return name.toLowerCase(Locale.ROOT).replace("!", "").trim();
     }
 
     /** Paul's +10 score perk, mayor or minister. */

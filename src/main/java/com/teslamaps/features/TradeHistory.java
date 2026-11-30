@@ -75,7 +75,7 @@ public final class TradeHistory {
                 .config("Tooltips & Value", b -> {
                     b.label("Trade History");
                     b.toggle("Trade History", () -> cfg().tradeHistory, v -> cfg().tradeHistory = v)
-                            .desc("Saves every finished trade (items, coins, partner, value). /tmap tradehistory opens the list.")
+                            .desc("Saves finished trades, /tmap tradehistory lists them")
                             .tags("trade", "history", "log", "scam");
                     b.button("  Open Trade History", () -> Minecraft.getInstance().gui.setScreen(
                             new com.teslamaps.screen.TradeHistoryScreen(Minecraft.getInstance().gui.screen())));

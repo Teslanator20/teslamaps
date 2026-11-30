@@ -57,15 +57,15 @@ public final class TextVisuals {
                     TeslaMapsConfig c = cfg();
                     b.label("Text");
                     b.toggle("Full Text Shadow", () -> c.fullTextShadow, v -> c.fullTextShadow = v)
-                            .desc("Draws the text shadow all around each letter (outline look) instead of only down-right.");
+                            .desc("Shadow around each letter instead of only down-right");
                     b.toggle("Replace Words On Screen", () -> c.visualWords, v -> c.visualWords = v)
-                            .desc("Replaces words or phrases in every text you see (chat, tooltips, scoreboard, name tags). Only on your screen.");
+                            .desc("Replaces words in all text, only on your screen");
                     b.toggle("  Ignore Case", () -> c.visualWordsIgnoreCase, v -> c.visualWordsIgnoreCase = v);
                     b.info("  /tmap visualwords add <word> | <replacement>");
                     b.info("  & color codes work in the replacement · list · remove <n> · toggle <n> · clear");
                     b.button("  List Visual Words In Chat", TextVisuals::list);
                     b.toggle("Nick Hider", () -> c.nickHider, v -> c.nickHider = v)
-                            .desc("Replaces your own name in every text (chat, tab, scoreboard, name tags, tooltips). Set the nick with /tmap nick <name>, & color codes work. Other names: Replace Words On Screen.")
+                            .desc("Replaces your name in all text, set with /tmap nick")
                             .tags("streamer", "name changer", "nick");
                     b.info("  /tmap nick <name> · /tmap nick reset");
                 });

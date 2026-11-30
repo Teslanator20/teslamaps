@@ -251,7 +251,7 @@ public class FarmProfitOverlay {
                     withAlpha(AppleColors.TEXT_PRIMARY, alpha), false);
             y += lineHeight;
 
-            String detail = String.format("x%,d  @ %.1f", entry.amount(), each);
+            String detail = String.format(java.util.Locale.ROOT, "x%,d  @ %.1f", entry.amount(), each);
             context.text(mc.font, Component.literal(detail), 14, y - 1,
                     withAlpha(AppleColors.TEXT_TERTIARY, (int) (alpha * 0.8f)), false);
             y += lineHeight - 3;
@@ -369,9 +369,6 @@ public class FarmProfitOverlay {
     }
 
     private static String format(double coins) {
-        if (coins >= 1_000_000_000) return String.format("%.2fB", coins / 1_000_000_000);
-        if (coins >= 1_000_000) return String.format("%.2fM", coins / 1_000_000);
-        if (coins >= 1_000) return String.format("%.1fk", coins / 1_000);
-        return String.format("%.0f", coins);
+        return com.teslamaps.utils.ItemPrice.format(coins);
     }
 }

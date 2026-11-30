@@ -28,7 +28,6 @@ public final class SlayerNametag {
 
     private static final Pattern BOSS = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood"
             + "|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)");
-    private static final Pattern HP = Pattern.compile("([\\d.,]+[kKmMbB]?)❤");
     private static final Pattern HITS = Pattern.compile("(\\d+) Hits?\\b");
     private static final Pattern TIMER = Pattern.compile("^\\d{1,2}:\\d{2}$");
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V"};
@@ -67,7 +66,7 @@ public final class SlayerNametag {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Clean Slayer Nametag", () -> c.slayerNametag, v -> c.slayerNametag = v)
-                            .desc("Own nametag over slayer bosses: name, HP, Voidgloom hits, laser and quest timer")
+                            .desc("Cleaner boss nametag with HP, hits and quest timer")
                             .tags("slayer", "nametag", "boss", "display", "hp");
                     b.dropdown("  Show For", MODES, () -> c.slayerNametagMode, v -> c.slayerNametagMode = v)
                             .desc("Carries = bosses spawned by a customer in the Carry Tracker");
@@ -106,7 +105,7 @@ public final class SlayerNametag {
         while (it.hasNext()) {
             Boss b = it.next();
             String clean = StringUtil.strip(b.tag.getName().getString());
-            if (!b.tag.isAlive() || !isTag(clean) || clean.endsWith(" 0❤")) {
+            if (!b.tag.isAlive() || !isTag(clean) || SlayerHUD.isDeadTag(clean)) {
                 if (c.slayerNametagKillTimer && b.lastPos != null) {
                     dead.add(new Dead(b.lastPos, "§aKilled in §f" + String.format(java.util.Locale.ROOT, "%.1fs",
                             (now - b.firstSeen) / 1000.0), now + 3000));
@@ -133,7 +132,7 @@ public final class SlayerNametag {
         for (ArmorStand as : mc.level.getEntitiesOfClass(ArmorStand.class, box, a -> a.hasCustomName() && a.isAlive())) {
             if (bosses.containsKey(as)) continue;
             String clean = StringUtil.strip(as.getName().getString());
-            if (!isTag(clean) || clean.endsWith(" 0❤")) continue;
+            if (!isTag(clean) || SlayerHUD.isDeadTag(clean)) continue;
             String owner = SlayerHUD.ownerOf(as);
             boolean own = owner != null && owner.equalsIgnoreCase(me);
             boolean carry = owner != null && isCustomer(owner);
@@ -150,7 +149,7 @@ public final class SlayerNametag {
             for (ArmorStand s : NametagMobs.namedStands(as, 1.5)) {
                 if (s == as) continue;
                 String n = StringUtil.stripTrim(s.getName().getString());
-                if (TIMER.matcher(n).matches() || n.startsWith("Spawned by")) b.extra.add(s);
+                if (TIMER.matcher(n).matches() || SlayerHUD.ownerLine(n) != null) b.extra.add(s);
             }
             bosses.put(as, b);
         }
@@ -168,7 +167,7 @@ public final class SlayerNametag {
         String name = cfg().slayerNametagShortName ? shortName(full) + (tier > 0 ? " " + tier : "")
                 : full + (tier > 0 && tier < ROMAN.length ? " " + ROMAN[tier] : "");
         StringBuilder l1 = new StringBuilder(b.own ? "§c§l" : "§c").append(name);
-        Matcher hp = HP.matcher(clean);
+        Matcher hp = SlayerHUD.HP.matcher(clean);
         if (hp.find()) l1.append(" §a").append(hp.group(1)).append("§c❤");
         Matcher hits = HITS.matcher(clean);
         if (hits.find()) l1.append(" §d").append(hits.group(1)).append(" Hits");

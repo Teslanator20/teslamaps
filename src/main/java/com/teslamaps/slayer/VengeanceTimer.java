@@ -52,11 +52,11 @@ public final class VengeanceTimer {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Vengeance Timer (Pyrochaos)", () -> c.vengeanceTimer, v -> c.vengeanceTimer = v)
-                            .desc("First Pyrochaos Dagger hit on your own Inferno Demonlord starts a \"Veng proc\" countdown. Move it in /tmap gui.")
+                            .desc("Veng proc countdown after your first Pyrochaos Dagger hit")
                             .tags("slayer", "inferno", "blaze", "dagger", "veng");
                     b.slider("  Proc Delay (s)", 1f, 15f, () -> c.vengeanceProcSeconds, v -> c.vengeanceProcSeconds = v, 1);
                     b.toggle("  Vengeance Damage In Chat", () -> c.vengeanceDamageChat, v -> c.vengeanceDamageChat = v)
-                            .desc("Damage splashes over 500k within 5 blocks of your boss are written to chat as \"Veng DMG: N\".");
+                            .desc("Prints damage splashes over 500k near your boss");
                 });
     }
 

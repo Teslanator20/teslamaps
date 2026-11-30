@@ -78,10 +78,10 @@ public final class ArachneTimers {
     public static void config(ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("Arachne Spawn Timer", () -> c.arachneTimers, v -> c.arachneTimers = v)
-                .desc("Calling = small (18 s), Crystal = big: quick (21 s) or normal (37 s) spawn, read from the altar particles")
+                .desc("Spawn countdown: small 18 s, big 21 s or 37 s from altar particles")
                 .tags("arachne", "spider", "calling", "crystal");
         b.toggle("  Status HUD", () -> c.arachneStatusHud, v -> c.arachneStatusHud = v)
-                .desc("Ready / Spawning / Spawned, size and remaining brood. Position in /tmap gui");
+                .desc("Arachne state, size and remaining brood");
         b.toggle("  Countdown At Altar", () -> c.arachneAltarText, v -> c.arachneAltarText = v);
         b.toggle("  Kill Timer In Chat", () -> c.arachneKillTimer, v -> c.arachneKillTimer = v)
                 .desc("\"Arachne took X seconds to kill.\" after ARACHNE DOWN");
@@ -152,7 +152,7 @@ public final class ArachneTimers {
         if (killMs > 0 && msg.startsWith("Your Damage:")) {
             if (cfg().arachneKillTimer && Minecraft.getInstance().player != null) {
                 Minecraft.getInstance().player.sendSystemMessage(Component.literal(
-                        String.format("§eArachne took §b%.2f§e seconds to kill.", killMs / 1000.0)));
+                        String.format(java.util.Locale.ROOT, "§eArachne took §b%.2f§e seconds to kill.", killMs / 1000.0)));
             }
             killMs = 0;
         }
@@ -223,7 +223,7 @@ public final class ArachneTimers {
             String n = s.getCustomName() != null ? s.getCustomName().getString() : "";
             if (!n.contains("Arachne's Brood")) continue;
             tags.add(s.getId());
-            if (n.contains("❤")) b++;
+            if (n.contains("❤") || n.contains("\uE010")) b++;
         }
         broodTags = tags;
         brood = b;
@@ -242,7 +242,7 @@ public final class ArachneTimers {
             lines = out;
         } else lines = List.of();
         double rem = spawnTarget > 0 ? spawnTarget - ServerTicks.now() : 0;
-        altarText = c.arachneAltarText && summoning && !awaiting && rem > 0 ? String.format("§b%.1fs", rem / 20.0) : null;
+        altarText = c.arachneAltarText && summoning && !awaiting && rem > 0 ? String.format(java.util.Locale.ROOT, "§b%.1fs", rem / 20.0) : null;
     }
 
     private static String status() {
@@ -250,7 +250,7 @@ public final class ArachneTimers {
         if (summoning) {
             if (awaiting) return "§eSpawning §f(...)";
             double rem = Math.max(0, spawnTarget - ServerTicks.now());
-            if (rem > 0) return String.format("§eSpawning §c(%.1fs)", rem / 20.0);
+            if (rem > 0) return String.format(java.util.Locale.ROOT, "§eSpawning §c(%.1fs)", rem / 20.0);
             return inSanctuary ? "§eSpawning §e(Soon)" : "§6Spawned/Killed";
         }
         if (inSanctuary && bossMessage) return "§eSpawning §e(Soon)";

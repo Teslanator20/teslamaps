@@ -52,7 +52,7 @@ public final class MinionWidget {
                     TeslaMapsConfig c = cfg();
                     b.label("Minions Widget");
                     b.toggle("Minions Widget", () -> c.minionWidget, v -> c.minionWidget = v)
-                            .desc("On your island: every minion from the tab list with tier and status (ACTIVE green, SLOW yellow, FULL/BLOCKED red). Needs the Minions tab widget. Position in /tmap gui");
+                            .desc("Island minions with tier and status. Needs the Minions tab widget");
                     b.toggle("  Icons", () -> c.minionWidgetIcons, v -> c.minionWidgetIcons = v);
                     b.toggle("  Only Problems", () -> c.minionWidgetOnlyProblems, v -> c.minionWidgetOnlyProblems = v)
                             .desc("Hide ACTIVE minions");

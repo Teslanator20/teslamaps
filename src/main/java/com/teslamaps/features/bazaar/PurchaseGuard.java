@@ -39,13 +39,12 @@ public final class PurchaseGuard {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("PurchaseGuard").when(() -> cfg().purchaseWarning)
+        Feature.of("PurchaseGuard").section("Inventory").when(() -> cfg().purchaseWarning)
                 .tick(PurchaseGuard::tick)
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Expensive Purchase Warnings", () -> c.purchaseWarning, v -> c.purchaseWarning = v)
-                            .desc("Asks before a bazaar instant buy or a hex upgrade over the limit, and before a BIN listed far "
-                                    + "below or above the lowest BIN. Y / Enter confirms, N / Esc cancels.")
+                            .desc("Confirm big bazaar buys, hex upgrades and odd BIN prices")
                             .tags("bazaar", "hex", "bin", "warning", "confirm", "overpay", "undercut");
                     b.slider("  Bazaar Instant Buy Limit (M)", 0, 500, () -> c.purchaseWarnBazaarM, v -> c.purchaseWarnBazaarM = v, 1)
                             .desc("0 = off");

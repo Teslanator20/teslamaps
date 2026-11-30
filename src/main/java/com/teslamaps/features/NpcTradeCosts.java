@@ -46,7 +46,7 @@ public final class NpcTradeCosts {
                 .config("Tooltips & Value", b -> {
                     b.label("NPC Trades");
                     b.toggle("NPC Trade Helper", () -> cfg().npcTradeHelper, v -> cfg().npcTradeHelper = v)
-                            .desc("NPC shop / trade menus: each cost line shows how many you own (x/y or ✔), your sack amount and the coin value")
+                            .desc("NPC trade menus: owned amount, sack amount and coin value per cost")
                             .tags("npc", "trade", "shop", "cost", "sacks");
                     b.toggle("  Highlight Affordable Trades", () -> cfg().npcTradeHighlight, v -> cfg().npcTradeHighlight = v);
                 });
@@ -134,7 +134,7 @@ public final class NpcTradeCosts {
         affordable = arr;
     }
 
-    private static String fmt(long v) { return String.format("%,d", v); }
+    private static String fmt(long v) { return String.format(java.util.Locale.ROOT, "%,d", v); }
 
     private static void onTooltip(Trade t, List<Component> lines) {
         for (int i = 1; i < lines.size(); i++) {

@@ -35,7 +35,7 @@ public final class NucleusChatFilter {
             TeslaMapsConfig c = cfg();
             b.label("Crystal Nucleus Chat");
             b.toggle("Nucleus Chat Filter", () -> c.nucleusChatFilter, v -> c.nucleusChatFilter = v)
-                    .desc("Hides or shortens the chat of a Crystal Nucleus run in the Crystal Hollows. Needs the Chat section on.")
+                    .desc("Hides or shortens Crystal Nucleus run chat")
                     .tags("crystal hollows", "chat", "filter", "compact");
             b.toggle("  Crystal Found", () -> c.nucleusFilterCrystalFound, v -> c.nucleusFilterCrystalFound = v);
             b.toggle("  Crystal Placed", () -> c.nucleusFilterCrystalPlaced, v -> c.nucleusFilterCrystalPlaced = v);

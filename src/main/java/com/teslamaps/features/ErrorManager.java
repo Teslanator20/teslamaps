@@ -35,11 +35,10 @@ public final class ErrorManager {
                 .config("Dev & Debug", b -> {
                     b.label("Errors");
                     b.toggle("Catch Feature Errors", () -> cfg().catchFeatureErrors, v -> cfg().catchFeatureErrors = v)
-                            .desc("An exception in a feature's tick, HUD, world render or chat handler is caught and the game keeps running."
-                                    + " Off = the game crashes like before.")
+                            .desc("A feature error is caught instead of crashing the game")
                             .tags("crash", "exception", "error");
                     b.toggle("  Report In Chat", () -> cfg().featureErrorsInChat, v -> cfg().featureErrorsInChat = v)
-                            .desc("One chat line per distinct error, click copies the stack trace. Always written to latest.log.");
+                            .desc("One chat line per error, click copies the stack trace");
                     b.info("/tmap debug throwerror, /tmap debug reseterrors");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
@@ -53,18 +52,20 @@ public final class ErrorManager {
                             return 1;
                         }))
                         .then(ClientCommands.literal("reseterrors").executes(c -> {
-                            seen.clear();
+                            synchronized (seen) { seen.clear(); }
                             c.getSource().sendFeedback(Component.literal("§b[TeslaMaps] §fError cache cleared"));
                             return 1;
                         })))));
     }
 
-    /** Call from a catch block. Rethrows unless catching is on. */
+    /** Call from a catch block. Rethrows unless catching is on. Safe off the main thread. */
     public static void caught(String where, Throwable t) {
         if (!cfg().catchFeatureErrors || FabricLoader.getInstance().isDevelopmentEnvironment()) sneakyThrow(t);
         StackTraceElement[] st = t.getStackTrace();
         String key = where + "|" + t.getClass().getName() + "|" + (st.length > 0 ? st[0].toString() : "");
-        if (!seen.add(key)) return;
+        synchronized (seen) {
+            if (!seen.add(key)) return;
+        }
         TeslaMaps.LOGGER.error("[TeslaMaps] caught error in {}", where, t);
         if (!cfg().featureErrorsInChat) return;
 
@@ -73,7 +74,9 @@ public final class ErrorManager {
         Component line = Component.literal("§c[TeslaMaps " + version() + "]: §f" + where + " §7threw §c" + msg + " §8(click to copy)")
                 .withStyle(s -> s.withClickEvent(new ClickEvent.CopyToClipboard(copy))
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal("§eClick to copy the error report"))));
-        queued.add(line);
+        synchronized (queued) {
+            queued.add(line);
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.isSameThread()) flush();
     }
@@ -81,15 +84,18 @@ public final class ErrorManager {
     private static void flush() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        List<Component> out = new ArrayList<>(queued);
-        queued.clear();
+        List<Component> out;
+        synchronized (queued) {
+            out = new ArrayList<>(queued);
+            queued.clear();
+        }
         for (Component c : out) mc.player.sendSystemMessage(c);
     }
 
     private static String report(String where, Throwable t) {
         StringBuilder sb = new StringBuilder();
         sb.append("TeslaMaps ").append(version()).append(" error in ").append(where).append('\n');
-        sb.append("MC 26.1.2, area: ").append(com.teslamaps.utils.SkyblockUtils.getArea()).append('\n');
+        sb.append("MC 26.3, area: ").append(Minecraft.getInstance().isSameThread() ? com.teslamaps.utils.SkyblockUtils.getArea() : "?").append('\n');
         Throwable cur = t;
         int depth = 0;
         while (cur != null && depth++ < 4) {

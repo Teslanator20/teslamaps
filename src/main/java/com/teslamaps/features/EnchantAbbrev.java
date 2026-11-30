@@ -68,6 +68,7 @@ public class EnchantAbbrev {
         NORMAL.put("dedication", "Ded");
         NORMAL.put("scavenger", "Scav");
         NORMAL.put("looting", "Loot");
+        NORMAL.put("looting_new", "Loot");
         NORMAL.put("overload", "Over");
         NORMAL.put("smite", "Smite");
         NORMAL.put("vicious", "Vic");

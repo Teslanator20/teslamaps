@@ -35,7 +35,7 @@ public final class ArmorHud {
                     TeslaMapsConfig c = cfg();
                     b.label("Armor HUD");
                     b.toggle("Armor HUD", () -> c.armorHud, v -> c.armorHud = v)
-                            .desc("Your worn armor as item icons. Position in /tmap gui.");
+                            .desc("Your worn armor as item icons. Position in /tmap gui");
                     b.toggle("  Vertical", () -> c.armorHudVertical, v -> c.armorHudVertical = v);
                     b.toggle("  Panel Background", () -> c.armorHudBackground, v -> c.armorHudBackground = v);
                     b.toggle("  Slot Backgrounds", () -> c.armorHudSlotBg, v -> c.armorHudSlotBg = v);

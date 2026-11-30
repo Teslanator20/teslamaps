@@ -189,7 +189,7 @@ public class GetFromSacks {
     }
 
     public static void grabLink(String item, String id, int amount) {
-        send(Component.literal("§e§lCLICK HERE§r§e to grab §ax" + amount + " §9" + item + "§e from sacks!")
+        send(Component.literal("§e§lCLICK HERE§r§e to grab §ax" + com.teslamaps.utils.ItemPrice.full(amount) + " §9" + item + "§e from sacks!")
                 .withStyle(style -> style
                         .withClickEvent(new ClickEvent.RunCommand("/gfs " + id.replace('-', ':') + " " + amount))
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal("§eClick to get from sacks!")))));

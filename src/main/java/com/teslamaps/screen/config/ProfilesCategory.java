@@ -26,7 +26,7 @@ public final class ProfilesCategory {
                             b.screen().rebuild();
                         }});
         b.button("Share Settings With a Friend", com.teslamaps.config.ConfigShare::share)
-                .desc("Uploads this profile and gives you a code. Your friend runs /tmap config import <code>. PBs, keybinds, cape and API keys stay with you.");
+                .desc("Gives a code; friend runs /tmap config import <code>");
         b.info("PBs, keybinds and your API key are shared by every profile");
         b.info("Presets and the active profile have no x - switch away first");
     }

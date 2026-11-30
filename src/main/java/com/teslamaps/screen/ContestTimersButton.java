@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
-/** Hides or shows the contest timers straight from the inventory. */
+/** Hides or shows the Upcoming Events HUD straight from the inventory. */
 public class ContestTimersButton extends AbstractWidget {
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath("teslamaps", "customize_screen/button");
@@ -29,7 +29,7 @@ public class ContestTimersButton extends AbstractWidget {
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             if (!SkyblockUtils.isInSkyblock()) return;
             TeslaMapsConfig c = TeslaMapsConfig.get();
-            if (!c.section("Contest Timers") || !c.contestTimerButton) return;
+            if (!c.section("Events") || !c.contestTimerButton) return;
             if (!(screen instanceof InventoryScreen inventoryScreen)) return;
 
             HandledScreenAccessor accessor = (HandledScreenAccessor) inventoryScreen;
@@ -40,12 +40,12 @@ public class ContestTimersButton extends AbstractWidget {
 
     private void updateTooltip() {
         setTooltip(Tooltip.create(Component.literal(
-                TeslaMapsConfig.get().contestTimer ? "Hide contest timers" : "Show contest timers")));
+                TeslaMapsConfig.get().upcomingEvents ? "Hide upcoming events" : "Show upcoming events")));
     }
 
     @Override
     protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        boolean on = TeslaMapsConfig.get().contestTimer;
+        boolean on = TeslaMapsConfig.get().upcomingEvents;
         int tint = isHovered() ? 0xFFFAFA96 : (on ? 0xFF8AE68A : 0x80FFFFFF);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TEXTURE, getX(), getY(),
                 getWidth(), getHeight(), tint);
@@ -57,7 +57,7 @@ public class ContestTimersButton extends AbstractWidget {
     @Override
     public void onClick(MouseButtonEvent click, boolean doubled) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        c.contestTimer = !c.contestTimer;
+        c.upcomingEvents = !c.upcomingEvents;
         TeslaMapsConfig.save();
         updateTooltip();
     }

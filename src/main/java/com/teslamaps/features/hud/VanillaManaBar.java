@@ -58,7 +58,7 @@ public final class VanillaManaBar {
                     TeslaMapsConfig c = cfg();
                     b.label("Vanilla Mana Bar");
                     b.toggle("Vanilla Style Mana Bar", () -> c.vanillaManaBar, v -> c.vanillaManaBar = v)
-                            .desc("Mana as icons in place of the hunger bar, overflow mana in its own colour.")
+                            .desc("Mana as icons in place of the hunger bar")
                             .tags("mana", "hunger", "food");
                     b.toggle("  Blink On Mana Loss", () -> c.vanillaManaBarBlink, v -> c.vanillaManaBarBlink = v);
                     b.toggle("  Use Hunger Sprites", () -> c.vanillaManaBarHungerSprites, v -> c.vanillaManaBarHungerSprites = v);

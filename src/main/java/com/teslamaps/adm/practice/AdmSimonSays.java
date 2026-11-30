@@ -41,7 +41,7 @@ public final class AdmSimonSays {
                 .config("ADM Terminals & Practice", b -> {
                     b.label("Simon Says");
                     b.toggle("Better Solver", () -> cfg().admBetterSs, v -> cfg().admBetterSs = v)
-                            .desc("ADM's solver: handles skips after a fail, 2-light skips, flashes before the show and lag. Replaces the Simon Says Solver while on; Block Wrong Clicks uses its answer.");
+                            .desc("ADM solver, replaces the Simon Says Solver");
                 });
     }
 

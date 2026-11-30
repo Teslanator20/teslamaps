@@ -37,7 +37,7 @@ public final class ArachneQol {
         if (SkyblockUtils.isInArea("Spider's Den")) {
             for (ArmorStand s : EntityCache.namedArmorStands()) {
                 String n = s.getName().getString();
-                if (n.contains("Arachne ") && n.contains("❤") && !n.contains("Arachne's")) {
+                if (n.contains("Arachne ") && (n.contains("❤") || n.contains("\uE010")) && !n.contains("Arachne's")) {
                     found = true;
                     break;
                 }

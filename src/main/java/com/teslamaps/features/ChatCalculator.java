@@ -31,7 +31,7 @@ public final class ChatCalculator {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Calculator");
                     b.toggle("/calc Command", () -> c.calcCommand, v -> c.calcCommand = v)
-                            .desc("/calc 12.5m*3/64 in chat, /calc alone = history, /calc xpforlevel <lvl>, /calc levelwithxp <xp>. Also /tmap calc.");
+                            .desc("/calc 12.5m*3/64 solves math in chat");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> {
             d.register(tree("calc", true));

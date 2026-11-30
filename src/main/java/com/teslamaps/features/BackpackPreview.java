@@ -25,9 +25,9 @@ import java.util.regex.Pattern;
 public class BackpackPreview {
 
     private static final Pattern[] PATTERNS = {
-        Pattern.compile("Ender Chest \\((\\d+)/\\d+\\)"),
+        Pattern.compile("Ender Chest (?:✦ )?\\((\\d+)/\\d+\\)"),
         Pattern.compile("Ender Chest Page (\\d+)"),
-        Pattern.compile("Backpack \\(Slot #(\\d+)\\)"),
+        Pattern.compile("Backpack (?:✦ )?\\(Slot #(\\d+)\\)"),
         Pattern.compile("Slot #(\\d+)"),
         Pattern.compile("Backpack Slot (\\d+)"),
     };
@@ -51,6 +51,8 @@ public class BackpackPreview {
             captureCakeBag(cs);
             return;
         }
+        // rift ender chest is a separate inventory, never cache it over the real pages
+        if (inRift()) { flush(); return; }
         if (title.equals("Storage")) {
             for (Slot slot : cs.getMenu().slots) {
                 if (slot.container instanceof Inventory || slot.getItem().isEmpty()) continue;
@@ -155,7 +157,12 @@ public class BackpackPreview {
         if (lastKey != null) { StorageCache.save(); lastKey = null; }
     }
 
-    public static String keyFromTitle(String title) { return keyFor(strip(title)); }
+    public static boolean inRift() { return com.teslamaps.utils.SkyblockUtils.isInArea("The Rift"); }
+
+    /** Cache key of a storage page title; null in the Rift, whose pages are not the real ones. */
+    public static String keyFromTitle(String title) { return inRift() ? null : keyFor(strip(title)); }
+
+    public static boolean isStorageTitle(String title) { return keyFor(strip(title)) != null; }
 
     private static String keyFor(String text) {
         for (int i = 0; i < PATTERNS.length; i++) {
@@ -190,14 +197,15 @@ public class BackpackPreview {
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return null;
         Slot hovered = ((HandledScreenAccessor) cs).getFocusedSlot();
         if (hovered == null || hovered.getItem().isEmpty()) return null;
-        return keyForStack(hovered.getItem());
+        String k = keyForStack(hovered.getItem());
+        return k != null && !k.equals(CAKE) && inRift() ? null : k;
     }
 
     public static void renderOpenPageBorder(GuiGraphicsExtractor ctx) {
         if (!TeslaMapsConfig.get().customStorageOverlay) return;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return;
-        String key = keyFor(strip(cs.getTitle().getString()));
+        String key = keyFromTitle(cs.getTitle().getString());
         if (key == null) return;
         HandledScreenAccessor acc = (HandledScreenAccessor) cs;
         int x = acc.getX() - 4, y = acc.getY() - 4;

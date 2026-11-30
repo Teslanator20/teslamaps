@@ -68,12 +68,12 @@ public final class CocoonOverlay {
                     TeslaMapsConfig c = b.config();
                     b.label("Cocoons");
                     b.toggle("Cocoon Overlay", () -> c.cocoonOverlay, v -> c.cocoonOverlay = v)
-                            .desc("Above every cocoon: the mob inside and a countdown until it hatches (about 6.4s, green to red).")
+                            .desc("Mob name and hatch countdown above cocoons")
                             .tags("cocoon", "primordial", "blood shot", "hatch");
                     b.toggle("  Mob Name", () -> c.cocoonOverlayName, v -> c.cocoonOverlayName = v);
                     b.toggle("  Hatch Timer", () -> c.cocoonOverlayTimer, v -> c.cocoonOverlayTimer = v);
                     b.toggle("  Only With Cocoon Belt", () -> c.cocoonOverlayBeltOnly, v -> c.cocoonOverlayBeltOnly = v)
-                            .desc("Only while The Primordial or a blood shot belt is equipped (open /equipment once so it is known).");
+                            .desc("Only with The Primordial or a blood shot belt worn");
                 });
     }
 

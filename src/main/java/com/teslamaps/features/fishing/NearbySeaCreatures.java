@@ -3,17 +3,13 @@ package com.teslamaps.features.fishing;
 // Ported from SkyHanni's SeaCreatureFeatures (alertOtherCatches) + MobHealthDisplay, echo counter from GanKura
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.RareSeaCreature;
-import com.teslamaps.features.hud.TextHud;
 import com.teslamaps.registry.Feature;
-import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.utils.EntityCache;
 import com.teslamaps.utils.LoudSound;
 import com.teslamaps.utils.SeaCreatureList;
 import com.teslamaps.utils.SoundOptions;
 import com.teslamaps.utils.StringUtil;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -29,14 +25,13 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Sea creature nametags near you: a title for other players' rare ones, and an HP list. */
+/** Sea creature nametags near you: a title for other players' rare ones, names + own flag for the Health List HUD. */
 public final class NearbySeaCreatures {
 
     private static final class Tracked {
         final String name;
         final SeaCreatureList.Info info;
         final boolean own;
-        String health = "";
 
         Tracked(String name, SeaCreatureList.Info info, boolean own) {
             this.name = name;
@@ -45,9 +40,7 @@ public final class NearbySeaCreatures {
         }
     }
 
-    private static final Pattern HEALTH = Pattern.compile("([\\d.,]+[kKmMbB]?)/([\\d.,]+[kKmMbB]?)❤");
-    private static final List<String> SAMPLE = List.of("§3§lSea Creature Health",
-            "§aThunder §a35M§f/§a35M §c❤", "§cLord Jawbus §e40M§f/§a100M §c❤");
+    private static final Pattern HEALTH = Pattern.compile("([\\d.,]+[kKmMbB]?)/([\\d.,]+[kKmMbB]?)[❤\\uE010]");
     private static final long ECHO_MS = 5_000;
     private static final long DEDUPE_MS = 6 * 60_000;
 
@@ -61,9 +54,6 @@ public final class NearbySeaCreatures {
     private static int namesSize = -1;
     private static java.lang.ref.WeakReference<net.minecraft.world.level.Level> lastLevel = new java.lang.ref.WeakReference<>(null);
     private static int ticks;
-    private static List<String> lines = List.of();
-    private static int width;
-    private static HudEditElement hud;
 
     private NearbySeaCreatures() {}
 
@@ -71,27 +61,34 @@ public final class NearbySeaCreatures {
 
     private static boolean alertOn() { return cfg().rareCatchAlert && cfg().rareCatchAlertOthers; }
 
+    /** Health List HUD (Mob Visuals) wants sea creature names and own/other. */
+    private static boolean healthListOn() {
+        TeslaMapsConfig c = cfg();
+        return c.mobVisuals && c.mobHealthHud && c.mobHealthHudSeaCreatures;
+    }
+
     public static void register() {
-        hud = HudEditElement.of("seaCreatureHealthHud", "Sea Creature Health").section("Fishing")
-                .enabled(() -> cfg().seaCreatureHealthHud)
-                .size(() -> TextHud.width(lines.isEmpty() ? SAMPLE : lines), () -> TextHud.height((lines.isEmpty() ? SAMPLE : lines).size()))
-                .preview((g, mc, x, y, s) -> TextHud.draw(g, mc, x, y, s, SAMPLE, TextHud.width(SAMPLE)));
         Feature.of("NearbySeaCreatures").section("Fishing")
-                .when(() -> alertOn() || cfg().seaCreatureHealthHud)
+                .when(() -> alertOn() || healthListOn())
                 .tick(NearbySeaCreatures::tick)
-                .serverChat(NearbySeaCreatures::onChat)
-                .hudHiddenInInventory("seacreaturehealth", NearbySeaCreatures::render)
-                .config("Fishing", b -> {
-                    TeslaMapsConfig c = b.config();
-                    b.label("Sea Creature Health");
-                    b.toggle("Sea Creature Health HUD", () -> c.seaCreatureHealthHud, v -> c.seaCreatureHealthHud = v)
-                            .desc("Living sea creatures near you with their HP. Green name = yours, red = someone else's. "
-                                    + "Position in /tmap gui")
-                            .tags("sea creature", "health", "hp", "jawbus", "thunder", "hud");
-                    b.toggle("  Only Rare Ones", () -> c.seaCreatureHealthRareOnly, v -> c.seaCreatureHealthRareOnly = v)
-                            .desc("Uses Counts As Rare and the per-creature alert picks");
-                    b.slider("  Limit", 1, 20, () -> (float) c.seaCreatureHealthLimit, v -> c.seaCreatureHealthLimit = Math.round(v), 0);
-                });
+                .serverChat(NearbySeaCreatures::onChat);
+    }
+
+    /** Sea creature name of that nametag stand, null if it is none. */
+    public static String seaCreature(int standId) {
+        Tracked t = tracked.get(standId);
+        return t == null ? null : t.name;
+    }
+
+    /** Caught by you (matched against your catch messages). */
+    public static boolean own(int standId) {
+        Tracked t = tracked.get(standId);
+        return t != null && t.own;
+    }
+
+    /** Counts As Rare / the per-creature alert pick. */
+    public static boolean countsRare(String name) {
+        return cfg().seaCreatureAlert.getOrDefault(name, RareSeaCreature.ruleRare(name));
     }
 
     private static void onChat(String raw) {
@@ -117,7 +114,6 @@ public final class NearbySeaCreatures {
             ignored.clear();
             alerted.clear();
             echo.clear();
-            lines = List.of();
         }
         if (++ticks % 4 != 0) return;
         if (!SeaCreatureList.ready()) return;
@@ -134,7 +130,7 @@ public final class NearbySeaCreatures {
             int id = s.getId();
             if (s.tickCount < 5 || tracked.containsKey(id) || ignored.contains(id) || s.getCustomName() == null) continue;
             String plain = StringUtil.stripTrim(s.getCustomName().getString());
-            if (plain.indexOf('❤') < 0) continue;
+            if (plain.indexOf('❤') < 0 && plain.indexOf('') < 0) continue;
             String name = match(plain);
             if (name == null) {
                 ignored.add(id);
@@ -146,22 +142,15 @@ public final class NearbySeaCreatures {
             tracked.put(id, t);
             if (!own && info != null && alertOn() && !alerted.containsKey(id) && !hydraSecondHalf(name, plain)) {
                 alerted.put(id, now);
-                if (cfg().seaCreatureAlert.getOrDefault(name, RareSeaCreature.ruleRare(name))) alert(mc, info);
+                if (countsRare(name)) alert(mc, info);
             }
         }
 
         for (Iterator<Map.Entry<Integer, Tracked>> it = tracked.entrySet().iterator(); it.hasNext(); ) {
             Map.Entry<Integer, Tracked> e = it.next();
             Entity ent = mc.level.getEntity(e.getKey());
-            if (ent == null || ent.isRemoved() || ent.getCustomName() == null) {
-                it.remove();
-                continue;
-            }
-            if (!cfg().seaCreatureHealthHud) continue;
-            Matcher m = HEALTH.matcher(StringUtil.stripTrim(ent.getCustomName().getString()));
-            e.getValue().health = m.find() ? colorHealth(m.group(1), m.group(2)) : "";
+            if (ent == null || ent.isRemoved() || ent.getCustomName() == null) it.remove();
         }
-        buildLines();
     }
 
     private static String match(String plain) {
@@ -197,41 +186,6 @@ public final class NearbySeaCreatures {
         if (c.rareCatchVolume > 0f) LoudSound.play(SoundOptions.resolve(c.rareCatchSound), c.rareCatchVolume, 1.4f);
     }
 
-    private static void buildLines() {
-        TeslaMapsConfig c = cfg();
-        if (!c.seaCreatureHealthHud || tracked.isEmpty()) {
-            lines = List.of();
-            return;
-        }
-        int limit = Math.max(1, c.seaCreatureHealthLimit);
-        List<String> out = new ArrayList<>(limit + 1);
-        out.add("§3§lSea Creature Health");
-        for (Tracked t : tracked.values()) {
-            if (t.health.isEmpty()) continue;
-            if (c.seaCreatureHealthRareOnly && !c.seaCreatureAlert.getOrDefault(t.name, RareSeaCreature.ruleRare(t.name))) continue;
-            out.add((t.own ? "§a" : "§c") + t.name + " " + t.health);
-            if (out.size() > limit) break;
-        }
-        if (out.size() == 1) {
-            lines = List.of();
-            return;
-        }
-        lines = out;
-        width = TextHud.width(out);
-    }
-
-    private static String colorHealth(String current, String max) {
-        double now = parse(current), full = parse(max);
-        String color = "§a";
-        if (full > 0) {
-            double f = now / full;
-            if (f < 0.25) color = "§c";
-            else if (f < 0.5) color = "§6";
-            else if (f < 0.75) color = "§e";
-        }
-        return color + current + "§f/§a" + max + " §c❤";
-    }
-
     private static double parse(String s) {
         try {
             s = s.replace(",", "");
@@ -246,12 +200,5 @@ public final class NearbySeaCreatures {
         } catch (NumberFormatException e) {
             return 0;
         }
-    }
-
-    private static void render(GuiGraphicsExtractor g, DeltaTracker d) {
-        if (hud == null || lines.isEmpty() || !cfg().seaCreatureHealthHud) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.hud.isHidden() || mc.player == null) return;
-        TextHud.draw(g, mc, hud.x(), hud.y(), hud.scale(), lines, width);
     }
 }

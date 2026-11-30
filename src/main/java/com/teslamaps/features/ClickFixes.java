@@ -27,7 +27,7 @@ public final class ClickFixes {
                     TeslaMapsConfig c = b.config();
                     b.label("Click Fixes");
                     b.toggle("Middle Click Fix", () -> c.middleClickFix, v -> c.middleClickFix = v)
-                            .desc("SkyBlock: a middle click in menus is sent as a real middle click in survival too, so Hypixel's middle-click actions work");
+                            .desc("Middle clicks in menus work in survival too");
                 });
         shards = Feature.of("HuntrapMisclick").section("Shards")
                 .when(() -> cfg().huntrapMisclick)

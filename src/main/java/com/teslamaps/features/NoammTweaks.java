@@ -32,18 +32,18 @@ public final class NoammTweaks {
                 .config("Render", b -> {
                     b.label("Time Changer");
                     b.toggle("Time Changer", () -> cfg().timeChanger, v -> cfg().timeChanger = v)
-                            .desc("Fixed client-side time of day.");
+                            .desc("Fixed client-side time of day");
                     b.dropdown("  Time", TIME_MODES,
                             () -> TIME_MODES[Math.max(0, Math.min(TIME_MODES.length - 1, cfg().timeChangerMode))],
                             v -> cfg().timeChangerMode = Math.max(0, List.of(TIME_MODES).indexOf(v)));
                     b.label("Nametag Tweaks");
                     b.toggle("Hide Nametag Background", () -> cfg().nametagNoBackground, v -> cfg().nametagNoBackground = v)
-                            .desc("No black box behind nametags.");
+                            .desc("No black box behind nametags");
                 })
                 .config("Combat", b -> {
                     b.label("Arrow Fix");
                     b.toggle("No Shortbow Pullback", () -> cfg().arrowFix, v -> cfg().arrowFix = v)
-                            .desc("Skips the bow draw animation on shortbows.");
+                            .desc("Skips the bow draw animation on shortbows");
                 });
     }
 

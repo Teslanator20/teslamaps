@@ -54,10 +54,10 @@ public final class QuiverHud {
                     TeslaMapsConfig c = cfg();
                     b.label("Quiver");
                     b.toggle("Quiver Display", () -> c.quiverHud, v -> c.quiverHud = v)
-                            .desc("Selected arrow type and how many are left, read from the SkyBlock Menu. Position in /tmap gui.");
+                            .desc("Selected arrow type and how many are left");
                     b.toggle("  Only While Holding A Bow", () -> c.quiverOnlyBow, v -> c.quiverOnlyBow = v);
                     b.toggle("Low Arrow Warning", () -> c.quiverLowWarning, v -> c.quiverLowWarning = v)
-                            .desc("Title and sound when the quiver drops below 50 and 10 arrows. Not on arrow swaps or refills.");
+                            .desc("Title and sound under 50 and 10 arrows");
                 });
     }
 

@@ -92,7 +92,7 @@ public final class TunnelsMaps {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Glacite Tunnels Maps", () -> c.tunnelsMaps, v -> c.tunnelsMaps = v)
-                            .desc("Path through the Glacite Tunnels to a gemstone type, the campfire or a fairy soul. /tmap tunnels lists the places (click one). Picks the closest spot that was not visited in the last minute.")
+                            .desc("Path to a gemstone, campfire or fairy soul, /tmap tunnels")
                             .tags("glacite", "tunnels", "navigation", "path", "gemstone", "campfire", "fairy soul");
                     b.toggle("  Follow Commission", () -> c.tunnelsMapsCommission, v -> c.tunnelsMapsCommission = v)
                             .desc("Opening the Commissions menu targets your open Collector commission");
@@ -194,8 +194,9 @@ public final class TunnelsMaps {
     private static boolean inTunnels() {
         if (!SkyblockUtils.isInArea("Dwarven Mines")) return false;
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            if (line == null || line.indexOf('⏣') < 0) continue;
-            return AREAS.contains(StringUtil.stripTrim(line).replace("⏣", "").trim());
+            String sub = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (sub == null) continue;
+            return AREAS.contains(sub);
         }
         return false;
     }

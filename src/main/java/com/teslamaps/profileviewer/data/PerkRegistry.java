@@ -232,8 +232,8 @@ public class PerkRegistry {
         String formula = perk.cost();
         if (kind == null || formula == null) return List.of();
 
-        long spent = sum(formula, level);
-        long required = sum(formula, perk.max() == null ? level : perk.max());
+        long spent = sum(perk, level);
+        long required = sum(perk, perk.max() == null ? level : perk.max());
         String name = kind.charAt(0) + kind.substring(1).toLowerCase();
         String percent = required > 0 && spent < required ? " §e(" + (spent * 100 / required) + "%)" : "";
 
@@ -242,10 +242,17 @@ public class PerkRegistry {
                         + "§7/§8" + com.teslamaps.profileviewer.ui.Kit.dots(required) + percent);
     }
 
-    private static long sum(String formula, int toLevel) {
+    private static long sum(Perk perk, int toLevel) {
+        return cost(perk, 1, toLevel + 1);
+    }
+
+    /** Powder/whispers to go from level {@code from} to {@code to}; level 1 comes from the token. */
+    public static long cost(Perk perk, int from, int to) {
         long total = 0;
-        for (int i = 1; i <= toLevel; i++) {
-            total += (long) Math.floor(Eval.eval(formula, Map.of("level", (double) i)));
+        Map<String, Double> vars = new HashMap<>();
+        for (int l = Math.max(from, 1); l < to; l++) {
+            vars.put("level", (double) l);
+            total += (long) Math.floor(Eval.eval(perk.cost(), vars));
         }
         return total;
     }
@@ -260,7 +267,7 @@ public class PerkRegistry {
     }
 
     private static String number(double value) {
-        return value == Math.floor(value) ? com.teslamaps.profileviewer.ui.Kit.dots((long) value) : String.format("%.1f", value);
+        return value == Math.floor(value) ? com.teslamaps.profileviewer.ui.Kit.dots((long) value) : String.format(java.util.Locale.ROOT, "%.1f", value);
     }
 
     private static final Map<String, String> TAGS = Map.ofEntries(

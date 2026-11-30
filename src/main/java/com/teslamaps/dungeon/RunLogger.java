@@ -75,7 +75,7 @@ public final class RunLogger {
                 .config("Score & Splits", b -> {
                     b.label("Run Logger");
                     b.toggle("Run Logger", () -> cfg().runLogger, v -> cfg().runLogger = v)
-                            .desc("Saves every finished run (score, time, deaths, secrets, party). Needs the extra stats in chat.");
+                            .desc("Saves score, time, deaths and secrets of every run");
                     b.info("/tmap runs [floor] [today|all] for S+ rate, secrets, fastest and average time");
                 });
     }

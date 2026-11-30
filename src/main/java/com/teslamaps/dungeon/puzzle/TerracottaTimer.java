@@ -68,7 +68,7 @@ public class TerracottaTimer {
                 continue;
             }
             float secs = left / 20f;
-            spawn.text = String.format("§%s%.1fs", getColorCode(secs), secs);
+            spawn.text = String.format(java.util.Locale.ROOT, "§%s%.1fs", getColorCode(secs), secs);
         }
     }
 

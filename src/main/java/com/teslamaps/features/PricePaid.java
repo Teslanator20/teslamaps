@@ -53,7 +53,7 @@ public final class PricePaid {
                 .config("Tooltips & Value", b -> {
                     b.label("Price Paid");
                     b.toggle("Price Paid In Tooltip", () -> cfg().pricePaid, v -> cfg().pricePaid = v)
-                            .desc("BIN purchases remember their price per item uuid, the tooltip shows \"Price Paid\". Set it by hand with /tmap pricepaid <coins|clear> on the held item.")
+                            .desc("Tooltip shows what you paid for BIN items, /tmap pricepaid")
                             .tags("flip", "bin", "bought", "paid");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

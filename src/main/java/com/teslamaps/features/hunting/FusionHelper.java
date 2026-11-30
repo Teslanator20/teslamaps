@@ -48,7 +48,7 @@ public final class FusionHelper {
 
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
-        String title = mc.gui.screen() instanceof AbstractContainerScreen<?> cs ? StringUtil.stripTrim(cs.getTitle().getString()) : "";
+        String title = mc.gui.screen() instanceof AbstractContainerScreen<?> cs ? StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString())) : "";
         inMachine = title.equals("Fusion Box") || title.equals("Confirm Fusion") || title.equals("Shard Fusion");
         if (!inMachine || last == null) {
             lines = List.of();
@@ -102,7 +102,7 @@ public final class FusionHelper {
         if (!c.fusionKeybinds || key == -1 || !c.section("Shards") || LegitMode.blocksCheats()) return false;
         boolean repeat = key == c.fusionRepeatKey, confirm = key == c.fusionConfirmKey;
         if (repeat == confirm) return false;
-        String title = StringUtil.stripTrim(cs.getTitle().getString());
+        String title = StringUtil.menuName(StringUtil.stripTrim(cs.getTitle().getString()));
         int slot;
         if (repeat && title.equals("Fusion Box")) slot = 47;
         else if (confirm && title.equals("Confirm Fusion")) slot = 33;

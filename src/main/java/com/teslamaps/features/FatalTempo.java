@@ -45,7 +45,7 @@ public final class FatalTempo {
                     TeslaMapsConfig c = cfg();
                     b.label("Fatal Tempo");
                     b.toggle("Fatal Tempo HUD", () -> c.fatalTempoHud, v -> c.fatalTempoHud = v)
-                            .desc("While holding a Fatal Tempo weapon: hits of the last 3s as the current buff (max 200%). Position in /tmap gui.")
+                            .desc("Current Fatal Tempo buff while holding the weapon")
                             .tags("ft", "terminator");
                 });
     }

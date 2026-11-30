@@ -43,22 +43,25 @@ public final class CommandShortcuts {
                 .config("Chat", b -> {
                     TeslaMapsConfig c = cfg();
                     b.label("Command Shortcuts");
-                    b.button("Edit Command Shortcuts", () -> Minecraft.getInstance().gui.setScreen(new com.teslamaps.screen.ShortcutScreen()));
+                    b.button("Edit Hotkeys", () -> Minecraft.getInstance().gui.setScreen(new com.teslamaps.screen.KeybindMessageScreen()))
+                            .desc("Keys that send a chat message or command");
+                    b.button("Edit Command Shortcuts", () -> Minecraft.getInstance().gui.setScreen(new com.teslamaps.screen.ShortcutScreen()))
+                            .desc("Your own short commands like /pk");
                     b.toggle("  Shortcut Tab Completion", () -> c.shortcutTabComplete, v -> c.shortcutTabComplete = v)
-                            .desc("Aliases get the tab completion of the command they stand for (/pk <player>)");
+                            .desc("Aliases complete like the command they stand for");
                     b.toggle("  Lowercase Command Names", () -> c.commandLowercase, v -> c.commandLowercase = v)
                             .desc("/Warp hub is sent as /warp hub");
                     b.button("  Add More Default Shortcuts", CommandShortcuts::addDefaults);
                     b.toggle("  Party Shortcuts (/pko /pw /pp /rpt)", () -> c.partyShortcuts, v -> c.partyShortcuts = v)
-                            .desc("/pko kicks offline members, /pw warps, /pp promotes, /rpt gives the party back to the previous leader");
+                            .desc("/pko kicks offline, /pw warps, /pp promotes, /rpt hands back");
                     b.toggle("    Kick Reason (/pk name reason)", () -> c.partyKickReason, v -> c.partyKickReason = v)
                             .desc("Writes 'Kicking name: reason' into party chat, then kicks");
                     b.toggle("    Complete Party Members", () -> c.partyTabComplete, v -> c.partyTabComplete = v)
                             .desc("/p kick, promote, demote and transfer suggest your party members first");
                     b.toggle("    Clickable Transfer Back", () -> c.reversePtClickable, v -> c.reversePtClickable = v)
-                            .desc("After a transfer to you, a clickable line gives the party back. /rpt message <text> sets a party message");
+                            .desc("Clickable chat line to give the party back after a transfer");
                     b.toggle("  Garden Aliases (/home /barn /tp)", () -> c.gardenWarpAliases, v -> c.gardenWarpAliases = v)
-                            .desc("On the Garden only: /home warps to the garden, /barn and /tp <plot> run /plottp")
+                            .desc("Garden only: /home, /barn and /tp <plot> warp shortcuts")
                             .tags("garden", "plottp", "warp");
                     b.keybind("    Warp Garden Key", () -> c.gardenWarpKey, v -> c.gardenWarpKey = v);
                     b.keybind("    Set Spawn Key", () -> c.gardenSetspawnKey, v -> c.gardenSetspawnKey = v);

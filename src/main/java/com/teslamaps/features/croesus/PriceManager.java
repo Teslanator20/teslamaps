@@ -39,6 +39,15 @@ public class PriceManager {
 
     private static final Pattern ESSENCE = Pattern.compile("^(\\w+) Essence$");
     private static final Pattern SHARD = Pattern.compile("^(.+) Shard$");
+    private static final Map<String, String> SHARD_OVERRIDES = Map.ofEntries(
+            Map.entry("STRIDERSURFER", "STRIDER_SURFER"), Map.entry("ABYSSAL_LANTERNFISH", "ABYSSAL_LANTERN"),
+            Map.entry("CINDERBAT", "CINDER_BAT"), Map.entry("END_STONE_PROTECTOR", "ENDSTONE_PROTECTOR"),
+            Map.entry("LOCH_EMPEROR", "SEA_EMPEROR"), Map.entry("BOGGED", "SEA_ARCHER"),
+            Map.entry("INFERNO_DEMONLORD", "BURNINGSOUL"), Map.entry("FLIPFLOPPER", "FLIP_FLOPPER"),
+            Map.entry("INKLING", "NIGHT_SQUID"), Map.entry("LOTUSFISH", "LOTUS_FISH"),
+            Map.entry("SEASHINE", "SEA_SHINE"), Map.entry("WITHER_SPECTRE", "WITHER_SPECTER"),
+            Map.entry("FIELD_MOUSE", "PEST"), Map.entry("EARTHWORM", "TERMITE"),
+            Map.entry("ZEALOT_BRUISER", "BRUISER"), Map.entry("BEETLE", "CROPEETLE"));
 
     private static volatile int version = 0;
 
@@ -188,7 +197,7 @@ public class PriceManager {
 
     private static final String[] BIN_URLS = {
         "https://lb.tricked.pro/lowestbins",
-        "https://moulberry.codes/lowestbin.json",
+        "https://hysky.de/api/auctions/lowestbins",
     };
 
     private static void fetchLowestBin() throws Exception {
@@ -198,12 +207,43 @@ public class PriceManager {
                 JsonObject json = JsonParser.parseString(get(url)).getAsJsonObject();
                 int before = lowestBin.size();
                 for (var e : json.entrySet()) {
-                    try { lowestBin.put(e.getKey(), e.getValue().getAsDouble()); } catch (Exception ignored) {}
+                    try {
+                        double v = e.getValue().getAsDouble();
+                        lowestBin.put(e.getKey(), v);
+                        putPetAliases(e.getKey(), v);
+                    } catch (Exception ignored) {}
                 }
                 if (lowestBin.size() > before) return; // got data
             } catch (Exception ex) { last = ex; }
         }
         if (last != null) throw last;
+    }
+
+    // PET-TYPE-RARITY[-100|-200] (tricked) and LVL_n_RARITY_TYPE (hysky) both land as LVL_n_RARITY_TYPE + TYPE;tier
+    private static void putPetAliases(String key, double v) {
+        String type, rarity = null, lvl;
+        if (key.startsWith("PET-")) {
+            String[] p = key.split("-");
+            if (p.length < 3) return;
+            type = p[1];
+            rarity = p[2];
+            lvl = p.length > 3 ? p[3] : "1";
+            lowestBin.put("LVL_" + lvl + "_" + rarity + "_" + type, v);
+        } else if (key.startsWith("LVL_")) {
+            int us = key.indexOf('_', 4);
+            if (us < 0) return;
+            lvl = key.substring(4, us);
+            String rest = key.substring(us + 1);
+            for (String r : com.teslamaps.features.pets.PetRarity.ORDER) {
+                if (rest.startsWith(r + "_")) rarity = r;
+            }
+            if (rarity == null) return;
+            type = rest.substring(rarity.length() + 1);
+        } else {
+            return;
+        }
+        int tier = com.teslamaps.features.pets.PetRarity.ordinal(rarity);
+        if (lvl.equals("1") && tier >= 0) lowestBin.put(type + ";" + tier, v);
     }
 
     public static double getPrice(String id) {
@@ -248,6 +288,10 @@ public class PriceManager {
     public static Double marketPriceOrNull(String id, int source) {
         if (id == null || id.isEmpty()) return null;
         if (id.equals("SKYBLOCK_COIN")) return 1.0;
+        if (id.startsWith("ATTRIBUTE_SHARD_")) {
+            var shard = com.teslamaps.features.hunting.ShardData.bySkyblockId(id);
+            if (shard != null && !shard.bazaarId().isEmpty()) id = shard.bazaarId();
+        }
 
         if (source == SOURCE_LOWEST_BIN) {
             Double bin = lowestBin.get(id);
@@ -308,7 +352,11 @@ public class PriceManager {
         Matcher m = ESSENCE.matcher(clean);
         if (m.matches()) return "ESSENCE_" + m.group(1).toUpperCase();
         Matcher sh = SHARD.matcher(clean);
-        if (sh.matches()) return "SHARD_" + sh.group(1).toUpperCase().replace(" ", "_");
+        if (sh.matches()) {
+            String key = sh.group(1).toUpperCase().replace(" ", "_");
+            String id = "SHARD_" + SHARD_OVERRIDES.getOrDefault(key, key);
+            if (productIds.contains(id)) return id;
+        }
         return nameToId.get(clean.toLowerCase());
     }
 

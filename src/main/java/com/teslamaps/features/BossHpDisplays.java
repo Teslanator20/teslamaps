@@ -61,11 +61,11 @@ public final class BossHpDisplays {
             TeslaMapsConfig c = b.config();
             b.label("Floor Bosses");
             b.toggle("Guardian Respawn Timer (F3)", () -> c.guardianRespawnTimer, v -> c.guardianRespawnTimer = v)
-                    .desc("Respawn timers of dead guardians in the F3 boss, shown in the timer HUD.");
+                    .desc("Respawn timers of dead F3 guardians");
             b.toggle("Giant HP (F6)", () -> c.giantHpDisplay, v -> c.giantHpDisplay = v)
-                    .desc("Nametags of Sadan and the giants as a HUD list (/tmap gui).");
+                    .desc("Nametags of Sadan and the giants as a HUD list (/tmap gui)");
             b.toggle("  Giant HP At Feet", () -> c.giantHpFeetLabel, v -> c.giantHpFeetLabel = v)
-                    .desc("Repeats each giant's nametag 10 blocks lower, near its feet.");
+                    .desc("Repeats each giant's nametag 10 blocks lower, near its feet");
         });
     }
 
@@ -135,7 +135,7 @@ public final class BossHpDisplays {
             if (!(e instanceof ArmorStand a) || !a.hasCustomName()) continue;
             String raw = a.getCustomName().getString();
             String name = StringUtil.strip(raw);
-            if (name.indexOf('❤') < 0 || !isGiant(name)) continue;
+            if ((name.indexOf('❤') < 0 && name.indexOf('\uE010') < 0) || !isGiant(name)) continue;
             rows.add(new DungeonTimers.Row(raw, null));
             labels.add(new Label(raw, a.position().add(0, -10, 0)));
         }

@@ -12,9 +12,10 @@ public class NoCursorReset {
     private static long savedTime = 0L;
     private static boolean restored = false;
 
-    public static void onContainerRemoved() {
+    public static void onContainerRemoved(AbstractContainerScreen<?> screen) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if (!c.noCursorReset) return;
+        if (c.noCursorResetStorageOnly && !StorageOverlay.isStorage(screen)) { savedValid = false; return; }
         Minecraft mc = Minecraft.getInstance();
         savedX = mc.mouseHandler.xpos();
         savedY = mc.mouseHandler.ypos();
@@ -37,7 +38,8 @@ public class NoCursorReset {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if (!c.noCursorReset || !savedValid) return null;
         Minecraft mc = Minecraft.getInstance();
-        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?>)) return null;
+        if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return null;
+        if (c.noCursorResetStorageOnly && !StorageOverlay.isStorage(cs)) return null;
         if (!c.noCursorResetForever && System.currentTimeMillis() - savedTime > (long) (c.noCursorResetHold * 1000f)) {
             savedValid = false;
             return null;

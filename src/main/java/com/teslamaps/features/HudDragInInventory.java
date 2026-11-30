@@ -69,7 +69,7 @@ public class HudDragInInventory {
                     },
                     () -> TeslaMapsConfig.get().pestOverlayScale,
                     value -> TeslaMapsConfig.get().pestOverlayScale = value,
-                    null),
+                    PestOverlay::onClick),
 
             new Panel("Profit",
                     FarmProfitOverlay::shouldRender,
@@ -155,33 +155,19 @@ public class HudDragInInventory {
                     value -> TeslaMapsConfig.get().charmedVisitorScale = value,
                     CharmedVisitors::onClick),
 
-            new Panel("Contests",
-                    ContestTimers::shouldRender,
-                    () -> panelBounds(TeslaMapsConfig.get().contestTimerX,
-                            TeslaMapsConfig.get().contestTimerY,
-                            ContestTimers.width(TeslaMapsConfig.get().contestTimerScale),
-                            ContestTimers.height(TeslaMapsConfig.get().contestTimerScale)),
+            new Panel("Upcoming Events",
+                    com.teslamaps.features.events.UpcomingEvents::shouldRender,
+                    () -> panelBounds(TeslaMapsConfig.get().upcomingEventsX,
+                            TeslaMapsConfig.get().upcomingEventsY,
+                            com.teslamaps.features.events.UpcomingEvents.width(TeslaMapsConfig.get().upcomingEventsScale),
+                            com.teslamaps.features.events.UpcomingEvents.height(TeslaMapsConfig.get().upcomingEventsScale)),
                     xy -> {
-                        TeslaMapsConfig.get().contestTimerX = xy[0];
-                        TeslaMapsConfig.get().contestTimerY = xy[1];
+                        TeslaMapsConfig.get().upcomingEventsX = xy[0];
+                        TeslaMapsConfig.get().upcomingEventsY = xy[1];
                     },
-                    () -> TeslaMapsConfig.get().contestTimerScale,
-                    value -> TeslaMapsConfig.get().contestTimerScale = value,
+                    () -> TeslaMapsConfig.get().upcomingEventsScale,
+                    value -> TeslaMapsConfig.get().upcomingEventsScale = value,
                     null),
-
-            new Panel("Pest Finder",
-                    PestFinder::visible,
-                    () -> panelBounds(TeslaMapsConfig.get().pestFinderX,
-                            TeslaMapsConfig.get().pestFinderY,
-                            PestFinder.width(TeslaMapsConfig.get().pestFinderScale),
-                            PestFinder.height(TeslaMapsConfig.get().pestFinderScale)),
-                    xy -> {
-                        TeslaMapsConfig.get().pestFinderX = xy[0];
-                        TeslaMapsConfig.get().pestFinderY = xy[1];
-                    },
-                    () -> TeslaMapsConfig.get().pestFinderScale,
-                    value -> TeslaMapsConfig.get().pestFinderScale = value,
-                    PestFinder::onClick),
 
             new Panel("Routine",
                     () -> TeslaMapsConfig.get().pestRoutineHud,

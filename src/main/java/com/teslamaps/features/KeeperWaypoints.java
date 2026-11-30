@@ -37,10 +37,10 @@ public final class KeeperWaypoints {
                     TeslaMapsConfig c = b.config();
                     b.label("Spider's Den");
                     b.toggle("Arachne's Keeper Spawns", () -> c.keeperWaypoints, v -> c.keeperWaypoints = v)
-                            .desc("The 9 Arachne's Keeper spawn points as numbered waypoints.")
+                            .desc("The 9 Arachne's Keeper spawn points as numbered waypoints")
                             .tags("keeper", "arachne", "spider", "waypoint");
                     b.toggle("  Keeper Focus Mode", () -> c.keeperFocusMode, v -> c.keeperFocusMode = v)
-                            .desc("Hides every name tag in the Spider's Den that does not contain \"Keeper\".");
+                            .desc("Spider's Den: hides every name tag except Keepers");
                 });
     }
 

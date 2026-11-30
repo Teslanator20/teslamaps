@@ -96,7 +96,7 @@ public class TeslaMapsConfig {
     public boolean princeESP = true;             // World ESP marking the superboom structure that spawns a Prince
     public boolean showDungeonScore = true;     // Show estimated dungeon score below map
     public boolean assumePaulMayor = false;    // Always add +10 Paul bonus to score
-    public boolean paulAutoDetect = false;     // +10 when the election API reports Paul EZPZ (mayor or minister)
+    public boolean paulAutoDetect = true;      // +10 when the election API reports Paul EZPZ (mayor or minister)
     public boolean spiritPetCheck = false;     // Look up the first dead player: no legendary Spirit pet = -2 instead of -1
     public boolean announce300 = true;         // Announce "300 Score" in party chat (/pc)
     public boolean announce270 = false;         // Announce "270 Score" in party chat (/pc)
@@ -140,11 +140,9 @@ public class TeslaMapsConfig {
     public boolean witherKeyESP = true;         // Highlight wither/blood keys
     public boolean keyTracers = true;           // Draw tracers to wither/blood keys
     public boolean bossESP = false;            // retired, carried over to witherHighlight
-    public boolean bossESPFilled = true;       // Filled box instead of outline for Boss ESP
-    public boolean bossESPDepthCheck = false;   // Depth check on = respect walls; off = through walls
-    public boolean corpseFinder = false;         // Legit corpse finder: only corpses seen in line of sight, no walls
-    public boolean corpseFinderParseChat = false; // Party/all chat "x: y: z:" marks a corpse as seen
-    public String corpseFinderChannel = "Nobody"; // Announce channel for the click-to-share line
+    public boolean corpseFinder = false;         // retired
+    public boolean corpseFinderParseChat = false; // retired
+    public String corpseFinderChannel = "Nobody"; // Mineshaft corpse click-to-share channel
     public boolean lividFinder = true;          // Highlight the correct Livid in F5/M5
     public boolean lividTracer = true;          // Draw tracer to correct Livid
     public boolean lividDeathMessage = true;    // Send "/pc Livid Dead!" when Livid dies
@@ -152,11 +150,12 @@ public class TeslaMapsConfig {
     public boolean lividHideWrongNametags = false; // also hide the fake Livids' ﴾ Livid ﴿ nametags
     public boolean lividTimerHud = false;      // movable Livid invuln timer on server ticks, independent of the finder
     public boolean lividIceSprayAlert = false;  // title + sound when the invuln timer runs out
+    public boolean dupLividTimerMerged = false;
+    public boolean dupDragonCenterMerged = false;
     public int lividTimerX = 10;
     public int lividTimerY = 120;
     public float lividTimerScale = 1.0f;
     public boolean doorESP = true;              // Highlight wither/blood doors through walls
-    public boolean fairyEntranceESP = true;
     public boolean fairyDoorESP = true;         // Highlight the closed fairy-room doors (open when the wither door behind falls)
     public boolean doorTracers = false;         // Draw tracers to wither/blood doors
     public boolean doorColorBasedOnKey = true;  // Color doors red if key not picked up, green if picked up
@@ -187,7 +186,7 @@ public class TeslaMapsConfig {
     public boolean droppedItemRarityColor = false; // Dropped items in their rarity / name colour
     public boolean droppedItemLabel = false;       // "x3 Name" above dropped items
     public boolean secretItemReadiness = true;   // Color dropped items in dungeons by pickup readiness
-    public int secretItemPickupTicks = 50;       // Ticks after a drop spawns before it's pickable (tune in-game)
+    public int secretItemPickupTicks = 11;
     public boolean hideSoulweaverSkull = true; // Hide the floating skull spawned by Soulweaver Gloves
     public boolean hideSkeletonSkull = true;   // Hide the floating "Skeleton Skull" armor stands (bone shield / piling skulls)
     public boolean showMovingSkulls = false;   // keep thrown (moving) skulls visible
@@ -278,9 +277,13 @@ public class TeslaMapsConfig {
     @Global
     public String niaFont = "Adwaita Sans";
     @Global
-    public int niaPanelW = 560;
+    public int cfgPanelW = 0;                   // config screen size the user dragged, 0 = fit the window
     @Global
-    public int niaPanelH = 370;
+    public int cfgPanelH = 0;
+    @Global
+    public String niaScale = "Auto";            // config screen size: Auto / Smaller / Larger
+    @Global
+    public String configRowDesc = "Hover";      // config rows: Hover / Always
     @Global
     public String guiSoundTheme = "Off";        // Menu sound set: Off / Clicky / Chime / Soft / Digital
     @Global
@@ -361,7 +364,6 @@ public class TeslaMapsConfig {
     public String bloodCampMoveSound = "NOTE_BELL";
     public float bloodCampMoveVolume = 1.5f;
     public boolean bloodReturnTimer = true;      // show the "Return to Blood" HUD countdown
-    public int bloodReturnEstimate = 24;          // early seed countdown until SkyHanni-style prediction refines it (10 - 60)
 
     public boolean starredTracerWhenFew = false;  // Tracer to starred mobs when few are left
     public int starredTracerThreshold = 3;        // Show tracers when this many or fewer are alive
@@ -592,14 +594,18 @@ public class TeslaMapsConfig {
     public boolean chatFilterClaimReminders = false; // unclaimed event rewards + accessories to claim
     public boolean chatFilterAbilityUsed = false; // "Used X!" / "X is now available!"
     public boolean chatFilterLoadout = false; // "You equipped Loadout N!"
+    public boolean chatFilterDamageTaken = false; // "X hit you for N damage!", mines, lightning
+    public boolean chatFilterRareDrop = false; // "RARE DROP! ..." / "VERY RARE DROP! ..."
+    public boolean chatFilterCharm = false; // "CHARM! You charmed ..."
+    public boolean chatFilterMort = false; // "[NPC] Mort: ..."
+    public boolean chatFilterKeyHint = false; // "RIGHT CLICK on a WITHER door to open it. ..."
 
-    public boolean petLevelTracker = false;      // pet leveling HUD: main + exp share pets, lvl/h, eta
-    public int petLevelTrackerX = 10;
-    public int petLevelTrackerY = 330;
-    public float petLevelTrackerScale = 1.0f;
+    public boolean petLevelTracker = false;      // retired, merged into petOverlay + petOverlaySession
+    public int petLevelTrackerX = 10;            // retired
+    public int petLevelTrackerY = 330;           // retired
+    public float petLevelTrackerScale = 1.0f;    // retired
     public boolean healerFairyEsp = false;       // box around the healer fairy in dungeons
     public com.teslamaps.render.EspStyle healerFairyStyle = new com.teslamaps.render.EspStyle("FFFF55FF");
-    public boolean configClassicCards = false;  // old config layout: one card per label block
     public boolean petLevelTrackerBars = true;   // level progress bar under each pet
     public boolean petLevelMilestone = false;    // title + sound at level 100 and max level
 
@@ -730,23 +736,23 @@ public class TeslaMapsConfig {
     public boolean migratedAdmDefaultsOff = false;
     public boolean admRandomStuff = false;
     public boolean admForceCursorReset = false;
-    public boolean admPartyFinderStats = false;
-    public boolean admEnterConfirmsSign = false;
-    public boolean admHideItemNames = false;
-    public boolean admHideActionBar = false;
+    public boolean admPartyFinderStats = false; // retired
+    public boolean admEnterConfirmsSign = false; // retired
+    public boolean admHideItemNames = false; // retired
+    public boolean admHideActionBar = false; // retired
     public boolean admBlessOnLeave = false;
     public boolean admBlackSky = false;
     public boolean admBlurInGui = false;
     public int admBlurStrength = 4;
-    public boolean admNoGlint = false;
-    public boolean admHideOwnArrows = false;
-    public boolean admAutoJoinSkyblock = false;
-    public float admSkyblockJoinDelay = 0.2f;
+    public boolean admNoGlint = false; // retired
+    public boolean admHideOwnArrows = false; // retired
+    public boolean admAutoJoinSkyblock = false; // retired
+    public float admSkyblockJoinDelay = 0.2f; // retired
     public boolean admHubNametags = false;
     public String admPbFloor = "F7";
     public float admNametagGap = 0f;
     public boolean admCleanMenus = false;
-    public boolean admCleanLoadingScreen = false;
+    public boolean admCleanLoadingScreen = false; // retired
     public boolean admCleanScoreboard = false;
     public boolean admSbHideCatacombs = true;
     public boolean admSbHideElapsed = false;
@@ -768,9 +774,9 @@ public class TeslaMapsConfig {
     public boolean admClearCountdown = true;
     public boolean admPortalText = true;
     public boolean admExitCoreText = false;
-    public boolean admMaxorMove = true;
-    public boolean admCrystalSpawn = true;
-    public boolean admPurplePad = true;
+    public boolean admMaxorMove = true; // retired
+    public boolean admCrystalSpawn = true; // retired
+    public boolean admPurplePad = true; // retired
     public boolean admSectionTime = true;
     public float admSectionTimeSeconds = 1.5f;
     public boolean admNecronDps = true;
@@ -783,13 +789,13 @@ public class TeslaMapsConfig {
     public int admExitCoreHudX = 400;
     public int admExitCoreHudY = 160;
     public float admExitCoreHudScale = 4f;
-    public int admMaxorHudX = 10;
+    public int admMaxorHudX = 10; // retired
     public int admMaxorHudY = 100;
     public float admMaxorHudScale = 1.5f;
-    public int admCrystalHudX = 10;
+    public int admCrystalHudX = 10; // retired
     public int admCrystalHudY = 115;
     public float admCrystalHudScale = 1.5f;
-    public int admPurplePadHudX = 10;
+    public int admPurplePadHudX = 10; // retired
     public int admPurplePadHudY = 160;
     public float admPurplePadHudScale = 1.5f;
     public int admSectionHudX = 420;
@@ -982,6 +988,7 @@ public class TeslaMapsConfig {
     public boolean hideArmorBar = false;     // Hide vanilla armor bar
     public boolean hideHungerBar = false;    // Hide vanilla hunger bar
     public boolean actionBarFilter = false;  // Master toggle for the action bar segment filter
+    public boolean actionBarHideAll = false;
     public boolean abHideHealth = false;     // Action bar: health segment
     public boolean abHideDefense = false;    // Action bar: defense segment
     public boolean abHideMana = false;       // Action bar: mana segment
@@ -1300,6 +1307,7 @@ public class TeslaMapsConfig {
     public boolean skillTrackerHidden = false; // keep tracking, but only show the panel in the inventory
     public boolean skillTrackerInDungeon = false;
     public String skillTrackerPin = "";        // "" = follow the xp, otherwise stay on that skill
+    public java.util.Set<String> skillTrackerHiddenLines = new java.util.HashSet<>();
     public boolean skillExpDisplay = false;    // cut the skill xp out of the action bar into its own HUD element
     public boolean petOverlay = false;         // equipped pet HUD: level, xp progress, held item
     public int petOverlayX = 10;
@@ -1421,26 +1429,20 @@ public class TeslaMapsConfig {
     public String invincibilityItemColor = "AA262626";
     public boolean spiritPetReminder = true;        // Remind to swap off the Spirit pet when the boss starts
     public boolean purplePadTimer = true;          // F7 purple-pad countdown after Storm's call
-    public boolean necronDropTimer = false;        // F7 Necron drop countdown ("your journey ends now")
     public boolean goldorTickTimer = false;        // F7 P3 device/terminal 60-tick pulse (+104t start timer)
     public boolean stormPadTimer = false;          // F7 Storm pad 20-tick pulse
     public boolean lightningTimer = false;         // F7 Storm lightning countdown (560t)
     public boolean lightningTimerTitle = false;    // replace Hypixel's 4/6 lightning title with a synced countdown
-    public boolean secretTickTimer = false;        // Secret spawn tick (20-tick cycle, clear only)
     public String tickTimerFormat = "Seconds";     // Seconds, Ticks, Both — display format for tick timers
     public boolean tickTimerNoPrefix = false;      // tick timers without "Tick:"/"Pad:" prefix
     public boolean tickTimerNoSuffix = false;      // tick timers without s/t suffix
     public boolean bossStartTimers = false;        // F7 Maxor (167t) / Storm (120t) start countdowns
-    public boolean deathTickTimer = false;         // 40-tick death cycle until 6s after run start
     public int goldorTickHudX = 10;
     public int goldorTickHudY = 150;
     public float goldorTickHudScale = 1.0f;
     public int stormPadHudX = 10;
     public int stormPadHudY = 162;
     public float stormPadHudScale = 1.0f;
-    public int necronDropHudX = 10;
-    public int necronDropHudY = 174;
-    public float necronDropHudScale = 1.0f;
     public int lightningHudX = 10;
     public int lightningHudY = 186;
     public float lightningHudScale = 1.0f;
@@ -1450,9 +1452,6 @@ public class TeslaMapsConfig {
     public int bossStartHudX = 10;
     public int bossStartHudY = 210;
     public float bossStartHudScale = 1.0f;
-    public int deathTickHudX = 10;
-    public int deathTickHudY = 222;
-    public float deathTickHudScale = 1.0f;
     public boolean colorPortal = false;             // Recolor the blood portal by score (red/gold/green)
     public String colorPortalLow = "A0FF1010";      // portal color below 270
     public String colorPortalS = "A0FFD700";        // portal color for S
@@ -1627,6 +1626,7 @@ public class TeslaMapsConfig {
     public boolean signEnterKey = true;            // Enter confirms/closes a sign edit screen
     public boolean noCursorReset = true;           // keep cursor position when navigating between GUIs
     public float noCursorResetHold = 2f;           // seconds the saved cursor position stays valid
+    public boolean noCursorResetStorageOnly = true;
     public boolean noCursorResetForever = false;   // ignore hold time, restore until the next menu
     public boolean autoCopyScreenshot = true;      // copy taken screenshots to the system clipboard
     public boolean screenshotChatActions = true;    // clickable Copy/Browse/Delete under the save message
@@ -1734,7 +1734,6 @@ public class TeslaMapsConfig {
     public String colorCritterDustybit = "#55DD55";
     public String colorCritterPuck = "#FF1313";
     public boolean critterSpotESP = false;           // floor spots (item_display clusters holding string)
-    public String colorCritterSpot = "#55FFFF";
 
     // Critter Safari
     public boolean safariTracker = true;            // parse the run from chat
@@ -1930,14 +1929,14 @@ public class TeslaMapsConfig {
     public String colorHotfLocked = "#555555";
 
     // SkyBlock contests (real-time schedule: Foraging every 20 min, Farming hourly)
-    public boolean contestTimer = false;
+    public boolean contestTimer = false; // retired
     public boolean contestShowForaging = true;
     public boolean contestShowFarming = true;
-    public boolean contestTimerSkyblockOnly = true;
-    public boolean contestTimerButton = true;       // hide/show button in the player inventory
-    public int contestTimerX = 5;
-    public int contestTimerY = 120;
-    public float contestTimerScale = 1.0f;
+    public boolean contestTimerSkyblockOnly = true; // retired
+    public boolean contestTimerButton = true;       // Upcoming Events show/hide button in the player inventory
+    public int contestTimerX = 5; // retired
+    public int contestTimerY = 120; // retired
+    public float contestTimerScale = 1.0f; // retired
     public boolean contestAlertStart = false;       // "has started!" on every contest start
     public boolean contestAlert5Min = false;        // no ticket yet and the contest ends in 5 min
     public boolean contestAlertChat = true;
@@ -2015,16 +2014,8 @@ public class TeslaMapsConfig {
     public String witherDragonSoloClass = "Healer";  // Healer / Tank
     public boolean witherDragonFirstOnly = true;     // after 2 spawns everyone goes earliest
     public boolean witherDragonPriorityTracer = true; // Tracer to your priority dragon
-    public int witherDragonNormalPower = 0;          // Power needed to split (0-32)
-    public int witherDragonEasyPower = 0;            // Power needed to split when Purple + another (0-32)
-    public int witherDragonSoloDebuff = 0;           // 0 = Tank solos purple, 1 = Healer solos purple
-    public boolean witherDragonSoloDebuffAll = true; // Solo-debuff split applies to all dragons, not just purple
     public boolean witherDragonPaulBuff = false;     // Multiply power by 1.25 (Paul mayor)
     public boolean witherDragonPaulAuto = false;     // Paul buff from the election API (Benediction perk)
-    public boolean witherDragonCustomPrio = false;   // use the priority strings below instead of the built-in order
-    public String witherDragonSplitPrio = "ogrbp";   // bers team <- ... -> arch team, split
-    public String witherDragonNoSplitPrio = "robpg"; // no split
-    public String witherDragonBersTeam = "bmh";      // classes that split with bers (a b h m t)
     public boolean witherDragonShowHigh = false;     // "HIGH" in the spawn title when the dragon spawns high
     public int witherDragonAlertTicks = 20;          // spawn title duration
     public boolean witherDragonAlertMute = false;    // no sound with the spawn title
@@ -2114,7 +2105,6 @@ public class TeslaMapsConfig {
     public String colorTPMazeVisited = "FF5555";     // TP Maze visited (red)
     public String colorTPMazeTracer = "55FFFF";      // TP Maze tracer to next portal (cyan)
     public String colorPrinceESP = "FFD700";         // Prince structure ESP marker (gold)
-    public String colorBossESP = "FF5555";           // Boss ESP box (red)
     public String colorSimonSaysFirst = "8055FF55";  // Simon Says first (green, semi-transparent)
     public String colorSimonSaysSecond = "80FFAA00"; // Simon Says second (gold, semi-transparent)
     public String colorSimonSaysThird = "80FF5555";  // Simon Says third+ (red, semi-transparent)
@@ -2298,6 +2288,8 @@ public class TeslaMapsConfig {
     public boolean mobHighlightRunic = true;
     public boolean mobHighlightCorrupted = false;
     public boolean mobHighlightArachneKeeper = false;
+    public boolean mobHighlightSpecialZealot = false;
+    public boolean mobHighlightAreaMiniboss = false;
     public boolean deployableFlareExtras = false;
     public String deployableFlareRange = "Ring At Feet";
     public boolean deployableFlareWorldText = true;
@@ -2354,22 +2346,22 @@ public class TeslaMapsConfig {
     public boolean dragonSuperiorSound = true;
     public boolean dragonDpsChat = true;
     public boolean dragonLootQualityChat = true;
-    public boolean dragonDropTracker = false;
+    public boolean dragonDropTracker = false; // retired
     public boolean dragonDropAlert = true;
     public int dragonTrackSinceSuperior = 0;
     public int dragonTrackSinceAotd = 0;
     public int dragonTrackSincePet = 0;
-    public int dragonTrackEyes = 0;
-    public int dragonLegendaryPets = 0;
-    public int dragonEpicPets = 0;
-    public int dragonAotds = 0;
+    public int dragonTrackEyes = 0; // retired, moved to trackers/dragon_profit.json
+    public int dragonLegendaryPets = 0; // retired
+    public int dragonEpicPets = 0; // retired
+    public int dragonAotds = 0; // retired
     public java.util.List<String> dragonTrackLast = new java.util.ArrayList<>();
     public int dragonStatusX = 10;
     public int dragonStatusY = 120;
     public float dragonStatusScale = 1.0f;
-    public int dragonDropsX = 10;
-    public int dragonDropsY = 190;
-    public float dragonDropsScale = 1.0f;
+    public int dragonDropsX = 10; // retired
+    public int dragonDropsY = 190; // retired
+    public float dragonDropsScale = 1.0f; // retired
     public boolean damageSplash = false;
     public boolean damageSplashCompact = true;
     public int damageSplashPrecision = 4;
@@ -2401,6 +2393,8 @@ public class TeslaMapsConfig {
     public int mobHealthHudX = 10;
     public int mobHealthHudY = 150;
     public float mobHealthHudScale = 1.0f;
+    public boolean mobHealthHudSeaCreatures = false;
+    public int mobHealthHudLimit = 5;
     public boolean deployableReminder = false;
     public boolean deployableReminderSlayer = true;
     public boolean deployableReminderMineshaft = true;
@@ -2412,7 +2406,7 @@ public class TeslaMapsConfig {
     public boolean ragnarockCancelTitle = true;
     public boolean ragnarockStrengthMessage = true;
     public String ragnarockStrengthChannel = "Nobody";
-    public boolean specialZealotHighlight = false;
+    public boolean specialZealotHighlight = false; // retired
     public com.teslamaps.render.EspStyle specialZealotEsp = new com.teslamaps.render.EspStyle("FFFF5555", com.teslamaps.render.EspStyle.GLOW);
     public boolean zealotCounter = false;
     public boolean zealotCounterOnlyInArea = true;
@@ -2424,7 +2418,6 @@ public class TeslaMapsConfig {
     public int zealotKillsTotal = 0;
     public int zealotKillsSinceEye = 0;
     public int zealotEyes = 0;
-    public int zealotKillsForEyes = 0;
     public boolean summoningMobs = false;
     public boolean summoningMobsHud = true;
     public boolean summoningMobsHighlight = true;
@@ -2445,6 +2438,7 @@ public class TeslaMapsConfig {
     // w20-04-pet
     public boolean petOverlayExpShare = false;   // exp share pets next to the icon + line
     public boolean petOverlayAnimate = false;    // xp ring eases towards the new value
+    public boolean petOverlaySession = false;    // session leveling: levels gained, lvl/h, time to max per pet
     public boolean petInventoryPanel = false;    // active pet panel beside the inventory, click = /pets
     public boolean petKatLevel = false;          // Kat menu: level after the rarity upgrade
     public boolean petSwapTitle = false;         // title on autopet swap
@@ -2477,7 +2471,7 @@ public class TeslaMapsConfig {
     // w20-01-com
     public boolean brokenHypeWarning = false;
     public boolean brokenHypeSound = true;
-    public boolean areaMinibossHighlight = false;
+    public boolean areaMinibossHighlight = false; // retired
     public boolean areaMinibossTimer = false;
     public boolean ghostTracker = false;
     public int ghostTrackerPriceSource = 0;
@@ -2632,7 +2626,12 @@ public class TeslaMapsConfig {
     public int upcomingEventsX = 10;
     public int upcomingEventsY = 120;
     public float upcomingEventsScale = 1.0f;
-    public boolean contestTabEvent = false;
+    public boolean upcomingEventsForaging = false;
+    public boolean upcomingEventsJacob = true;
+    public boolean upcomingEventsDarkAuction = true;
+    public boolean upcomingEventsTabEvent = false;
+    public boolean upcomingEventsSkyblockOnly = false;
+    public boolean contestTabEvent = false; // retired
     public boolean noGrassRaycast = false;
     // w19-00-evt
     public boolean snowMinionGiftAlert = false;
@@ -2953,12 +2952,12 @@ public class TeslaMapsConfig {
     public boolean translucentLavaCrimsonOnly = false;
     public float hookWorldLabelScale = 1.0f;
     public boolean rareCatchAlertOthers = false;
-    public boolean seaCreatureHealthHud = false;
-    public boolean seaCreatureHealthRareOnly = true;
-    public int seaCreatureHealthLimit = 5;
-    public int seaCreatureHealthHudX = 10;
-    public int seaCreatureHealthHudY = 250;
-    public float seaCreatureHealthHudScale = 1.0f;
+    public boolean seaCreatureHealthHud = false; // retired
+    public boolean seaCreatureHealthRareOnly = true; // Health List HUD sea creature preset
+    public int seaCreatureHealthLimit = 5; // retired
+    public int seaCreatureHealthHudX = 10; // retired
+    public int seaCreatureHealthHudY = 250; // retired
+    public float seaCreatureHealthHudScale = 1.0f; // retired
     public boolean muteBanshee = false;
     public boolean muteCastSound = false;
     // w17-09-fis
@@ -3052,10 +3051,6 @@ public class TeslaMapsConfig {
     public String colorSafariCapsulePath = "FFB347";
     public String colorSafariCapsuleHit = "55DDEE";
     public String colorSafariCapsuleOutline = "151515";
-    public boolean parkRainTimer = false;
-    public int parkRainTimerX = 10;
-    public int parkRainTimerY = 200;
-    public float parkRainTimerScale = 1.0f;
     public boolean mobVisualInvisibugBox = false;
     public String colorInvisibugBox = "80FF55FF";
     public boolean mobVisualHideCaught = false;
@@ -3255,7 +3250,6 @@ public class TeslaMapsConfig {
     public int safariDoomThrowY = 80;
     public float safariDoomThrowScale = 1.0f;
     public boolean safariTeammateEsp = false;           // glow + name for party members, Safari / Torrhus
-    public boolean safariTeammateGlow = true;
     public boolean safariTeammateNames = true;
     public String safariTeammateColor = "55FF55";
     public float safariTeammateNameScale = 1.0f;
@@ -3267,6 +3261,7 @@ public class TeslaMapsConfig {
     public boolean safariSparklingOutside = false;
     // w16-08-kuu
     public boolean kuudraProfitTracker = false;
+    public boolean kuudraChestValue = true;
     public boolean kuudraProfitEverywhere = false;
     public int kuudraProfitResetKey = -1;
     public int kuudraProfitViewKey = -1;
@@ -3607,6 +3602,8 @@ public class TeslaMapsConfig {
     public boolean mineshaftWpEntrance = true;
     public boolean mineshaftWpLadder = true;
     public boolean mineshaftWpCorpses = true;
+    public boolean mineshaftWpCorpsesLegit = false;
+    public boolean mineshaftWpCorpsesChat = true;
     public boolean mineshaftAutoShareCorpses = false;
     public int mineshaftShareKey = -1;
     public boolean orderedAutoLoadShaft = false;
@@ -3764,8 +3761,8 @@ public class TeslaMapsConfig {
     public float infernoTotemScale = 1.0f;
     public boolean rev5TntPing = false;
     public boolean gummyWarning = false;
-    public boolean gummyTimer = false;
-    public boolean gummyTimerExpired = true;
+    public boolean gummyTimer = false; // retired
+    public boolean gummyTimerExpired = true; // retired
     public long gummyTimerEnd = 0;
     public int gummyTimerX = 5;
     public int gummyTimerY = 205;
@@ -3843,7 +3840,7 @@ public class TeslaMapsConfig {
     public int contestCropWarnSeconds = 120;
     public java.util.List<String> contestCropWarnFor = new java.util.ArrayList<>();
     public boolean contestCropWarnFlash = true;
-    public boolean pestFinder = false;
+    public boolean pestFinder = false; // retired
     public boolean pestFinderBorders = false;
     public boolean pestFinderLabels = true;
     public boolean pestFinderHeldOnly = false;
@@ -4341,6 +4338,7 @@ public class TeslaMapsConfig {
     public boolean dragonProfitTracker = false;
     public boolean dragonProfitLeeched = false;
     public boolean dragonProfitChat = true;
+    public boolean dragonProfitStreaks = false;
     public int dragonProfitPriceSource = 1;
     public int dragonProfitTrackerX = 10;
     public int dragonProfitTrackerY = 120;
@@ -4379,7 +4377,7 @@ public class TeslaMapsConfig {
     public boolean wardrobeValue = false;
     // w12-05-perf
     public boolean outlinedTextCompat = false;
-    public boolean catchFeatureErrors = false;
+    public boolean catchFeatureErrors = true;
     public boolean featureErrorsInChat = true;
     public boolean muteJerrychine = false;
     public boolean muteFlowerOfTruth = false;
@@ -4413,10 +4411,19 @@ public class TeslaMapsConfig {
     public boolean bzTracker = false;
     public int bzTrackerMaxOrders = 10;
     public boolean bzTrackerOnlyMenus = false;
+    public boolean bzTrackerOnlyInventory = false;
+    public boolean m4MapMode = false;
+    public boolean m4DoorEsp = false;
+    public boolean m4FocusMode = false;
+    public boolean m4HyperFocus = false;
+    public String m4DoorEspColor = "FFFFFF";
+    public int m4DoorEspRange = 50;
     public boolean bzTrackerHideEmpty = false;
     public boolean bzTrackerSoundFilled = true;
     public boolean bzTrackerSoundPartial = false;
     public boolean bzTrackerSoundOutbid = true;
+    public boolean bzTrackerChatOutbid = true;
+    public boolean bzTrackerColorSlots = true;
     public int bzTrackerX = 5;
     public int bzTrackerY = 60;
     public float bzTrackerScale = 1.0f;
@@ -4428,6 +4435,7 @@ public class TeslaMapsConfig {
         public int filled;
         public double price;
         public long created;
+        public transient boolean cleaned;
     }
     public boolean purchaseWarning = false;
     public float purchaseWarnBazaarM = 10f;
@@ -4471,7 +4479,7 @@ public class TeslaMapsConfig {
     public String quickJoinIp = "mc.hypixel.net";
     public boolean searchOverlayAllSigns = false;
     public java.util.List<String> otherSearchHistory = new java.util.ArrayList<>();
-    public boolean tabWidgetGuide = false;
+    public boolean tabWidgetGuide = false; // retired
     // w11-04-par
     public boolean partyCheckCommands = false;
     public java.util.Set<String> chatCommandsExtraEnabled = new java.util.LinkedHashSet<>();
@@ -4501,7 +4509,7 @@ public class TeslaMapsConfig {
     public boolean featureToggleChat = true;
     public java.util.Map<String, Integer> featureToggleBinds = new java.util.LinkedHashMap<>(); // boolean field -> key
     // w12-07-eco
-    public boolean contestShowDarkAuction = false;
+    public boolean contestShowDarkAuction = false; // retired
     public boolean bitsShopHelper = false;
     public boolean bitsShopBits = true;
     public boolean bitsShopCopper = true;
@@ -4652,7 +4660,7 @@ public class TeslaMapsConfig {
     public boolean cameraClip = false;
     public boolean glowUnbuiltSections = false;
     public int glowOutlineWidth = 1;
-    // w10-09-chat
+    // w10-09-chat; dungeonFilter* retired (merged into chatFilter*)
     public boolean dungeonFilterFull = false;
     public boolean dungeonFilterBoss = true;
     public boolean dungeonFilterPrepare = true;
@@ -4664,6 +4672,10 @@ public class TeslaMapsConfig {
     public boolean dungeonFilterAbility = true;
     public boolean dungeonFilterPuzzle = true;
     public boolean dungeonFilterEnd = true;
+    public boolean chatFilterDungeonPrepare = false;
+    public boolean chatFilterDungeonAbility = false;
+    public boolean chatFilterDungeonPuzzle = false;
+    public boolean chatFilterDungeonEnd = false;
     public boolean chatCompactLobby = false;
     public boolean chatCompactForaging = false;
     public boolean chatSendQueue = false;
@@ -4856,9 +4868,6 @@ public class TeslaMapsConfig {
     public String perfHudTpsMode = "Average";
     public String perfHudPingMode = "Instant";
     public boolean ghostLootCounter = false;
-    public int lootCounterPriceSource = com.teslamaps.features.croesus.PriceManager.SOURCE_BAZAAR_SELL;
-    public int ghostLootX = 10, ghostLootY = 120;
-    public float ghostLootScale = 1.0f;
     public boolean splitsWitherDoors = false;
     public boolean splits300Score = false;
     public boolean skillTrackerPauseCustom = false;
@@ -4893,6 +4902,7 @@ public class TeslaMapsConfig {
     public boolean particleHideSmoke = false;
     public boolean noBlockBreakingGardenOnly = false;
     public boolean noArrowsGroundedOnly = false;
+    public boolean noArrowsOwnNearby = false;
     public boolean noEnchantGlintArmorOnly = false;
     // w09-02-vis
     public boolean itemAnimations = false;
@@ -5170,6 +5180,7 @@ public class TeslaMapsConfig {
     public boolean effectTimersCookie = true;
     public boolean effectTimersGodPot = true;
     public boolean effectTimersMixins = false;
+    public boolean effectTimersGummyDepleted = false;
     public boolean effectTimersWarn = false;
     public boolean effectTimersWarnSound = true;
     public int effectTimersWarnSeconds = 30;
@@ -5449,20 +5460,21 @@ public class TeslaMapsConfig {
     public boolean alwaysShowItemName = false;
     // w06-02-qol
     public boolean autoJoinSkyblock = false;
+    public float autoJoinSkyblockDelay = 1.0f;
     // w06-09-qol
     public boolean spiderRelics = false;
     public boolean spiderRelicsShowFound = false;
     public boolean spiderRelicsPath = true;
     public boolean teleportPadCompactName = false;
     // w06-04-qol
-    public boolean reminders = false;
+    public boolean reminders = false; // retired
     public boolean remindersTitle = true;
     public boolean remindersAutoDelete = false;
     public int remindersInterval = 5;
     public boolean reminderHud = false;
-    public int reminderHudX = 10;
-    public int reminderHudY = 120;
-    public float reminderHudScale = 1.0f;
+    public int reminderHudX = 10; // retired
+    public int reminderHudY = 120; // retired
+    public float reminderHudScale = 1.0f; // retired
     @Global
     public java.util.List<Reminder> reminderList = new java.util.ArrayList<>();
     public static class Reminder {
@@ -5956,7 +5968,6 @@ public class TeslaMapsConfig {
     // w03-03-dun
     public boolean dungeonCleanEnd = false;            // hide entities/particles after the boss is done
     public boolean dungeonCleanEndGuardians = false;   // F3/M3: guardians stay visible while sneaking
-    public boolean deathTickShowClear = false;
     public boolean breakerCharges = false;
     public int breakerChargesX = 10;
     public int breakerChargesY = 260;
@@ -6008,7 +6019,7 @@ public class TeslaMapsConfig {
     public boolean witherDragonLbSpots = false;        // last breath beams per spawning dragon
     public boolean dragonGlow = false;                 // glow live dragons in their colour
     public float witherDragonTracerWidth = 2f;
-    public boolean witherDragonCenterTimer = false;    // big spawn countdown mid-screen
+    public boolean witherDragonCenterTimer = false;    // draw the dragon timer HUD big mid-screen
     public int dragonBoxMode = 0;                      // 0 full box, 1 part hitboxes
     public float dragonHitboxWidth = 2f;
     public boolean dragonHitboxCustomColor = false;
@@ -6058,9 +6069,7 @@ public class TeslaMapsConfig {
     public int keyHudY = 215;
     public float keyHudScale = 1.0f;
     public boolean secretPickupHud = false;         // ticks until nearby secret items are pickable
-    public boolean secretPickupHudSpawnTick = false; // retired, carried over to secretTickTimer
     public boolean secretPickupBox = false;         // draw a colored box instead of the item
-    public float secretPickupBoxSize = 1.0f;
     public int secretPickupHudX = 200;
     public int secretPickupHudY = 130;
     public float secretPickupHudScale = 1.0f;
@@ -6154,7 +6163,6 @@ public class TeslaMapsConfig {
     public int croesusChestCounterX = 10;
     public int croesusChestCounterY = 280;
     public float croesusChestCounterScale = 1.0f;
-    public boolean batBonusScore = false;
     public String batKilledChannel = "Nobody";
     public boolean rareGroundDrops = false;
     public boolean rareGroundDropsSmAllFloors = false;
@@ -6308,6 +6316,7 @@ public class TeslaMapsConfig {
     public boolean roomClearedAlert = false;
     public boolean roomClearedOnlyBloodRush = false;
     public boolean roomClearedNoBlood = false;
+    public boolean roomClearedOdinStyle = false;
     public boolean roomSecretsDoneAlert = false;
     public float roomAlertTime = 1.0f;
     public boolean secretHud = false;
@@ -6519,13 +6528,98 @@ public class TeslaMapsConfig {
         if (c.ghostLootCounter) { c.ghostTracker = true; c.ghostLootCounter = false; }
         if ("Diana".equals(c.profitTrackerPreset)) { c.profitTrackerPreset = "Auto"; c.mythoTracker = true; }
         if (c.bossESP) { c.witherHighlight = true; c.bossESP = false; }
-        if (c.secretPickupHudSpawnTick) { if (c.secretPickupHud) c.secretTickTimer = true; c.secretPickupHudSpawnTick = false; }
         if (c.secretPickupBox) { c.secretItemReadiness = true; c.secretPickupBox = false; }
         if (c.witherCloakCreepers == null) c.witherCloakCreepers = "Vanilla";
         if (c.customWitherCloak) { c.witherCloakCreepers = "Shields"; c.customWitherCloak = false; }
         if (c.hideCloakCreepers) { if (!"Shields".equals(c.witherCloakCreepers)) c.witherCloakCreepers = "Hide"; c.hideCloakCreepers = false; }
         if (c.kuudraSupplyDropOffs) { c.kuudraPileWaypoints = true; c.kuudraSupplyDropOffs = false; }
+        if (!c.dupLividTimerMerged) {
+            c.dupLividTimerMerged = true;
+            if (c.lividFinder) c.lividTimerHud = true;
+            if (c.secretItemPickupTicks == 50) c.secretItemPickupTicks = 11;
+            c.paulAutoDetect = true;
+            c.catchFeatureErrors = true;
+        }
+        if (!c.dupDragonCenterMerged) {
+            c.dupDragonCenterMerged = true;
+            if (c.witherDragonCenterTimer) { if (c.witherDragonHud) c.witherDragonCenterTimer = false; else c.witherDragonHud = true; }
+        }
+        if (c.dungeonFilterFull) {
+            if (c.dungeonFilterPrepare) c.chatFilterMort = c.chatFilterDungeonPrepare = true;
+            if (c.dungeonFilterReminder || c.dungeonFilterAmbience) c.chatFilterKeyHint = true;
+            if (c.dungeonFilterDamage) c.chatFilterDamageTaken = true;
+            if (c.dungeonFilterNotPossible) c.chatFilterBlocksInWay = true;
+            if (c.dungeonFilterAbility) c.chatFilterDungeonAbility = true;
+            if (c.dungeonFilterPuzzle) c.chatFilterDungeonPuzzle = true;
+            if (c.dungeonFilterEnd) c.chatFilterDungeonEnd = true;
+            c.dungeonFilterFull = false;
+        }
+        if (c.corpseFinder) {
+            if (!c.mineshaftWaypoints || !c.mineshaftWpCorpses) {
+                if (!c.mineshaftWaypoints) c.mineshaftWpEntrance = c.mineshaftWpLadder = false;
+                c.mineshaftWpCorpsesLegit = true;
+                c.mineshaftWpCorpsesChat = c.corpseFinderParseChat;
+            }
+            c.mineshaftWaypoints = c.mineshaftWpCorpses = true;
+            c.corpseFinder = c.corpseFinderParseChat = false;
+        }
         if (!c.itemCooldownsMoved) { c.itemCooldownsMoved = true; if (c.itemCooldowns) c.abilityCooldownShade = true; }
+        if (c.pestFinder) {
+            if (!c.pestOverlay) { c.pestOverlayX = c.pestFinderX; c.pestOverlayY = c.pestFinderY; c.pestOverlayScale = c.pestFinderScale; }
+            c.pestOverlay = c.pestOverlayAlivePlots = true;
+            c.pestFinder = false;
+        }
+        if (c.areaMinibossHighlight || c.specialZealotHighlight) {
+            if (!c.mobHighlights) c.mobHighlightChestZealot = c.mobHighlightZealot = c.mobHighlightRunic = c.mobHighlightCorrupted = c.mobHighlightArachneKeeper = false;
+            if (c.areaMinibossHighlight) c.mobHighlightAreaMiniboss = true;
+            if (c.specialZealotHighlight) c.mobHighlightSpecialZealot = true;
+            c.mobHighlights = true;
+            c.areaMinibossHighlight = c.specialZealotHighlight = false;
+        }
+        if (c.dragonDropTracker) {
+            if (c.endProtector && c.dragonTracker) {
+                if (!c.dragonProfitTracker) {
+                    c.dragonProfitTracker = true;
+                    c.dragonProfitTrackerX = c.dragonDropsX;
+                    c.dragonProfitTrackerY = c.dragonDropsY;
+                    c.dragonProfitTrackerScale = c.dragonDropsScale;
+                }
+                c.dragonProfitStreaks = true;
+            }
+            c.dragonDropTracker = false;
+        }
+        if (c.gummyTimer) {
+            if (!c.effectTimers) { c.effectTimersX = c.gummyTimerX; c.effectTimersY = c.gummyTimerY; c.effectTimersScale = c.gummyTimerScale; }
+            c.effectTimers = true;
+            c.effectTimersGummyDepleted = c.gummyTimerExpired;
+            c.gummyTimer = false;
+        }
+        if (c.contestTimer) {
+            if (!c.upcomingEvents) {
+                c.upcomingEventsX = c.contestTimerX; c.upcomingEventsY = c.contestTimerY; c.upcomingEventsScale = c.contestTimerScale;
+                c.upcomingEventsJacob = c.contestShowFarming;
+                c.upcomingEventsDarkAuction = c.contestShowDarkAuction;
+                c.upcomingEventsSkyblockOnly = c.contestTimerSkyblockOnly;
+            }
+            c.upcomingEvents = true;
+            if (c.contestShowForaging) c.upcomingEventsForaging = true;
+            if (c.contestTabEvent) c.upcomingEventsTabEvent = true;
+            c.contestTimer = false;
+        }
+        if (c.seaCreatureHealthHud) {
+            if (!c.mobVisuals || !c.mobHealthHud) {
+                c.mobHealthHudX = c.seaCreatureHealthHudX; c.mobHealthHudY = c.seaCreatureHealthHudY; c.mobHealthHudScale = c.seaCreatureHealthHudScale;
+                c.mobHealthHudLimit = c.seaCreatureHealthLimit;
+            }
+            c.mobVisuals = c.mobHealthHud = c.mobHealthHudSeaCreatures = true;
+            c.seaCreatureHealthHud = false;
+        }
+        if (c.reminders) {
+            if (!c.customTodos) { c.customTodoX = c.reminderHudX; c.customTodoY = c.reminderHudY; c.customTodoScale = c.reminderHudScale; }
+            c.customTodos = true;
+            c.reminders = false;
+        }
+        if (c.tabWidgetGuide) { c.tabWidgetHint = true; c.tabWidgetGuide = false; }
         if (c.petItemSymbols == null) c.petItemSymbols = new java.util.HashMap<>();
         c.petItemSymbols.values().removeIf(java.util.Objects::isNull);
         if (c.admSimSettings == null) c.admSimSettings = new java.util.LinkedHashMap<>();
@@ -6746,6 +6840,10 @@ public class TeslaMapsConfig {
         if (c.terminalPbs == null) c.terminalPbs = new java.util.HashMap<>();
         if (c.kingRelicPbs == null) c.kingRelicPbs = new java.util.HashMap<>();
         if (c.sectionEnabled == null) c.sectionEnabled = new java.util.HashMap<>();
+        if (c.doorEspClasses == null) c.doorEspClasses = new ClassFilter();
+        if (c.bloodCampClasses == null) c.bloodCampClasses = new ClassFilter(true, false, false, false, false);
+        if (c.cryptReminderClasses == null) c.cryptReminderClasses = new ClassFilter(false, true, true, true, true);
+        if (c.keySoundClasses == null) c.keySoundClasses = new ClassFilter(true, true, false, false, false);
         c.sectionEnabled.putIfAbsent("ADM", false);
         if (!c.migratedAdmDefaultsOff) {
             c.migratedAdmDefaultsOff = true;
@@ -6768,6 +6866,30 @@ public class TeslaMapsConfig {
             c.admSsPractice = false;
             c.admSim = false;
         }
+        if (c.admRandomStuff) {
+            if (c.admAutoJoinSkyblock) { c.autoJoinSkyblock = true; c.autoJoinSkyblockDelay = c.admSkyblockJoinDelay; }
+            if (c.admEnterConfirmsSign) c.signEnterKey = true;
+            if (c.admHideItemNames) c.hideHotbarItemName = true;
+            if (c.admNoGlint) { c.noEnchantGlint = true; c.noEnchantGlintArmorOnly = false; }
+            if (c.admHideActionBar) { c.actionBarFilter = true; c.actionBarHideAll = true; }
+            if (c.admCleanLoadingScreen) c.disableWorldLoadingScreen = true;
+            if (c.admPartyFinderStats) { c.partyFinderHelper = true; c.pfTooltipStats = true; c.pfMissingClasses = true; }
+            if (c.admHideOwnArrows && !c.noArrows) { c.noArrows = true; c.noArrowsOwnNearby = true; }
+        }
+        c.admAutoJoinSkyblock = c.admEnterConfirmsSign = c.admHideItemNames = c.admNoGlint = false;
+        c.admHideActionBar = c.admCleanLoadingScreen = c.admPartyFinderStats = c.admHideOwnArrows = false;
+        if (c.admTimers) {
+            if (c.admMaxorMove && !c.bossStartTimers) {
+                c.bossStartTimers = true;
+                c.bossStartHudX = c.admMaxorHudX; c.bossStartHudY = c.admMaxorHudY; c.bossStartHudScale = c.admMaxorHudScale;
+            }
+            if (c.admCrystalSpawn) { c.maxorCrystals = true; c.maxorCrystalSpawnTimer = true; }
+            if (c.admPurplePad && !c.purplePadTimer) {
+                c.purplePadTimer = true;
+                c.purplePadHudX = c.admPurplePadHudX; c.purplePadHudY = c.admPurplePadHudY; c.purplePadHudScale = c.admPurplePadHudScale;
+            }
+        }
+        c.admMaxorMove = c.admCrystalSpawn = c.admPurplePad = false;
         Boolean oldGeneral = c.sectionEnabled.remove("General"); // category renamed to Skills
         if (oldGeneral != null) c.sectionEnabled.putIfAbsent("Skills", oldGeneral);
         Boolean oldDragons = c.sectionEnabled.remove("Dragons"); // category merged into F7 / M7
@@ -6789,6 +6911,7 @@ public class TeslaMapsConfig {
         if (c.allSkillsHidden == null) c.allSkillsHidden = new java.util.ArrayList<>();
         if (c.skillGoalLevels == null) c.skillGoalLevels = new java.util.HashMap<>();
         if (c.skillTrackerPin == null) c.skillTrackerPin = "";
+        if (c.skillTrackerHiddenLines == null) c.skillTrackerHiddenLines = new java.util.HashSet<>();
         if (c.flareMob == null || c.flareMob.isBlank()) c.flareMob = "Flare";
         if (c.bestiaryTracked == null) c.bestiaryTracked = new java.util.ArrayList<>();
         if (c.bestiaryKillsToMax == null) c.bestiaryKillsToMax = new java.util.HashMap<>();
@@ -6993,6 +7116,15 @@ public class TeslaMapsConfig {
             }
             c.farmingStatsYawPitch = c.farmingStatsBps = c.farmingStatsMouseLock = false;
         }
+        if (c.petLevelTracker) {
+            if (!c.petOverlay) {
+                c.petOverlayX = c.petLevelTrackerX;
+                c.petOverlayY = c.petLevelTrackerY;
+                c.petOverlayScale = c.petLevelTrackerScale;
+            }
+            c.petOverlay = c.petOverlayExpShare = c.petOverlayXpRate = c.petOverlayEta = c.petOverlaySession = true;
+            c.petLevelTracker = false;
+        }
     }
 
     private static int[] fitKeys(int[] keys, int size) {
@@ -7039,9 +7171,16 @@ public class TeslaMapsConfig {
                 save();
                 TeslaMaps.LOGGER.info("Created default config at {}", CONFIG_PATH);
             }
-        } catch (IOException e) {
+        } catch (Exception e) {
             TeslaMaps.LOGGER.error("Failed to load config", e);
+            // keep the unreadable file, the next save would overwrite it with defaults
+            try {
+                if (Files.exists(CONFIG_PATH)) Files.copy(CONFIG_PATH, CONFIG_PATH.resolveSibling("config.json.broken"),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException ignored) {
+            }
             instance = new TeslaMapsConfig();
+            normalize(instance);
         }
     }
 
@@ -7057,7 +7196,14 @@ public class TeslaMapsConfig {
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
             ConfigBackups.beforeSave(CONFIG_PATH);
-            Files.writeString(CONFIG_PATH, GSON.toJson(instance));
+            // temp file + move: a crash mid-write must not leave half a config
+            Path tmp = CONFIG_PATH.resolveSibling("config.json.tmp");
+            Files.writeString(tmp, GSON.toJson(instance));
+            try {
+                Files.move(tmp, CONFIG_PATH, java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                Files.move(tmp, CONFIG_PATH, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
             TeslaMaps.LOGGER.error("Failed to save config", e);
         }

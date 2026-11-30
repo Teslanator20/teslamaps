@@ -16,6 +16,8 @@ public class SecretTracker {
     private static int tickCounter = 0;
     public static int barFound = -1, barTotal = -1;
     public static long barAt = 0, barNoneAt = 0;
+    private static DungeonRoom lastBarRoom;
+    private static int lastBarTotal = -1;
 
     private static final Pattern ACTION_BAR_PATTERN = Pattern.compile("(\\d+)/(\\d+) Secrets");
 
@@ -69,7 +71,11 @@ public class SecretTracker {
                 barAt = System.currentTimeMillis();
 
                 DungeonRoom currentRoom = getCurrentPlayerRoom();
-                if (currentRoom != null) {
+                boolean sameMax = roomTotal == lastBarTotal;
+                lastBarTotal = roomTotal;
+                boolean skip = currentRoom != lastBarRoom && sameMax;
+                lastBarRoom = currentRoom;
+                if (currentRoom != null && !skip) {
                     if (currentRoom.getSecrets() == roomTotal || currentRoom.getSecrets() == 0) {
                         int oldFound = currentRoom.getFoundSecrets();
                         if (oldFound != roomFound) {
@@ -145,5 +151,7 @@ public class SecretTracker {
         dungeonSecretsFound = 0;
         lastKnownFound = -1;  // -1 means not initialized
         tickCounter = 0;
+        lastBarRoom = null;
+        lastBarTotal = -1;
     }
 }

@@ -51,7 +51,7 @@ public final class DwarvenMinimap {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Dwarven Mines Map", () -> c.dwarvenMinimap, v -> c.dwarvenMinimap = v)
-                            .desc("Overview map of the Dwarven Mines with your position. Move and scale it in /tmap gui.")
+                            .desc("Dwarven Mines map with your position")
                             .tags("minimap", "dwarven mines", "map", "hud");
                     b.toggle("  Show Commission Areas", () -> c.dwarvenMinimapCommissions, v -> c.dwarvenMinimapCommissions = v)
                             .desc("Dot on the areas of your open mithril/titanium commissions");

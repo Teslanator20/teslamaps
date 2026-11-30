@@ -29,8 +29,13 @@ public class ChatMixin {
 
     @ModifyVariable(method = ADD_MESSAGE, at = @At("HEAD"), argsOnly = true, ordinal = 0)
     private Component teslamaps$rewriteLine(Component message) {
-        com.teslamaps.features.ChatLog.begin(message);
-        return com.teslamaps.features.ChatLog.rewritten(teslamaps$rewrite(message));
+        try {
+            com.teslamaps.features.ChatLog.begin(message);
+            return com.teslamaps.features.ChatLog.rewritten(teslamaps$rewrite(message));
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("chat.rewrite", t);
+            return message;
+        }
     }
 
     @Unique
@@ -77,10 +82,16 @@ public class ChatMixin {
                 ci.cancel();
                 teslamaps$reason = "chatSimulator";
             }
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("chat.handlers", t);
         } finally {
             com.teslamaps.utils.PlayerChat.end(prev);
         }
-        if (ci.isCancelled()) com.teslamaps.features.ChatLog.blocked(message, teslamaps$reason);
+        try {
+            if (ci.isCancelled()) com.teslamaps.features.ChatLog.blocked(message, teslamaps$reason);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("chat.log", t);
+        }
     }
 
     @Unique
@@ -306,7 +317,7 @@ public class ChatMixin {
             }
         }
 
-        if (cfg.section("Chat") && com.teslamaps.features.ChatFilter.process(message, text)) {
+        if (com.teslamaps.features.ChatFilter.process(message, text)) {
             String r = com.teslamaps.features.ChatFilter.lastReason;
             teslamaps$reason = r == null ? "chatFilter" : r;
             ci.cancel();
@@ -319,6 +330,16 @@ public class ChatMixin {
     @ModifyVariable(method = ADD_MESSAGE, argsOnly = true, ordinal = 0,
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;getGuiTicks()I"))
     private Component teslamaps$filterRewrite(Component message) {
+        try {
+            return teslamaps$filterRewrite0(message);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("chat.filterRewrite", t);
+            return message;
+        }
+    }
+
+    @Unique
+    private static Component teslamaps$filterRewrite0(Component message) {
         Component split = com.teslamaps.dungeon.TerminalSplits.rewrite(message);
         if (split != message) com.teslamaps.features.ChatLog.noteRewrite("terminalSplits");
         split = com.teslamaps.features.SphinxHelper.rewrite(split);
@@ -329,6 +350,7 @@ public class ChatMixin {
         out = com.teslamaps.features.PartyFinderLinks.rewrite(com.teslamaps.features.kuudra.KuudraSupply.rewrite(out));
         out = com.teslamaps.features.garden.HoeLevelDisplay.rewrite(out);
         out = com.teslamaps.features.mining.ScathaAlerts.rewrite(out);
+        out = com.teslamaps.features.mining.DwarvenPuzzles.rewrite(out);
         out = com.teslamaps.features.fishing.TrophyFishMessages.rewrite(out);
         out = com.teslamaps.features.MarkedPlayers.rewrite(out);
         out = com.teslamaps.features.ChatCompact.rewrite(out);
@@ -365,8 +387,12 @@ public class ChatMixin {
     @Inject(method = ADD_MESSAGE, at = @At("TAIL"))
     private void teslamaps$stackMessages(Component message, net.minecraft.network.chat.MessageSignature signature, net.minecraft.client.multiplayer.chat.GuiMessageSource source, net.minecraft.client.multiplayer.chat.GuiMessageTag tag, CallbackInfo ci) {
         ChatComponent chat = (ChatComponent) (Object) this;
-        if (TeslaMapsConfig.get().section("Chat")) com.teslamaps.features.ChatStacking.afterAdd(chat);
-        com.teslamaps.features.SharedImageChat.ensurePadding(chat);
+        try {
+            if (TeslaMapsConfig.get().section("Chat")) com.teslamaps.features.ChatStacking.afterAdd(chat);
+            com.teslamaps.features.SharedImageChat.ensurePadding(chat);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("chat.afterAdd", t);
+        }
     }
 
     // the list is rebuilt on resize and whenever a chat mod switches tabs, which drops the

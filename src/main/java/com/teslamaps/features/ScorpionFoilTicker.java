@@ -37,7 +37,7 @@ public final class ScorpionFoilTicker {
                     TeslaMapsConfig c = b.config();
                     b.label("Tickers");
                     b.toggle("Scorpion Foil Ticker HUD", () -> c.scorpionFoilTicker, v -> c.scorpionFoilTicker = v)
-                            .desc("Ticker charges (Scorpion Foil) from the action bar as a row of filled and empty dots. Position in /tmap gui")
+                            .desc("Ticker charges as filled and empty dots")
                             .tags("scorpion", "foil", "ticker", "charges");
                 });
     }

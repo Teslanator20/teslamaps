@@ -47,7 +47,7 @@ public class HideSillyButtons {
             TeslaMapsConfig c = b.config();
             b.label("Menu Buttons");
             b.toggle("Hide Silly Buttons", () -> c.hideSillyButtons, v -> c.hideSillyButtons = v)
-                    .desc("Removes the picked buttons from the title and pause menu and re-centres the rest.")
+                    .desc("Removes picked buttons from the title and pause menu")
                     .tags("pause", "menu", "realms", "feedback", "buttons");
             b.searchList("  Hidden Buttons", () -> List.of(NAMES),
                     name -> c.hideSillyButtonList.contains(keyOf(name)),

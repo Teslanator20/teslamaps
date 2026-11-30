@@ -1,0 +1,76 @@
+package com.teslamaps.dungeon;
+
+// Fallbacks after FishMod's BossPhase/NecronDeath and NoammAddons' F7Listener
+import com.teslamaps.features.DungeonCleanEnd;
+import com.teslamaps.features.KingRelics;
+import com.teslamaps.features.TimerTriggers;
+import com.teslamaps.registry.Feature;
+import com.teslamaps.utils.ServerTickTimer;
+import com.teslamaps.utils.StringUtil;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.LerpingBossEvent;
+
+/** Necron's death in F7/M7, once per run: his last line, or "ARGH!" + empty boss bar, or the Wither King's first line. */
+public final class NecronEnd {
+
+    public static final String LINE = "[BOSS] Necron: All this, for nothing...";
+    private static final String ARGH = "[BOSS] Necron: ARGH!";
+    private static final String WK = "[BOSS] Wither King: You... again?";
+    private static final int WAIT_FOR_LINE = 40;
+
+    private static boolean argh, fired;
+    private static long zeroTick = -1;
+    private static Object lastLevel;
+
+    private NecronEnd() {}
+
+    public static void register() {
+        Feature.of("NecronEnd").tick(NecronEnd::tick).serverChat(NecronEnd::onChat);
+    }
+
+    private static boolean floor7() {
+        DungeonFloor f = DungeonManager.getCurrentFloor();
+        return f != null && f.getLevel() == 7 && DungeonManager.isInDungeon();
+    }
+
+    private static void onChat(String raw) {
+        if (fired || !floor7()) return;
+        String t = StringUtil.stripTrim(raw);
+        if (t.equals(LINE)) fire(ServerTickTimer.now(), false);
+        else if (t.equals(ARGH)) argh = true;
+        else if (t.equals(WK)) fire(zeroTick >= 0 ? zeroTick : ServerTickTimer.now(), true);
+    }
+
+    private static void tick() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level != lastLevel) {
+            lastLevel = mc.level;
+            argh = fired = false;
+            zeroTick = -1;
+        }
+        if (!argh || fired || !floor7()) return;
+        long now = ServerTickTimer.now();
+        if (zeroTick < 0) {
+            if (barEmpty(mc)) zeroTick = now;
+        } else if (now - zeroTick >= WAIT_FOR_LINE) {
+            fire(zeroTick, true);
+        }
+    }
+
+    private static boolean barEmpty(Minecraft mc) {
+        var events = ((com.teslamaps.mixin.BossHealthOverlayAccessor) mc.gui.hud.getBossOverlay()).teslamaps$getEvents();
+        if (events == null) return false;
+        for (LerpingBossEvent ev : events.values()) {
+            if (ev.getName() != null && ev.getName().getString().contains("Necron") && ev.getProgress() <= 0f) return true;
+        }
+        return false;
+    }
+
+    private static void fire(long tick, boolean synthetic) {
+        fired = true;
+        if (synthetic) Splits.onChatMessage(LINE);
+        KingRelics.onNecronEnd(tick);
+        TimerTriggers.onNecronEnd(tick);
+        DungeonCleanEnd.onNecronEnd();
+    }
+}

@@ -33,7 +33,7 @@ public final class VoidgloomLaser {
     static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("Voidgloom Laser Timer", () -> c.voidgloomLaserTimer, v -> c.voidgloomLaserTimer = v)
-                .desc("Countdown over your Voidgloom Seraph while it rides the laser phase (shown in the Clean Slayer Nametag when that is on)")
+                .desc("Laser phase countdown over your Voidgloom Seraph")
                 .tags("slayer", "voidgloom", "enderman", "laser", "timer");
     }
 

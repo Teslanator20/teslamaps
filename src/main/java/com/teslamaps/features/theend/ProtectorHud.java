@@ -31,7 +31,7 @@ public class ProtectorHud {
 
         if (EndProtector.STAGE_SUMMONED.equals(EndProtector.stage)) {
             double remaining = Math.max(0, EndProtector.stage5TargetTicks - ServerTicks.now());
-            if (remaining > 0) return String.format("§c5 (%.1fs)", remaining / 20.0);
+            if (remaining > 0) return String.format(java.util.Locale.ROOT, "§c5 (%.1fs)", remaining / 20.0);
             return (!EndProtector.hasRisen && !"None".equals(EndProtector.locationName))
                     ? "§c5 §e(Soon)" : "§c5 §c(Spawned)";
         }

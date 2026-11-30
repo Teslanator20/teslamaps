@@ -53,8 +53,7 @@ public final class DnaAnalyzerSolver {
                     TeslaMapsConfig c = b.config();
                     b.label("Greenhouse");
                     b.toggle("DNA Analyzer Solver", () -> c.dnaAnalyzerSolver, v -> c.dnaAnalyzerSolver = v)
-                            .desc("Marks the next two slots to swap in green, on the shortest way to a board where "
-                                    + "neighbouring columns connect.")
+                            .desc("Marks the next two slots to swap in green")
                             .tags("greenhouse", "dna", "puzzle");
                     b.toggle("  Middle Click Instead Of Pick Up", () -> c.dnaMiddleClick, v -> c.dnaMiddleClick = v)
                             .desc("Your click is sent as a middle click, so the item is never picked up");

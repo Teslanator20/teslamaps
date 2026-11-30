@@ -348,8 +348,8 @@ public class PetsPage extends ProfileViewerPage {
     }
 
     private static String format(double value) {
-        if (value >= 1_000_000) return String.format("%.1fM", value / 1_000_000);
-        if (value >= 1_000) return String.format("%.1fK", value / 1_000);
+        if (value >= 1_000_000) return String.format(java.util.Locale.ROOT, "%.1fM", value / 1_000_000);
+        if (value >= 1_000) return String.format(java.util.Locale.ROOT, "%.1fK", value / 1_000);
         return String.valueOf((long) value);
     }
 

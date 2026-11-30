@@ -51,9 +51,10 @@ public final class EffectTimers {
 
     private static final Effect GOD_POT = new Effect("God Potion", "God Potion", "§cGod Potion", null, null, 0, false, false);
     private static final Effect HOT_CHOCOLATE = mixin("Hot Chocolate Mixin I", "§6Hot Chocolate Mixin I");
+    private static final Effect GUMMY = e("Smoldering Polarization I", "§aSmoldering Polarization I", "You ate a Re-heated Gummy Polar Bear!", H, true);
 
     private static final List<Effect> EFFECTS = List.of(
-            e("Smoldering Polarization I", "§aSmoldering Polarization I", "You ate a Re-heated Gummy Polar Bear!", H, true),
+            GUMMY,
             e("Mushed Glowy Tonic I", "§2Mushed Glowy Tonic I", "BUFF! You have gained Mushed Glowy Tonic I!", H, false),
             e("Wisp's Ice-Flavored Water I", "§bWisp's Ice-Flavored Water I", "BUFF! You splashed yourself with Wisp's Ice-Flavored Water I!", 5 * M, false),
             new Effect("King's Scent I", "King's Scent I", "§2King's Scent I", "[NPC] King Yolkar: This egg will help me stomach my pain.",
@@ -84,7 +85,10 @@ public final class EffectTimers {
             plain("Lushlilac Bonbon", "§5Lushlilac Bonbon"),
             plain("Oceandy", "§5Oceandy"),
             plain("Candycomb", "§5Candycomb"),
-            plain("Brine Tonic", "§5Brine Tonic"));
+            plain("Brine Tonic", "§5Brine Tonic"),
+            plain("Fiesta Flask I", "§6Fiesta Flask I"),
+            plain("Scatha-in-a-Bottle I", "§dScatha-in-a-Bottle I"),
+            plain("Invisibility I", "§fInvisibility I"));
 
     private static final Pattern TIME_PART = Pattern.compile("(\\d+)\\s*([wdhms])");
     private static final Pattern TIME_ONLY = Pattern.compile("^[:\\s]*((?:\\d+\\s*[wdhms]\\s*)+)$");
@@ -134,10 +138,13 @@ public final class EffectTimers {
                     TeslaMapsConfig c = cfg();
                     b.label("Effect Timers");
                     b.toggle("Effect Timers", () -> c.effectTimers, v -> c.effectTimers = v)
-                            .desc("Booster Cookie, God Potion and the buffs a God Potion does not include, with time left. Open /effects once to fill in missing ones. Position in /tmap gui");
+                            .desc("Cookie, God Potion and other buff timers");
                     b.toggle("  Show Cookie", () -> c.effectTimersCookie, v -> c.effectTimersCookie = v);
                     b.toggle("  Show God Potion", () -> c.effectTimersGodPot, v -> c.effectTimersGodPot = v);
                     b.toggle("  Show Mixins", () -> c.effectTimersMixins, v -> c.effectTimersMixins = v);
+                    b.toggle("  Show Depleted Gummy Bear", () -> c.effectTimersGummyDepleted, v -> c.effectTimersGummyDepleted = v)
+                            .desc("Keeps a red Depleted line once your Re-heated Gummy Polar Bear ran out")
+                            .tags("gummy", "polar", "bear", "smoldering");
                     b.toggle("  Expire Warning", () -> c.effectTimersWarn, v -> c.effectTimersWarn = v)
                             .desc("Title and chat line when a buff is about to run out");
                     b.toggle("  Warning Sound", () -> c.effectTimersWarnSound, v -> c.effectTimersWarnSound = v);
@@ -235,7 +242,12 @@ public final class EffectTimers {
                 Long recent = setRecently.get(e);
                 if (recent != null && now - recent < 5000) return;
                 Long old = expiry.get(e);
+                if (e == GUMMY && old == null && cfg().gummyTimerEnd > now) old = cfg().gummyTimerEnd;
                 expiry.put(e, (old == null || old < now ? now : old) + e.ms);
+                if (e == GUMMY) {
+                    cfg().gummyTimerEnd = expiry.get(e);
+                    TeslaMapsConfig.save();
+                }
             } else {
                 expiry.put(e, now + e.ms);
                 setRecently.put(e, now);
@@ -359,6 +371,7 @@ public final class EffectTimers {
         TeslaMapsConfig c = cfg();
         long now = System.currentTimeMillis();
         List<String> out = new ArrayList<>();
+        if (!expiry.containsKey(GUMMY) && c.gummyTimerEnd > now) expiry.put(GUMMY, c.gummyTimerEnd);
         if (c.effectTimersCookie && cookie != null) out.add("§dCookie: " + cookie);
         Long god = expiry.get(GOD_POT);
         if (c.effectTimersGodPot && god != null && god > now) out.add("§cGod Potion " + color(god - now) + format(god - now));
@@ -375,6 +388,9 @@ public final class EffectTimers {
             long left = en.getValue() - now;
             out.add(en.getKey().display + " " + color(left) + format(left));
         }
+        Long gummy = expiry.get(GUMMY);
+        if (c.effectTimersGummyDepleted && c.gummyTimerEnd > 0 && c.gummyTimerEnd <= now && (gummy == null || gummy <= now))
+            out.add(GUMMY.display + " §cDepleted");
         int tracked = 0;
         for (Effect e : expiry.keySet()) if (e != GOD_POT && expiry.get(e) > now) tracked++;
         int diff = nonGodCount - tracked;

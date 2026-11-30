@@ -74,7 +74,7 @@ public final class ForgeSlotHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Forge");
                     b.toggle("Forge Slot HUD", () -> c.forgeSlotHud, v -> c.forgeSlotHud = v)
-                            .desc("Every Forge slot with its item and time left. Read from the Forges tab widget, and remembered from the last time you opened the Forge, so it counts down anywhere. Move it in /tmap gui.")
+                            .desc("Every Forge slot with its item and time left")
                             .tags("forge", "timer", "slot", "dwarven", "refined");
                     b.toggle("  Only On Mining Islands", () -> c.forgeSlotHudMiningOnly, v -> c.forgeSlotHudMiningOnly = v);
                     b.toggle("  Show Locked Slots", () -> c.forgeSlotHudShowLocked, v -> c.forgeSlotHudShowLocked = v);

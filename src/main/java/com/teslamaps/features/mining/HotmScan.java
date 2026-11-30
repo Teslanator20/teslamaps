@@ -70,7 +70,7 @@ public class HotmScan {
 
         if (mc.player != null && c.mineshaftPityDisplay) {
             mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Mineshaft chance bonus §e"
-                    + String.format("%.2f", bonus) + "%§7 (Surveyor §e" + c.mineshaftSurveyorLevel
+                    + String.format(java.util.Locale.ROOT, "%.2f", bonus) + "%§7 (Surveyor §e" + c.mineshaftSurveyorLevel
                     + "§7, Core §e" + c.mineshaftCoreLevel + "§7)"));
         }
     }

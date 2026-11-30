@@ -69,12 +69,11 @@ public final class BlazeSlayerHelper {
                 .tick(BlazeSlayerHelper::tickFirePits)
                 .config("Combat", b -> {
                     b.toggle("Blaze Dagger HUD", () -> cfg().blazeDaggerHud, v -> cfg().blazeDaggerHud = v)
-                            .desc("While holding a Twilight or Firedust dagger: top line = active attunement of both daggers, "
-                                    + "bottom line = the other one. Move it in /tmap gui.");
+                            .desc("Active attunement of both daggers while holding one");
                     b.toggle("  Mark Right Attunement", () -> cfg().blazeDaggerMarkShield, v -> cfg().blazeDaggerMarkShield = v)
-                            .desc("Green = your dagger matches the nearest shield, red = wrong one, gold = switch to that one");
+                            .desc("Green matches the shield, red wrong, gold switch to it");
                     b.toggle("  Hide Attunement Title", () -> cfg().blazeDaggerHideTitle, v -> cfg().blazeDaggerHideTitle = v)
-                            .desc("Hides Hypixel's ASHEN/SPIRIT/... title after switching (the HUD shows it)");
+                            .desc("Hides Hypixel's attunement title after switching");
                     b.toggle("Fire Pits Warning", () -> cfg().infernoFirePitWarning, v -> cfg().infernoFirePitWarning = v)
                             .desc("Title + sound when your T3/T4 Inferno Demonlord drops below 33% HP");
                     b.info("Hellion Shield chat lines: Chat > More Filters");

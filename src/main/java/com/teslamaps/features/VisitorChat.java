@@ -23,7 +23,6 @@ import java.util.regex.Pattern;
 /** OFFER ACCEPTED block as one line, visitor NPC chatter and the arrival line hidden. */
 public final class VisitorChat {
 
-    private static final Pattern ACCEPTED = Pattern.compile("^OFFER ACCEPTED with (.+) \\((.+)\\)$");
     private static final Pattern NPC = Pattern.compile("^\\[NPC] (.+?): .*");
     private static final Pattern AMOUNT_FIRST = Pattern.compile("^([\\d,]+(?:\\.\\d)?k?)x? (.+)$");
     private static final Pattern AMOUNT_LAST = Pattern.compile("^(.+?) x(\\d+)$");
@@ -50,7 +49,7 @@ public final class VisitorChat {
                     TeslaMapsConfig c = b.config();
                     b.label("Visitor Chat");
                     b.toggle("Visitor Chat Cleanup", () -> c.visitorChat, v -> c.visitorChat = v)
-                            .desc("Less visitor spam in chat. Needs the Chat section on")
+                            .desc("Less visitor spam in chat")
                             .tags("visitor", "offer accepted", "compact", "spam", "garden");
                     b.toggle("  Compact OFFER ACCEPTED", () -> c.visitorCompactRewards, v -> c.visitorCompactRewards = v)
                             .desc("The reward block becomes one line, hover it for the original");
@@ -84,7 +83,7 @@ public final class VisitorChat {
         if (c.visitorHideNpcChat && (pm == null || pm.channel() == PlayerChat.Channel.NPC) && npcLine(message, t)) return true;
         if (pm != null || !c.visitorCompactRewards) return false;
 
-        Matcher m = ACCEPTED.matcher(t);
+        Matcher m = com.teslamaps.features.visitors.Visitors.OFFER_ACCEPTED.matcher(t);
         if (m.matches()) {
             if (!visitor.isEmpty()) flush();
             String fmt = ChatText.formatted(message).replace("§r", "");

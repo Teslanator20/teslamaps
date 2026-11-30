@@ -8,12 +8,7 @@ import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Locale;
 import java.util.Set;
@@ -28,28 +23,10 @@ public final class Timers {
     private static final int PORTAL_TICKS = 4 * 20;
     private static final int PORTAL_TEXT = 36;
     private static final int EXIT_CORE_TEXT = 16;
-    private static final int MAXOR_MOVE = 85;
-    private static final int CRYSTALS_BACK = 40;
     private static final int NECRON_DPS = 89;
-    private static final int PAD_LEAD = 41;
-    private static final int PURPLE_AFTER_LIGHTNING = 109;
-    private static final int PAD_TOTAL = 60;
-    private static final float DAMAGEABLE = 500f;
-    private static final int HIT_DEBOUNCE = 30;
-    // ADM's storm/StormCrush.kt
-    private static final int CHECK_PERIOD = 20;
-    private static final int PILLAR_TOP = 204;
-    private static final int PILLAR_FLOOR = 169;
-    private static final int PURPLE_COLUMN_X = 97 + 3;
-    private static final int PURPLE_COLUMN_Z = 62 + 3;
 
     private static final String WATCHER = "[BOSS] The Watcher: ";
     private static final String WATCHER_DONE = "[BOSS] The Watcher: You have proven yourself. You may pass.";
-    private static final String MAXOR_START = "[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!";
-    private static final String STORM_START = "[BOSS] Storm: Pathetic Maxor, just like expected.";
-    private static final String STORM_DEAD = "[BOSS] Storm: I should have known that I stood no chance.";
-    private static final Set<String> STORM_LIGHTNING = Set.of("[BOSS] Storm: ENERGY HEED MY CALL!", "[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!");
-    private static final Set<String> STORM_CRUSHED = Set.of("[BOSS] Storm: Oof", "[BOSS] Storm: Ouch, that hurt!");
     private static final String GOLDOR_START = "[BOSS] Goldor: Who dares trespass into my domain?";
     private static final String CORE_OPENING = "The Core entrance is opening!";
     private static final String GATE = "The gate has been destroyed!";
@@ -65,16 +42,6 @@ public final class Timers {
     private static int portalUntil;
     private static boolean coreOpen;
     private static int exitCoreUntil;
-    private static Integer maxorMoveAt;
-    private static boolean inMaxor;
-    private static Integer crystalsAt;
-    private static int lastHit = Integer.MIN_VALUE / 2;
-    private static float maxorHealth;
-    private static Integer stormStart;
-    private static boolean stormDead;
-    private static Integer lightningAt;
-    private static int crushes;
-    private static Integer purpleStepAt;
     private static Integer necronDpsAt;
     // section times
     private static boolean inP3;
@@ -97,9 +64,6 @@ public final class Timers {
                 () -> !DungeonManager.isInBossArea() && portalUntil - serverTicks > 0 ? "§d§lPORTAL" : null, "§d§lPORTAL");
         hud("admExitCoreHud", "ADM Exit Core Text", () -> c.admExitCoreText,
                 () -> exitCoreUntil - serverTicks > 0 ? "§d§lEXIT CORE" : null, "§d§lEXIT CORE");
-        hud("admMaxorHud", "ADM Maxor Move", () -> c.admMaxorMove, () -> timer(left(maxorMoveAt, MAXOR_MOVE), MAXOR_MOVE), "§7Maxor: §a5.00s");
-        hud("admCrystalHud", "ADM Crystal Spawn", () -> c.admCrystalSpawn, () -> timer(left(crystalsAt, CRYSTALS_BACK), CRYSTALS_BACK), "§7Crystals: §c1.25s");
-        hud("admPurplePadHud", "ADM Purple Pad", () -> c.admPurplePad, () -> timer(padLeft(), PAD_TOTAL), "§7Purple: §c1.50s");
         hud("admSectionHud", "ADM Section Time", () -> c.admSectionTime, Timers::sectionText, "§514.35");
         hud("admNecronHud", "ADM Necron DPS", () -> c.admNecronDps, () -> timer(left(necronDpsAt, NECRON_DPS), NECRON_DPS), "§7Necron: §c1.75s");
         Feature.of("AdmTimers").section(Adm.SECTION).when(() -> cfg().admTimers)
@@ -108,25 +72,19 @@ public final class Timers {
                 .config("ADM Timers", b -> {
                     b.label("Timers");
                     b.toggle("Timers", () -> c.admTimers, v -> c.admTimers = v)
-                            .desc("Countdowns through a run: clear, exit core, Maxor moving, crystals, Purple's pad, terminal section times, and Necron becoming damageable. Each is its own HUD in /tmap gui.");
+                            .desc("Clear, exit core, section and Necron timers for F7");
                     b.toggle("  Clear Countdown", () -> c.admClearCountdown, v -> c.admClearCountdown = v)
-                            .desc("From blood opening, counts down 54 s to the boss (50 s camp, 4 s portal): green, yellow under 30, red under 20. Hidden if blood isn't done by 50 s; set to 4 s when the portal spawns.");
+                            .desc("54 s countdown to the boss from blood opening");
                     b.toggle("  Portal Text", () -> c.admPortalText, v -> c.admPortalText = v)
-                            .desc("\"PORTAL\" in pink on screen for 1.8 s when the portal spawns.");
+                            .desc("\"PORTAL\" in pink on screen for 1.8 s when the portal spawns");
                     b.toggle("  Exit Core Text", () -> c.admExitCoreText, v -> c.admExitCoreText = v)
-                            .desc("\"EXIT CORE\" in pink on screen for 0.8 s once the core has opened and everyone has leapt in.");
-                    b.toggle("  Maxor Move", () -> c.admMaxorMove, v -> c.admMaxorMove = v)
-                            .desc("Counts down to Maxor starting to move, 4.25 s after his first line.");
-                    b.toggle("  Crystal Spawn", () -> c.admCrystalSpawn, v -> c.admCrystalSpawn = v)
-                            .desc("Counts down to the top crystals coming back after a laser hit, 2 s.");
-                    b.toggle("  Purple Pad", () -> c.admPurplePad, v -> c.admPurplePad = v)
-                            .desc("Storm: counts down to the pad read to be on Purple's pad for (t 599, then t 619 if that one's missed), so he's crushed the moment he gets there. Gone once the pillar comes down.");
+                            .desc("Pink EXIT CORE text once everyone leapt in");
                     b.toggle("  Section Time", () -> c.admSectionTime, v -> c.admSectionTime = v)
-                            .desc("When a terminal section is done, how long it took, in purple. S1 from Goldor's first line, the rest from the last section's end.");
+                            .desc("How long each terminal section took");
                     b.slider("    Section Time Seconds", 0.5f, 10f, () -> c.admSectionTimeSeconds, v -> c.admSectionTimeSeconds = Math.round(v * 2f) / 2f, 1)
-                            .desc("How long a section's time stays up.");
+                            .desc("How long a section's time stays up");
                     b.toggle("  Necron DPS", () -> c.admNecronDps, v -> c.admNecronDps = v)
-                            .desc("Counts down to Necron first taking damage, 4.45 s after his first line (\"You went further than any human before, congratulations.\").");
+                            .desc("Countdown until Necron can first be damaged");
                 });
     }
 
@@ -154,6 +112,7 @@ public final class Timers {
 
     private static String clearText() {
         if (DungeonManager.isInBossArea() || bossAt == null) return null;
+        if (DungeonManager.getCurrentFloor().getLevel() != 7) return null;
         int t = bossAt - serverTicks;
         if (t <= 0) return null;
         double left = t / 20.0;
@@ -170,27 +129,6 @@ public final class Timers {
         if (at == null) return null;
         int l = at - serverTicks;
         return l >= 1 && l <= total ? l : null;
-    }
-
-    private static Integer checkFrom(int t) {
-        if (stormStart == null) return null;
-        return stormStart + Math.ceilDiv(t - stormStart, CHECK_PERIOD) * CHECK_PERIOD;
-    }
-
-    private static int[] purpleReads() {
-        if (lightningAt == null || crushes > 0 || stormDead) return null;
-        Integer check = checkFrom(lightningAt + PURPLE_AFTER_LIGHTNING);
-        if (check == null) return null;
-        int[] reads = {check - PAD_LEAD - CHECK_PERIOD, check - PAD_LEAD};
-        if ((purpleStepAt == null ? Integer.MIN_VALUE : purpleStepAt) > reads[0]) return null;
-        return reads;
-    }
-
-    private static Integer padLeft() {
-        int[] reads = purpleReads();
-        if (reads == null) return null;
-        for (int r : reads) if (r >= serverTicks) return r - serverTicks;
-        return null;
     }
 
     private static String colour(int left, int total) {
@@ -214,18 +152,7 @@ public final class Timers {
         } else if (message.startsWith(WATCHER) && !bloodSeen) {
             bloodSeen = true;
             bossAt = serverTicks + CAMP_TICKS + PORTAL_TICKS;
-        } else if (message.equals(MAXOR_START)) {
-            inMaxor = true;
-            maxorMoveAt = serverTicks + MAXOR_MOVE;
-            maxorHealth = 0f;
-        } else if (message.equals(STORM_START)) {
-            inMaxor = false; crystalsAt = null; stormStart = serverTicks - 1; stormDead = false;
-            lightningAt = null; crushes = 0; purpleStepAt = null;
-        } else if (message.equals(STORM_DEAD)) stormDead = true;
-        else if (STORM_LIGHTNING.contains(message)) { if (stormStart != null && lightningAt == null) lightningAt = serverTicks; }
-        else if (STORM_CRUSHED.contains(message)) { if (stormStart != null) crushes++; }
-        else if (message.equals(GOLDOR_START)) {
-            stormStart = null;
+        } else if (message.equals(GOLDOR_START)) {
             inP3 = true;
             sectionStart = serverTicks;
             completed = 0; total = 7; gateBlown = false;
@@ -273,25 +200,7 @@ public final class Timers {
                 else if (bossAt - serverTicks <= 0) bossAt = null;
             }
         }
-        watchMaxor();
         watchCore();
-    }
-
-    private static void watchMaxor() {
-        if (!inMaxor) return;
-        var level = Minecraft.getInstance().level;
-        if (level == null) return;
-        WitherBoss maxor = null;
-        for (Entity e : level.entitiesForRendering()) {
-            if (e instanceof WitherBoss w && Witherborn.isBoss(w)) { maxor = w; break; }
-        }
-        if (maxor == null) return;
-        float hp = maxor.getHealth();
-        if (hp >= DAMAGEABLE && maxorHealth < DAMAGEABLE && serverTicks - lastHit >= HIT_DEBOUNCE) {
-            lastHit = serverTicks;
-            crystalsAt = serverTicks + CRYSTALS_BACK;
-        }
-        maxorHealth = hp;
     }
 
     private static void watchCore() {
@@ -316,21 +225,9 @@ public final class Timers {
         return x >= 39 && x < 71 && y >= 110 && y < 155.5 && z >= 54 && z < 118;
     }
 
-    /** Level.setBlock on the client: Purple's pillar stepping down goes through moving pistons. */
-    public static void onBlockUpdate(BlockPos pos, BlockState state) {
-        if (stormStart == null || !state.is(Blocks.MOVING_PISTON) || pos.getY() < PILLAR_FLOOR || pos.getY() > PILLAR_TOP) return;
-        if (pos.getX() == PURPLE_COLUMN_X && pos.getZ() == PURPLE_COLUMN_Z) purpleStepAt = serverTicks;
-    }
-
-    public static boolean listening() {
-        return stormStart != null;
-    }
-
     private static void reset() {
         bossAt = null; bloodSeen = false; portalOpen = false; portalUntil = 0; coreOpen = false; exitCoreUntil = 0;
-        maxorMoveAt = null; inMaxor = false; crystalsAt = null; lastHit = Integer.MIN_VALUE / 2; maxorHealth = 0f;
-        stormStart = null; stormDead = false; necronDpsAt = null;
-        lightningAt = null; crushes = 0; purpleStepAt = null;
+        necronDpsAt = null;
         inP3 = false; shownTime = null;
     }
 }

@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.render.ESPRenderer;
-import com.teslamaps.render.EntityGlow;
 import com.teslamaps.utils.EntityCache;
 import com.teslamaps.utils.NametagMobs;
 import com.teslamaps.utils.SkyblockUtils;
@@ -35,7 +34,6 @@ public final class AreaMinibosses {
         return out;
     }
 
-    private static final java.util.Map<LivingEntity, Type> bosses = new java.util.HashMap<>();
     private static final List<LivingEntity> seen = new ArrayList<>();
     private static Type type;
     private static long lastSpawn;
@@ -50,17 +48,15 @@ public final class AreaMinibosses {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        Feature.of("AreaMinibosses").section("Combat").when(() -> cfg().areaMinibossHighlight || cfg().areaMinibossTimer)
+        Feature.of("AreaMinibosses").section("Combat").when(() -> cfg().areaMinibossTimer)
                 .tick(AreaMinibosses::tick)
                 .world(AreaMinibosses::render)
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Area Minibosses");
-                    b.toggle("Area Miniboss Highlight", () -> c.areaMinibossHighlight, v -> c.areaMinibossHighlight = v).legit()
-                            .desc("Glow on Golden Ghoul, Old Wolf, Soul of the Alpha, Voidling Extremist and Millennia-Aged Blaze.")
-                            .tags("miniboss", "golden ghoul", "old wolf", "alpha", "voidling", "blaze", "slayer");
                     b.toggle("Area Miniboss Respawn Timer", () -> c.areaMinibossTimer, v -> c.areaMinibossTimer = v)
-                            .desc("Countdown at every known spawn point within 15 blocks, from the measured respawn time.");
+                            .desc("Respawn countdown at known miniboss spawn points")
+                            .tags("miniboss", "golden ghoul", "old wolf", "alpha", "voidling", "blaze");
                 });
     }
 
@@ -69,19 +65,21 @@ public final class AreaMinibosses {
         return null;
     }
 
+    /** Glow colour for an area miniboss name, -1 if none. */
+    public static int colorOf(String name) {
+        Type t = typeOf(name);
+        return t == null ? -1 : t.rgb;
+    }
+
     private static void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level != lastLevel) {
             lastLevel = mc.level;
             type = null;
-            bosses.clear();
             seen.clear();
         }
         TeslaMapsConfig c = cfg();
         if (++ticks % 5 == 0) scan(mc);
-        if (c.areaMinibossHighlight && !LegitMode.blocksCheats()) {
-            for (var e : bosses.entrySet()) EntityGlow.mark(e.getKey(), e.getValue().rgb);
-        }
         labelPos.clear();
         labelText.clear();
         if (!c.areaMinibossTimer || type == null || !SkyblockUtils.isInArea(type.area)) return;
@@ -96,7 +94,6 @@ public final class AreaMinibosses {
     }
 
     private static void scan(Minecraft mc) {
-        bosses.keySet().removeIf(e -> !e.isAlive() || e.isRemoved());
         seen.removeIf(e -> !e.isAlive() || e.isRemoved());
         String area = SkyblockUtils.getArea();
         boolean any = false;
@@ -111,7 +108,6 @@ public final class AreaMinibosses {
             LivingEntity mob = NametagMobs.mobForTag(s);
             if (mob == null || seen.contains(mob)) continue;
             seen.add(mob);
-            bosses.put(mob, t);
             long now = System.currentTimeMillis();
             long diff = now - lastSpawn;
             if (diff >= 5_000 && diff <= 20_000) cooldown = diff;

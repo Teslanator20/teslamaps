@@ -34,13 +34,13 @@ public final class ForgeReminder {
                     TeslaMapsConfig c = b.config();
                     b.label("Forge Reminder");
                     b.toggle("Forge Reminder", () -> c.forgeReminder, v -> c.forgeReminder = v)
-                            .desc("Chat line \"2x Refined Mithril, ...\" once forge items are done, with a clickable warp / Fred link. Uses the Forge Slot data (Forges tab widget or opening The Forge).")
+                            .desc("Chat reminder with a clickable link when forge items are done")
                             .tags("forge", "fred", "reminder", "refined", "claim");
                     b.slider("  Repeat Every (min)", 1, 30, () -> (float) c.forgeReminderDelay,
                             v -> c.forgeReminderDelay = Math.round(v), 0);
                     b.dropdown("  Link", ACTIONS, () -> c.forgeReminderAction, v -> c.forgeReminderAction = v);
                     b.toggle("  Not While Busy", () -> c.forgeReminderBusy, v -> c.forgeReminderBusy = v)
-                            .desc("No reminder in dungeons, Kuudra, Mineshafts, the Rift, the Dark Auction or the Safari");
+                            .desc("Skips dungeons, Kuudra, Mineshafts, Rift, Auction, Safari");
                 });
         SbProfile.onChange(() -> lastSent = 0);
     }

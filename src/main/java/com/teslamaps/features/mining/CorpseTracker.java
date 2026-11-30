@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
 /** Glacite Mineshaft corpse loot minus the keys, one bucket per corpse type plus all. */
 public final class CorpseTracker {
 
-    private static final Pattern START = Pattern.compile("^([A-Z]+) CORPSE LOOT!$");
+    private static final Pattern START = com.teslamaps.esp.CorpseFinder.LOOT;
     private static final Pattern END = Pattern.compile("^▬{64}$");
     private static final Pattern AMOUNT = Pattern.compile("^(?:\\+?([\\d,]+)x )?(.+?)(?: ?x([\\d,]+))?$");
     private static final Pattern BOOK = Pattern.compile("^Enchanted Book \\((.+) ([IVX]+)\\)$");
@@ -69,8 +69,8 @@ public final class CorpseTracker {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Corpse Profit Tracker", () -> c.corpseTracker, v -> c.corpseTracker = v)
-                            .desc("Glacite Mineshaft corpse loot minus the keys used, per corpse type or all together. "
-                                    + "Fix a key count with /tmap tracker corpse edit <key> <amount>. Move it in /tmap gui.")
+                            .desc("Corpse loot minus keys used. "
+                                    + "Fix keys: /tmap tracker corpse edit")
                             .tags("corpse", "mineshaft", "glacite", "tungsten key", "umber key", "skeleton key", "profit", "tracker");
                     b.dropdown("  Show Corpse Type", SHOW, () -> c.corpseTrackerShow, v -> c.corpseTrackerShow = v);
                     b.toggle("  Profit Per Corpse Message", () -> c.corpseTrackerChat, v -> c.corpseTrackerChat = v)

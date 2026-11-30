@@ -132,7 +132,7 @@ public final class TerminalWaypoints {
             if (s.isRemoved() || !shown(p.kind, c)) continue;
             double x = s.getX(), y = s.getY(), z = s.getZ();
             if (c.terminalWaypointsBox)
-                ESPRenderer.drawBoxOutline(pose, new AABB(x - 0.5, y, z - 0.5, x + 0.5, y + 1, z + 0.5), color | 0xFF000000, 2f, cam, walls);
+                ESPRenderer.drawBoxOutline(pose, p.kind == 2 ? new AABB(x - 0.5, y, z - 0.5, x + 0.5, y + 1, z + 0.5) : s.getBoundingBox(), color | 0xFF000000, 2f, cam, walls);
             if (c.terminalWaypointsText)
                 ESPRenderer.drawText(pose, LABELS[p.kind], new Vec3(x, y + 2, z), 1.5f, cam, true, walls);
             if (c.terminalWaypointsBeacon)

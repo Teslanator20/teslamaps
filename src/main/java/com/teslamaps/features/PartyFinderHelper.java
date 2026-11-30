@@ -70,7 +70,7 @@ public final class PartyFinderHelper {
                 .config("Party", b -> {
                     b.label("Party Finder");
                     b.toggle("Party Finder Helper", () -> cfg().partyFinderHelper, v -> cfg().partyFinderHelper = v)
-                            .desc("Floor as stack size, coloured groups and a class tooltip in the Party Finder.");
+                            .desc("Floor stack size, group colors, class tooltip");
                     b.toggle("  Floor As Stack Size", () -> cfg().pfFloorStack, v -> cfg().pfFloorStack = v);
                     b.toggle("  Member Count", () -> cfg().pfMemberCount, v -> cfg().pfMemberCount = v);
                     b.toggle("  Mark Paid Carries (red)", () -> cfg().pfMarkCarries, v -> cfg().pfMarkCarries = v);
@@ -82,13 +82,13 @@ public final class PartyFinderHelper {
                     b.toggle("  Colored Class Levels", () -> cfg().pfColorLevels, v -> cfg().pfColorLevels = v);
                     b.toggle("  Show Missing Classes", () -> cfg().pfMissingClasses, v -> cfg().pfMissingClasses = v);
                     b.dropdown("  Right-Click Party", RIGHT_CLICK_MODES, () -> cfg().pfRightClickMode, v -> cfg().pfRightClickMode = v)
-                            .desc("Right click on a party: copy the leader's name, or leave your current party (/p leave)");
+                            .desc("Right click a party: copy leader name or /p leave");
                     b.toggle("  Level Requirement On Head", () -> cfg().pfLevelReq, v -> cfg().pfLevelReq = v)
-                            .desc("Small red dungeon level requirement in the corner of each party head.");
+                            .desc("Small red dungeon level requirement in the corner of each party head");
                     b.toggle("  Missing Classes On Head", () -> cfg().pfMissingOverlay, v -> cfg().pfMissingOverlay = v)
-                            .desc("Coloured class letters (A B H M T) of the classes the party still needs.");
+                            .desc("Letters of the classes the party still needs");
                     b.toggle("  Player Stats In Tooltip", () -> cfg().pfTooltipStats, v -> cfg().pfTooltipStats = v)
-                            .desc("Cata level, secrets / average and S+ PB of the listed floor behind every member. Loads from the API.");
+                            .desc("Cata level, secrets and PB behind every member (API)");
                     b.info("Your class is read when you open the Catacombs Gate (Mort)");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

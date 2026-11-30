@@ -31,7 +31,7 @@ import java.util.regex.Pattern;
 
 public final class AnitaShop {
 
-    private static final String REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/AnitaUpgradeCosts.json";
+    private static final String REPO = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/AnitaUpgradeCosts.json";
     private static final Pattern AMOUNT = Pattern.compile("^(.+?) x([\\d,]+)$");
     private static final Pattern AMOUNT_FIRST = Pattern.compile("^([\\d,]+) ([\\w' ]+)$");
     private static final Pattern FORTUNE = Pattern.compile("You have: \\+(\\d+). Farming Fortune");
@@ -59,10 +59,10 @@ public final class AnitaShop {
                     TeslaMapsConfig c = b.config();
                     b.label("Anita Shop");
                     b.toggle("Anita Medal Profit", () -> c.anitaMedalProfit, v -> c.anitaMedalProfit = v)
-                            .desc("Table next to Anita's shop: profit per bronze medal for every item (gold = 8, silver = 2 bronze), after the extra material cost.")
+                            .desc("Profit per bronze medal for every Anita shop item")
                             .tags("medal", "jacob", "contest", "anita");
                     b.toggle("  Extra Farming Fortune Cost", () -> c.anitaExtraFortune, v -> c.anitaExtraFortune = v)
-                            .desc("Tooltip of Extra Farming Fortune: gold medals and Jacob tickets left to max it, plus the current tier.");
+                            .desc("Shows gold medals and tickets left to max the upgrade");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (feature == null || !feature.active() || !cfg().anitaExtraFortune) return;

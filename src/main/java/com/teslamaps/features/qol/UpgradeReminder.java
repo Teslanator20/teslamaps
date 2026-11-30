@@ -34,7 +34,7 @@ public class UpgradeReminder {
                 .config("Timers", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Community Shop Upgrade Reminder", () -> c.upgradeReminder, v -> c.upgradeReminder = v)
-                            .desc("Every 30s a clickable reminder once a profile or account upgrade can be claimed. Open the Community Shop upgrades page once to read them.");
+                            .desc("Clickable reminder when a Community Shop upgrade is claimable");
                 });
     }
 

@@ -61,15 +61,15 @@ public final class SafariEntryGuard {
                     TeslaMapsConfig c = cfg();
                     b.label("Entry Guard");
                     b.toggle("Safari Entry Guard", () -> c.safariEntryGuard, v -> c.safariEntryGuard = v)
-                            .desc("Blocks your own click on the Safari Manager, ticket and entry menu while party members are missing from tab or someone wrote \"kick\". Hold Shift to enter anyway")
+                            .desc("Blocks entry while party members are missing, Shift overrides")
                             .tags("safari", "entry", "guard", "kick", "party", "manager");
                     b.toggle("Downtime Command (!dt)", () -> c.safariDowntime, v -> c.safariDowntime = v)
-                            .desc("!dt [reason] in party chat holds the entry until that player says r / ready / ticket. Hold Shift to enter anyway")
+                            .desc("!dt in party chat holds entry until that player says ready")
                             .tags("safari", "dt", "downtime", "ready");
                     b.toggle("  Leader Posts Downtime Requests", () -> c.safariDowntimeAnnounce, v -> c.safariDowntimeAnnounce = v)
-                            .desc("As party leader in Torrhus Canyon, post \"DT request by X (Reason: ...)\" / \"" + SafariDowntime.TICKET_REMINDER + "\" to party chat");
+                            .desc("Party leader: posts downtime requests and ticket reminders");
                     b.toggle("Miria Contest Guard", () -> c.safariContestGuard, v -> c.safariContestGuard = v)
-                            .desc("As party leader: posts \"New Contest Started!\" when a Miria's Contest starts and holds the entry until everyone wrote r or ticket, reminds once after 30s")
+                            .desc("Party leader: announces Miria's Contest, holds entry until all ready")
                             .tags("safari", "contest", "miria", "ticket");
                 });
         ClientSendMessageEvents.COMMAND.register(SafariContestGuard::onCommand);

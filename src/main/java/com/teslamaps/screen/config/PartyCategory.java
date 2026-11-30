@@ -12,7 +12,8 @@ public final class PartyCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Party Chat & Alerts");
-        b.toggle("Party Chat Commands (!8ball etc)", () -> config.chatCommands, v -> config.chatCommands = v);
+        b.toggle("Party Chat Commands (!8ball etc)", () -> config.chatCommands, v -> config.chatCommands = v)
+                .desc("Party members can trigger !commands in chat");
         b.toggle("  Commands: Guild Chat", () -> config.chatCommandsGuild, v -> config.chatCommandsGuild = v);
         b.toggle("  Commands: Private Messages", () -> config.chatCommandsDm, v -> config.chatCommandsDm = v);
         b.toggle("  Commands: Co-op Chat", () -> config.chatCommandsCoop, v -> config.chatCommandsCoop = v);
@@ -37,23 +38,24 @@ public final class PartyCategory {
                 case "runs" -> "Answers with the Kuudra runs of this session";
                 case "reinvite" -> "Invites the sender again after 5 s (leader only)";
                 case "kickoffline" -> "Runs /party kickoffline (leader only)";
-                default -> "\"From X: !invite\" in a private message gives a clickable \"invite X\" line with a ping";
+                default -> "A DM saying !invite gives a clickable invite line + ping";
             });
         }
         b.toggle("    !invite: Auto Confirm", () -> config.chatCommandsInviteAutoConfirm, v -> config.chatCommandsInviteAutoConfirm = v).fresh()
-                .desc("Invites straight away instead of the clickable line (respects Whitelist Only)");
+                .desc("Invites at once instead of the clickable line");
         b.toggle("  Downtime Reasons", () -> config.chatCommandsDtReasons, v -> config.chatCommandsDtReasons = v).fresh()
-                .desc("!dt <reason> stores a reason; at the end of a dungeon or Kuudra run the party gets \"Downtime needed: name (reason)\" and you a title");
-        b.toggle("Show PBs on Party Finder Join", () -> config.pbOnJoin, v -> config.pbOnJoin = v);
+                .desc("!dt <reason> announces the downtime at the end of a run");
+        b.toggle("Show PBs on Party Finder Join", () -> config.pbOnJoin, v -> config.pbOnJoin = v)
+                .desc("Joiner's dungeon PBs in chat on party finder join");
         b.toggle("  Full Stats Card (hover details)", () -> config.pbOnJoinCard, v -> config.pbOnJoinCard = v);
         b.toggle("  Class + Gear Hover (one-liner)", () -> config.pbOnJoinExtra, v -> config.pbOnJoinExtra = v).fresh()
-                .desc("Adds the joined class and level, plus a [Gear] hover with armor, weapons and active pet");
+                .desc("Adds class, level and a [Gear] hover to the line");
         b.toggle("  Clickable [Kick] [PV] Buttons", () -> config.pbOnJoinButtons, v -> config.pbOnJoinButtons = v).fresh()
-                .desc("Adds [✖] (/party kick) and [PV] (/pv) buttons to Hypixel's party finder join line");
+                .desc("[✖] kick and [PV] buttons on the join line");
         b.toggle("  Chat Names Open /pv", () -> config.chatNamesOpenPv, v -> config.chatNamesOpenPv = v).fresh()
-                .desc("Clicking a player name in chat opens our profile viewer instead of Hypixel's social options");
+                .desc("Clicking a name in chat opens our profile viewer");
         b.toggle("  Kuudra Joins: Kuudra Stats", () -> config.pbOnJoinKuudra, v -> config.pbOnJoinKuudra = v).fresh()
-                .desc("Kuudra party finder joins show T5 runs, MP, gear, armor and pet instead of dungeon PBs. /kuudra <name> for anyone");
+                .desc("Kuudra joins show T5 runs, MP and gear. /kuudra <name>");
         b.toggle("    Kuudra: Kick Line", () -> config.kuudraPfKickLine, v -> config.kuudraPfKickLine = v).fresh();
         b.toggle("    Kuudra: Join Sound", () -> config.kuudraPfSound, v -> config.kuudraPfSound = v).fresh();
         b.toggle("    Kuudra: Auto Kick", () -> config.kuudraPfAutoKick, v -> config.kuudraPfAutoKick = v).fresh()
@@ -68,25 +70,29 @@ public final class PartyCategory {
         b.toggle("      Kick Cache (rejoin = kick)", () -> config.kuudraPfKickCache, v -> config.kuudraPfKickCache = v).fresh();
         b.button("      Clear Kick Cache", com.teslamaps.features.KuudraPartyFinder::clearKickCache).fresh();
         b.toggle("  Auto .runs Reply", () -> config.kuudraRunsReply, v -> config.kuudraRunsReply = v).fresh()
-                .desc("Someone types .runs in party chat or DMs you: replies with their T5 Kuudra runs");
+                .desc("Answers .runs in party chat or DMs with their T5 runs");
         b.info("/cata <name> shows the card for anyone");
         b.toggle("  Party Check Commands", () -> config.partyCheckCommands, v -> config.partyCheckCommands = v).fresh()
-                .desc("/pcheck shows the PB line of every party member, /gxp [player] the weekly guild EXP list, /ginfo [player] the guild data. Also /tmap pcheck|gxp|ginfo; the short forms need a rejoin after switching on");
+                .desc("/pcheck party PBs, /gxp guild EXP, /ginfo guild data");
         b.info("Key: /tmap apikey <key> (developer.hypixel.net)");
-        b.toggle("Party Duplicate Alert", () -> config.partyDuplicateAlert, v -> config.partyDuplicateAlert = v);
+        b.toggle("Party Duplicate Alert", () -> config.partyDuplicateAlert, v -> config.partyDuplicateAlert = v)
+                .desc("Warns when two party members share a dungeon class");
         b.toggle("  Play Sound", () -> config.partyDuplicateSound, v -> config.partyDuplicateSound = v);
         b.toggle("  Announce to Party", () -> config.partyDuplicateMessage, v -> config.partyDuplicateMessage = v);
         b.toggle("  Check Before Start + Title", () -> config.partyDuplicatePreStart, v -> config.partyDuplicatePreStart = v);
         b.label("Auto Requeue");
-        b.toggle("Auto Requeue (dungeon end)", () -> config.autoRequeue, v -> config.autoRequeue = v);
+        b.toggle("Auto Requeue (dungeon end)", () -> config.autoRequeue, v -> config.autoRequeue = v)
+                .desc("Queues the next dungeon run when one ends");
         b.toggle("  Also After Kuudra", () -> config.requeueKuudra, v -> config.requeueKuudra = v).fresh()
-                .desc("Requeues on KUUDRA DOWN / Elle's end line too. !dt or .dt [reason] cancels it with a REQUEUE CANCELLED title; leaving the instance first drops it");
+                .desc("Requeues after Kuudra too; !dt cancels it");
         b.slider("  Kuudra: Pause If Run Under (s, 0 = off)", 0f, 180f,
                 () -> (float) config.requeueKuudraFastStop, v -> config.requeueKuudraFastStop = Math.round(v)).fresh();
-        b.toggle("Requeue on Party \"r\"", () -> config.requeueOnPartyR, v -> config.requeueOnPartyR = v);
+        b.toggle("Requeue on Party \"r\"", () -> config.requeueOnPartyR, v -> config.requeueOnPartyR = v)
+                .desc("A party member typing r requeues");
         b.slider("Requeue Delay (s)", 0f, 30f,
-                () -> (float) config.requeueDelaySeconds, v -> config.requeueDelaySeconds = Math.round(v));
+                () -> (float) config.requeueDelaySeconds, v -> config.requeueDelaySeconds = Math.round(v))
+                .desc("Wait before requeuing");
         b.slider("Minimum Party Size", 1f, 5f, () -> (float) config.requeueMinParty, v -> config.requeueMinParty = Math.round(v)).fresh()
-                .desc("Only requeue with at least this many players (1 = off).");
+                .desc("Only requeue with at least this many players (1 = off)");
     }
 }

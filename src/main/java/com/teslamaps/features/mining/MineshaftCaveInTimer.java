@@ -48,7 +48,7 @@ public final class MineshaftCaveInTimer {
                     TeslaMapsConfig c = b.config();
                     b.label("Mineshaft Cave-in Timer");
                     b.toggle("Mineshaft Cave-in Timer", () -> c.caveInTimer, v -> c.caveInTimer = v)
-                            .desc("Counts down the 60 s until a Glacite Mineshaft entrance caves in (green, yellow, red). Position in /tmap gui.")
+                            .desc("60 s countdown until the Mineshaft entrance caves in")
                             .tags("mineshaft", "cave in", "entrance", "exit", "glacite", "timer");
                     b.toggle("  Time In Mineshaft", () -> c.caveInTimerShowTime, v -> c.caveInTimerShowTime = v);
                     b.toggle("  Estimated Time Left (Cold)", () -> c.caveInTimerEstimate, v -> c.caveInTimerEstimate = v)

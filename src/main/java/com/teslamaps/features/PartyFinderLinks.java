@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 
 public final class PartyFinderLinks {
 
-    private static final Pattern JOIN = Pattern.compile("^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!");
+    private static final Pattern JOIN = Pattern.compile("^Party Finder > (?:\\[[^\\]]+\\] )?(\\w{1,16}) joined the (?:dungeon )?group!");
     private static final Pattern NAME = Pattern.compile("[A-Za-z0-9_]{1,16}");
 
     private PartyFinderLinks() {}

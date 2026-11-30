@@ -64,7 +64,7 @@ public final class VisitorShoppingList {
                     TeslaMapsConfig c = b.config();
                     b.label("Visitor Helper");
                     b.toggle("Visitor Shopping List", () -> c.visitorShoppingList, v -> c.visitorShoppingList = v)
-                            .desc("Items every visitor wants, added up: amount, price and what your sacks hold. Open each visitor once to read their wishes. Click an item: /bz, click a visitor: leave them out.")
+                            .desc("Everything visitors want, with price and sack stock")
                             .tags("visitor", "shopping", "needs", "bazaar");
                     b.toggle("  Show Prices", () -> c.visitorShoppingPrices, v -> c.visitorShoppingPrices = v);
                     b.toggle("  Show Sack Amounts", () -> c.visitorShoppingSacks, v -> c.visitorShoppingSacks = v);

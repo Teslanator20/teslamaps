@@ -69,16 +69,16 @@ public final class Wormholes {
                     TeslaMapsConfig c = b.config();
                     b.label("Wormholes");
                     b.toggle("Wormhole Helper", () -> c.wormholeHelper, v -> c.wormholeHelper = v)
-                            .desc("Lotus Atoll / Crimson Isle: finds wormholes from their particles and draws them as a circle")
+                            .desc("Draws wormholes as circles, Lotus Atoll and Crimson Isle")
                             .tags("wormhole", "lotus", "froggles", "fishing", "crimson");
                     b.toggle("  Fill", () -> c.wormholeFill, v -> c.wormholeFill = v);
                     b.toggle("  Rim", () -> c.wormholeRim, v -> c.wormholeRim = v);
                     b.color("  Color", () -> c.colorWormhole, v -> c.colorWormhole = v);
                     b.toggle("  Hide Wormhole Particles", () -> c.wormholeHideParticles, v -> c.wormholeHideParticles = v);
                     b.toggle("  Despawn Warning", () -> c.wormholeDespawnWarn, v -> c.wormholeDespawnWarn = v)
-                            .desc("Chat + title when a wormhole you fished in during the last 30 s disappears");
+                            .desc("Chat and title when your wormhole disappears");
                     b.toggle("  Froggles Direction", () -> c.wormholeFroggles, v -> c.wormholeFroggles = v)
-                            .desc("With Froggles on: a line along the arrow next to you, and a box on a known wormhole in that direction");
+                            .desc("Line along the Froggles arrow, box on a known wormhole");
                     b.toggle("  Wormhole Closed Alert", () -> c.wormholeClosedAlert, v -> c.wormholeClosedAlert = v)
                             .desc("With Froggles on: title when the wormhole teleport sound plays");
                 });

@@ -25,7 +25,8 @@ public class SkillTracker {
 
     private static final Pattern GAIN = Pattern.compile("\\+([\\d,.]+)\\s+([A-Za-z]+)\\s+\\(([^)]+)\\)");
     private static final Pattern TAB_PERCENT = Pattern.compile("^\\s*([A-Za-z]+)\\s+(\\d+):\\s*([\\d.]+)%");
-    private static final Pattern TAB_MAX = Pattern.compile("^\\s*([A-Za-z]+)\\s+(\\d+):\\s*MAX");
+    private static final Pattern TAB_AMOUNT = Pattern.compile("^\\s*([A-Za-z]+)\\s+(\\d+):\\s*[\\d,.]+/[\\d,.]+[kMB]?");
+    private static final Pattern TAB_MAX =Pattern.compile("^\\s*([A-Za-z]+)\\s+(\\d+):\\s*MAX");
     private static final Pattern KILLS = Pattern.compile("Kills: ([\\d,]+)");
     private static final Pattern GIFT_COMPACT = Pattern.compile("Tree Gift\\. You helped cut [\\d.]+% and gained \\d+ rewards");
     private static final Pattern WHISPERS_GROUND = Pattern.compile("You found ([\\d,]+) Desert Whispers");
@@ -116,6 +117,75 @@ public class SkillTracker {
         lastKills = -1;
         lastWhisperTotal = -1;
         whispersFromChat = 0;
+    }
+
+    private static final java.nio.file.Path SAVE = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir()
+            .resolve("teslamaps").resolve("skilltracker_session.json");
+    private static final com.google.gson.Gson GSON = new com.google.gson.Gson();
+    private static Saved previous = null;
+
+    private static final class Saved {
+        String active;
+        Map<String, Session> sessions = new HashMap<>();
+    }
+
+    private static Saved loadSaved() {
+        try {
+            if (!java.nio.file.Files.exists(SAVE)) return new Saved();
+            Saved sv = GSON.fromJson(java.nio.file.Files.readString(SAVE), Saved.class);
+            return sv == null || sv.sessions == null ? new Saved() : sv;
+        } catch (Exception e) {
+            return new Saved();
+        }
+    }
+
+    private static void save() {
+        Saved sv = new Saved();
+        sv.active = activeSkill;
+        for (Session s : sessions.values()) {
+            Session c = new Session(s.skill);
+            c.xpGained = s.xpGained;
+            c.activeMs = s.liveActiveMs();
+            c.kills = s.kills;
+            c.bossKills = s.bossKills;
+            c.cocoons = s.cocoons;
+            c.slayerXp = s.slayerXp;
+            c.catches = s.catches;
+            c.doubleHooks = s.doubleHooks;
+            c.gifts = s.gifts;
+            c.whispers = s.whispers;
+            sv.sessions.put(s.skill, c);
+        }
+        try {
+            java.nio.file.Files.createDirectories(SAVE.getParent());
+            java.nio.file.Files.writeString(SAVE, GSON.toJson(sv));
+        } catch (Exception ignored) { }
+    }
+
+    /** Adds the session of the last game launch on top of the current one. False = nothing saved. */
+    public static boolean reimport() {
+        if (previous == null) previous = loadSaved();
+        if (previous.sessions.isEmpty()) return false;
+        for (Map.Entry<String, Session> e : previous.sessions.entrySet()) {
+            Session p = e.getValue();
+            if (p == null) continue;
+            Session c = session(e.getKey());
+            c.xpGained += p.xpGained;
+            c.activeMs += p.activeMs;
+            c.kills += p.kills;
+            c.bossKills += p.bossKills;
+            c.cocoons += p.cocoons;
+            c.slayerXp += p.slayerXp;
+            c.catches += p.catches;
+            c.doubleHooks += p.doubleHooks;
+            c.gifts += p.gifts;
+            c.whispers += p.whispers;
+        }
+        if (activeSkill == null) activeSkill = previous.active;
+        previous = new Saved();
+        cachedLines = null;
+        save();
+        return true;
     }
 
     private static Session session(String skill) {
@@ -220,6 +290,8 @@ public class SkillTracker {
 
     public static void tick() {
         if (++tickCounter % 20 != 0) return;
+        if (previous == null) previous = loadSaved();
+        if (tickCounter % 600 == 0 && !sessions.isEmpty()) save();
         if (tickCounter % 40 == 0) readTabList();
         readKillCounter();
     }
@@ -267,7 +339,8 @@ public class SkillTracker {
                 continue;
             }
             Matcher pct = TAB_PERCENT.matcher(line);
-            if (pct.find() && isSkill(pct.group(1))) {
+            if (!pct.find()) pct = TAB_AMOUNT.matcher(line);
+            if (pct.find(0) && isSkill(pct.group(1))) {
                 levels.put(pct.group(1), Integer.parseInt(pct.group(2)));
                 continue;
             }
@@ -316,7 +389,7 @@ public class SkillTracker {
     public static void onActionBar(String raw) {
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         if (!cfg.skillTracker && !cfg.skillOverflow && !cfg.petOverlay && !cfg.flareMode
-                && !cfg.allSkillsDisplay && !cfg.skillGoals && !cfg.petLevelTracker) return;
+                && !cfg.allSkillsDisplay && !cfg.skillGoals) return;
         Matcher m = GAIN.matcher(strip(raw));
         if (!m.find()) return;
         String skill = m.group(2);
@@ -394,7 +467,7 @@ public class SkillTracker {
     }
 
     // "TROPHY FISH! You caught a Lavahorse GOLD! (2x)" and the frog variant "TROPHY FROG! ..."
-    private static final Pattern TROPHY_FISH = Pattern.compile("TROPHY \\w+! You caught an? .+");
+    private static final Pattern TROPHY_FISH = Pattern.compile("TROPHY \\w+! You caught .+");
     // plain loot, the line every pull gets: "GOOD CATCH! You caught Raw Cod x22!"
     private static final Pattern PLAIN_CATCH = Pattern.compile("[A-Z]+ CATCH! You(?:'ve)? (?:caught|found) .+");
 
@@ -456,7 +529,7 @@ public class SkillTracker {
             return;
         }
         String catchLine = text.trim();
-        boolean trophy = TROPHY_FISH.matcher(catchLine).matches();
+        boolean trophy = TROPHY_FISH.matcher(catchLine).find();
         // the creature list holds the exact sentences, so it decides before the generic shape
         boolean creature = !trophy && SeaCreatures.isCatch(catchLine);
         if (creature) lastCreatureAt = System.currentTimeMillis();
@@ -604,31 +677,32 @@ public class SkillTracker {
 
         List<String> out = new ArrayList<>();
         out.add(color(skill) + "§l" + skill);
-        out.add(metric("XP", "§b", s.xpGained, h, warm));
+        if (on("XP/h")) out.add(metric("XP", "§b", s.xpGained, h, warm));
 
         long total = totalXp(skill);
         if (total > 0) {
             SkillXp.Level lvl = SkillXp.calculate(total, cap(skill));
             double pct = lvl.needed() > 0 ? 100.0 * lvl.current() / lvl.needed() : 0;
             String over = lvl.overflowTotal() > 0 ? " §6✦" : "";
-            out.add("§7Level: §e" + lvl.level() + over + " §8(" + String.format("%.1f", pct) + "%)");
+            if (on("Level")) out.add("§7Level: §e" + lvl.level() + over + " §8(" + String.format(java.util.Locale.ROOT, "%.1f", pct) + "%)");
             double xph = warm ? s.xpGained / h : 0;
-            if (TeslaMapsConfig.get().skillTrackerPauseCustom && lvl.overflowTotal() > 0 && caps.containsKey(skill)
+            if (!on("Next")) {
+            } else if (TeslaMapsConfig.get().skillTrackerPauseCustom && lvl.overflowTotal() > 0 && caps.containsKey(skill)
                     && cap(skill) < raisedCap(skill)) {
                 out.add("§7Next: §cIncrease level cap!");
             } else if (xph > 0 && lvl.needed() > lvl.current()) {
                 out.add("§7Next: §a" + fmtEta((lvl.needed() - lvl.current()) / xph));
             }
             String goal = SkillGoals.line(skill, total, xph);
-            if (goal != null) out.add(goal);
-        } else if (levels.containsKey(skill)) {
+            if (goal != null && on("Goal")) out.add(goal);
+        } else if (levels.containsKey(skill) && on("Level")) {
             out.add("§7Level: §e" + levels.get(skill) + " §8(open /skills)");
         }
 
         switch (skill) {
             case "Combat" -> {
-                if (s.kills > 0) out.add(metric("Kills", "§e", s.kills, h, warm));
-                if (s.bossKills > 1) out.add(metric("Bosses", "§e", s.bossKills, h, warm));
+                if (s.kills > 0 && on("Kills/h")) out.add(metric("Kills", "§e", s.kills, h, warm));
+                if (s.bossKills > 1 && on("Bosses/h")) out.add(metric("Bosses", "§e", s.bossKills, h, warm));
                 if (TeslaMapsConfig.get().skillTrackerSlayerStats && s.bossKills > 0) {
                     long kill = com.teslamaps.slayer.SlayerHUD.avgKillMs();
                     long spawn = com.teslamaps.slayer.SlayerHUD.avgSpawnMs();
@@ -638,22 +712,31 @@ public class SkillTracker {
                     }
                     if (s.slayerXp > 0) out.add(metric("Slayer XP", "§d", s.slayerXp, h, warm));
                 }
-                if (s.cocoons > 1) {
+                if (s.cocoons > 1 && on("Cocoon")) {
                     out.add("§7Cocoon: §a" + s.cocoons + "§8/§e" + s.bossKills
                             + " §8(" + Math.round(100.0 * s.cocoons / Math.max(1, s.bossKills)) + "%)");
                 }
             }
             case "Fishing" -> {
-                out.add(metric(catchLabel(), "§e", s.catches, h, warm));
-                String chance = s.catches > 0 ? String.format("%.1f%%", 100.0 * s.doubleHooks / s.catches) : "…";
-                out.add("§7Double Hook: §e" + chance + " §8(" + s.doubleHooks + ")");
+                if (on("Catches/h")) out.add(metric(catchLabel(), "§e", s.catches, h, warm));
+                String chance = s.catches > 0 ? String.format(java.util.Locale.ROOT, "%.1f%%", 100.0 * s.doubleHooks / s.catches) : "…";
+                if (on("Double Hook")) out.add("§7Double Hook: §e" + chance + " §8(" + s.doubleHooks + ")");
             }
             case "Foraging" -> {
-                out.add(metric("Gifts", "§e", s.gifts, h, warm));
-                out.add(metric("Whispers", "§e", s.whispers, h, warm));
+                if (on("Gifts/h")) out.add(metric("Gifts", "§e", s.gifts, h, warm));
+                if (on("Whispers/h")) out.add(metric("Whispers", "§e", s.whispers, h, warm));
             }
             default -> { }
         }
+
+        String combo = M4MapMode.comboLine();
+        if (combo != null && on("Combo")) out.add(combo);
+        String nextRun = M4MapMode.nextRunLine();
+        if (nextRun != null && on("Next Run")) out.add(nextRun);
+        String gyro = M4MapMode.gyroLine();
+        if (gyro != null && on("Gyro")) out.add(gyro);
+        String explosive = M4MapMode.explosiveLine();
+        if (explosive != null && on("Explosive Shot")) out.add(explosive);
 
         // uptime always, the controls only where they can be clicked
         String uptime = "§7Session: §f" + fmtDuration(s.liveActiveMs()) + (paused ? " §6❚❚" : "")
@@ -664,6 +747,17 @@ public class SkillTracker {
         }
         out.add(uptime);
         return out.toArray(new String[0]);
+    }
+
+    public static final String[] LINES = {"XP/h", "Level", "Next", "Goal", "Kills/h", "Bosses/h", "Cocoon",
+            "Catches/h", "Double Hook", "Gifts/h", "Whispers/h", "Combo", "Next Run", "Gyro", "Explosive Shot"};
+
+    private static boolean on(String line) {
+        return !TeslaMapsConfig.get().skillTrackerHiddenLines.contains(line);
+    }
+
+    public static void invalidate() {
+        cachedLines = null;
     }
 
     private static int raisedCap(String skill) {
@@ -727,7 +821,7 @@ public class SkillTracker {
     private static int boxWidth(net.minecraft.client.gui.Font font, String[] ls) {
         if (ls == widthCacheFor) return widthCache;
         int w = 0;
-        for (String l : ls) w = Math.max(w, font.width(l));
+        for (String l : ls) w = Math.max(w, font.width(body(l)) + (icon(l) != null ? ICON_W : 0));
         widthCacheFor = ls;
         return widthCache = w + 8;
     }
@@ -742,7 +836,7 @@ public class SkillTracker {
         if (ls == seqCacheFor) return seqCache;
         net.minecraft.util.FormattedCharSequence[] out = new net.minecraft.util.FormattedCharSequence[ls.length];
         for (int i = 0; i < ls.length; i++) {
-            out[i] = Component.literal(ls[i]).getVisualOrderText();
+            out[i] = Component.literal(body(ls[i])).getVisualOrderText();
         }
         seqCacheFor = ls;
         return seqCache = out;
@@ -756,8 +850,32 @@ public class SkillTracker {
         pose.translate(x, y);
         pose.scale(scale, scale);
         com.teslamaps.render.gui.TeslaGui.backdropRect(ctx, -4, -4, w + 8, ls.length * 10 + 4);
-        for (int i = 0; i < seq.length; i++) ctx.text(mc.font, seq[i], 0, i * 10, 0xFFFFFFFF);
+        for (int i = 0; i < seq.length; i++) {
+            ItemStack ic = icon(ls[i]);
+            if (ic != null) {
+                pose.pushMatrix();
+                pose.translate(0, i * 10 - 0.5f);
+                pose.scale(0.5f, 0.5f);
+                ctx.item(ic, 0, 0);
+                pose.popMatrix();
+            }
+            ctx.text(mc.font, seq[i], ic != null ? ICON_W : 0, i * 10, 0xFFFFFFFF);
+        }
         pose.popMatrix();
+    }
+
+    private static final int ICON_W = 10;
+    private static final ItemStack GYRO_ICON = new ItemStack(net.minecraft.world.item.Items.BLAZE_ROD);
+    private static final ItemStack TNT_ICON = new ItemStack(net.minecraft.world.item.Items.TNT);
+
+    private static ItemStack icon(String l) {
+        if (l.isEmpty()) return null;
+        char c = l.charAt(0);
+        return c == M4MapMode.ICON_GYRO ? GYRO_ICON : c == M4MapMode.ICON_TNT ? TNT_ICON : null;
+    }
+
+    private static String body(String l) {
+        return icon(l) != null ? l.substring(1) : l;
     }
 
     public static int[] previewSize(net.minecraft.client.gui.Font font) {
@@ -772,10 +890,7 @@ public class SkillTracker {
     }
 
     private static String fmt(double v) {
-        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (v >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.format("%.0f", v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static long parseAmount(String raw) {

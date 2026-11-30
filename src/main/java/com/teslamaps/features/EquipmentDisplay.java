@@ -66,11 +66,11 @@ public final class EquipmentDisplay {
                 .hud("equipmenthud", EquipmentDisplay::renderHud)
                 .config("Inventory", b -> {
                     b.toggle("Equipment In Inventory", () -> cfg().equipmentDisplay, v -> cfg().equipmentDisplay = v)
-                            .desc("Necklace, cloak, belt and gloves next to the inventory. Open /equipment once to fill it; click a slot to open it.");
+                            .desc("Equipment slots next to the inventory");
                     b.dropdown("  Side", new String[]{"Left", "Right"},
                             () -> cfg().equipmentDisplayPos, v -> cfg().equipmentDisplayPos = v);
                     b.toggle("Equipment HUD", () -> cfg().equipmentHud, v -> cfg().equipmentHud = v)
-                            .desc("The same four slots as a movable HUD (/tmap gui). Open /equipment once to fill it.");
+                            .desc("The same four slots as a movable HUD");
                     b.toggle("  Vertical", () -> cfg().equipmentHudVertical, v -> cfg().equipmentHudVertical = v);
                 });
         SbProfile.onChange(() -> loaded = false);

@@ -18,7 +18,7 @@ public final class MageBeam {
 
     private static final class Beam {
         final List<Vec3> points = new ArrayList<>();
-        int lastTick;
+        long lastTick;
         int born;
         Vec3 near, far;
     }
@@ -39,7 +39,7 @@ public final class MageBeam {
                     TeslaMapsConfig c = cfg();
                     b.label("Mage Beam");
                     b.toggle("Custom Mage Beam", () -> c.mageBeam, v -> c.mageBeam = v)
-                            .desc("Draws the mage beam as one clean line instead of firework particles (dungeons).");
+                            .desc("Mage beam as one clean line instead of particles");
                     b.color("  Beam Color", () -> c.mageBeamColor, v -> c.mageBeamColor = v);
                     b.slider("  Duration (ticks)", 1f, 100f, () -> (float) c.mageBeamDuration, v -> c.mageBeamDuration = Math.round(v), 0);
                     b.slider("  Line Width", 1f, 10f, () -> c.mageBeamWidth, v -> c.mageBeamWidth = v, 1);
@@ -56,13 +56,13 @@ public final class MageBeam {
                 || !DungeonManager.isInDungeon()) return false;
         Vec3 pt = new Vec3(p.x(), p.y(), p.z());
         Beam recent = beams.isEmpty() ? null : beams.get(beams.size() - 1);
-        if (recent != null && tick - recent.lastTick < 1 && inDirection(recent.points, pt)) {
+        long now = com.teslamaps.utils.ServerTickTimer.now();
+        if (recent != null && recent.lastTick == now && inDirection(recent.points, pt)) {
             recent.points.add(pt);
-            recent.lastTick = tick;
         } else {
             Beam b = new Beam();
             b.points.add(pt);
-            b.lastTick = tick;
+            b.lastTick = now;
             b.born = tick;
             beams.add(b);
         }

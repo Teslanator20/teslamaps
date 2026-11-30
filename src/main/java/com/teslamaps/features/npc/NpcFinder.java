@@ -37,8 +37,19 @@ public class NpcFinder {
         return !targets.isEmpty();
     }
 
+    private static String canon(String s) {
+        String l = s.trim().toLowerCase();
+        if (l.equals("moonglade marsh")) return "galatea";
+        if (l.equals("glacite tunnels")) return "dwarven mines";
+        return l;
+    }
+
+    private static boolean sameIsland(String area, String island) {
+        return canon(area).equals(canon(island));
+    }
+
     public static boolean isOnTargetIsland(NpcData npc) {
-        return SkyblockUtils.getArea().equalsIgnoreCase(npc.island());
+        return sameIsland(SkyblockUtils.getArea(), npc.island());
     }
 
     public static void render(PoseStack matrices, Vec3 cameraPos) {
@@ -50,12 +61,12 @@ public class NpcFinder {
         String area = SkyblockUtils.getArea();
         if (!area.isEmpty() && !area.equals(lastArea)) {
             lastArea = area;
-            if (!area.equalsIgnoreCase(island)) {
+            if (!sameIsland(area, island)) {
                 targets.clear();
                 return;
             }
         }
-        if (!area.isEmpty() && !area.equalsIgnoreCase(island)) return;
+        if (!area.isEmpty() && !sameIsland(area, island)) return;
 
         NpcData closest = null;
         double closestDist = Double.MAX_VALUE;

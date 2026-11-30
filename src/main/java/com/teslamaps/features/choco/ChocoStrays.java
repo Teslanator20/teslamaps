@@ -113,19 +113,19 @@ public final class ChocoStrays {
                     TeslaMapsConfig c = cfg();
                     b.label("Stray Rabbits");
                     b.toggle("Stray Rabbit Warning", () -> c.cfStrayWarning, v -> c.cfStrayWarning = v)
-                            .desc("Highlights CLICK ME! and Golden strays in the factory. Rarity is learned from Hoppity's Collection and caught strays, unknown ones only count for 'All'.");
+                            .desc("Highlights CLICK ME! and Golden strays in the factory by rarity");
                     b.dropdown("  Warn From", LEVELS, () -> c.cfStrayLevel, v -> c.cfStrayLevel = v);
                     b.toggle("  Repeating Ding", () -> c.cfStraySound, v -> c.cfStraySound = v);
                     b.toggle("  Screen Flash", () -> c.cfStrayFlash, v -> c.cfStrayFlash = v);
                     b.dropdown("    Flash From", LEVELS, () -> c.cfStrayFlashLevel, v -> c.cfStrayFlashLevel = v);
                     b.toggle("  Block Closing While A Stray Is Up", () -> c.cfStrayBlockClose, v -> c.cfStrayBlockClose = v)
-                            .desc("Esc, the inventory key and the Close button do nothing while a stray waits. Hold Shift to close anyway.");
+                            .desc("Blocks closing the factory while a stray waits, Shift overrides");
                     b.toggle("Stray Rabbit Timer", () -> c.cfStrayTimer, v -> c.cfStrayTimer = v)
-                            .desc("30 s countdown in the factory after you found an egg, restarts when you close the menu. Position in /tmap gui");
+                            .desc("30 s countdown in the factory after you found an egg");
                     b.slider("  Ding Below (s)", 0, 15, () -> (float) c.cfStrayTimerDing, v -> c.cfStrayTimerDing = Math.round(v));
                     b.toggle("  Block Closing While Running", () -> c.cfStrayTimerBlockClose, v -> c.cfStrayTimerBlockClose = v);
                     b.toggle("Stray Rabbit Tracker", () -> c.cfStrayTracker, v -> c.cfStrayTracker = v)
-                            .desc("Caught strays per rarity and their chocolate, this session and in total. Shown in the factory, position in /tmap gui");
+                            .desc("Caught strays and chocolate per rarity, session and total");
                     b.button("  Reset Stray Tracker", () -> {
                         ChocoData.State s = ChocoData.state();
                         s.strays.clear();

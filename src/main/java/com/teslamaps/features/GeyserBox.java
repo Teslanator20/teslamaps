@@ -34,7 +34,7 @@ public final class GeyserBox {
                     TeslaMapsConfig c = cfg();
                     b.label("Geyser");
                     b.toggle("Volcano Geyser Box", () -> c.geyserBox, v -> c.geyserBox = v)
-                            .desc("Blazing Volcano: flat 4x4 box over the active geyser at Y 118, where the bobber has to land for trophy fish")
+                            .desc("Blazing Volcano: 4x4 box where the bobber must land")
                             .tags("geyser", "trophy", "volcano", "crimson", "fishing");
                     b.color("  Color", () -> c.colorGeyserBox, v -> c.colorGeyserBox = v);
                     b.toggle("  Only With Lava Rod", () -> c.geyserBoxLavaRod, v -> c.geyserBoxLavaRod = v);

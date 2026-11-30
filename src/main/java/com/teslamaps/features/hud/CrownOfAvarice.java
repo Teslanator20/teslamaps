@@ -51,7 +51,7 @@ public final class CrownOfAvarice {
                     TeslaMapsConfig c = cfg();
                     b.label("Crown of Avarice");
                     b.toggle("Crown of Avarice Counter", () -> c.crownOfAvarice, v -> c.crownOfAvarice = v)
-                            .desc("While wearing the Crown: coins in it, coins per hour, time to 1B and the session. Position in /tmap gui.");
+                            .desc("Crown coins, coins per hour and time to 1B");
                     b.toggle("  Short Numbers", () -> c.crownOfAvariceShort, v -> c.crownOfAvariceShort = v);
                     b.toggle("  Reset On World Change", () -> c.crownOfAvariceResetOnWorld, v -> c.crownOfAvariceResetOnWorld = v);
                     b.slider("  AFK Pause (s)", 30, 600, () -> (float) c.crownOfAvariceAfk, v -> c.crownOfAvariceAfk = Math.round(v), 0);

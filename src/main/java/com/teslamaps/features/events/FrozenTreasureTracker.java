@@ -70,12 +70,11 @@ public final class FrozenTreasureTracker {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Frozen Treasure Tracker", () -> c.frozenTreasureTracker, v -> c.frozenTreasureTracker = v)
-                            .desc("Counts Frozen Treasure finds (gifts, ice, baits, Glacial Fragments ...) with total ice, ice/hr "
-                                    + "and Compact procs. Move it in /tmap gui.")
+                            .desc("Frozen Treasure finds with total ice and ice/hr")
                             .tags("frozen", "treasure", "jerry", "winter", "ice", "glacial");
                     b.toggle("  Only In Glacial Cave", () -> c.frozenTreasureOnlyCave, v -> c.frozenTreasureOnlyCave = v);
                     b.toggle("  Show As Drops", () -> c.frozenTreasureAsDrops, v -> c.frozenTreasureAsDrops = v)
-                            .desc("Multiply each treasure by its drop amount (32 Packed Ice per find, ...).");
+                            .desc("Counts each treasure as its drop amount");
                     b.toggle("  Hide Chat Messages", () -> c.frozenTreasureHideChat, v -> c.frozenTreasureHideChat = v);
                     b.lineOrder("  Lines", ID);
                     b.buttonRow(new String[]{"Reset Session", "Reset Total", "Session / Total"},

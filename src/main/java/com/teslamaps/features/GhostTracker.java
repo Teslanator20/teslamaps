@@ -23,7 +23,7 @@ import java.util.regex.Pattern;
 
 public final class GhostTracker {
 
-    private static final Pattern DROP = Pattern.compile("^RARE DROP! (?<item>.+?) \\(\\+(?<mf>[\\d,]+)%? ✯ Magic Find\\)");
+    private static final Pattern DROP = Pattern.compile("^RARE DROP! (?<item>.+?) \\(\\+(?<mf>[\\d,]+)%? ?[✯\\uE01A]? ?Magic Find\\)");
     private static final Pattern COMBO_END = Pattern.compile("^Your Kill Combo has expired! You reached a (?<kill>[\\d,.]+) Kill Combo!");
     private static final String BAG_OF_CASH = "The ghost's death materialized 1,000,000 coins from the mists!";
     private static final Pattern BESTIARY = Pattern.compile("^\\s*Ghost (?:\\d+|[XVI]+): (?<kills>[\\d,.]+)/[\\d,.]+");
@@ -64,11 +64,10 @@ public final class GhostTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Ghosts");
                     b.toggle("Ghost Profit Tracker", () -> c.ghostTracker, v -> c.ghostTracker = v)
-                            .desc("The Mist: Sorrow / Plasma / Volta / Ghostly Boots drops, coins, Bag of Cash, kills from the "
-                                    + "Bestiary tab widget, ghosts since Sorrow, max kill combo, combat XP and average Magic Find. Move it in /tmap gui.")
+                            .desc("The Mist: ghost drops, profit, kills and combo (/tmap gui)")
                             .tags("ghost", "mist", "sorrow", "plasma", "volta", "tracker", "profit");
                     b.toggle("  Bestiary Widget Warning", () -> c.ghostTrackerWidgetWarn, v -> c.ghostTrackerWidgetWarn = v)
-                            .desc("Chat hint (once a minute) when the Bestiary tab widget with Ghost is missing.");
+                            .desc("Chat hint when the Bestiary tab widget is missing");
                     b.priceSource("  Price Source", () -> c.ghostTrackerPriceSource, v -> c.ghostTrackerPriceSource = v);
                     b.trackerButtons(tracker);
                     b.button("  Reset Ghost Stats", () -> {

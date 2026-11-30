@@ -41,7 +41,7 @@ public final class BpsDisplay {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Blocks Per Second HUD", () -> c.bpsDisplay, v -> c.bpsDisplay = v)
-                            .desc("Movable \"BPS\" counter for every block you break, anywhere: mining, foraging, farming. Resets after 1 s without a break. Position in /tmap gui.")
+                            .desc("Blocks you break per second, anywhere")
                             .tags("bps", "blocks per second", "speed", "mining", "foraging", "farming");
                 });
     }

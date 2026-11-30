@@ -149,19 +149,19 @@ public final class DungeonSplits {
                 .config("ADM Splits", b -> {
                     b.label("Sub Splits");
                     b.toggle("Sub Splits", () -> cfg().admSubSplits, v -> cfg().admSubSplits = v)
-                            .desc("The blood rush sub splits, room by room; Storm's: his steps with the lightning, every pad read and how late each crush came; and Goldor's: each leap into the core after S4 and Goldor starting to move. HUDs in /tmap gui.");
+                            .desc("Blood rush, Storm and Goldor sub split HUDs");
                     b.dropdown("Blood Rush Detail", new String[]{"Compact", "Detailed", "Debug"}, () -> cfg().admBrDetail, v -> cfg().admBrDetail = v)
-                            .desc("How much the Blood Rush sub-split HUD shows. Debug adds every extra moment known about it.");
+                            .desc("How much the Blood Rush sub split shows");
                     b.dropdown("Storm Detail", new String[]{"Compact", "Detailed"}, () -> cfg().admStormDetail, v -> cfg().admStormDetail = v)
-                            .desc("Compact: the steps on one line. Detailed: a line per step, with what happened in it under each.");
-                    b.toggle("Show Crush Info", () -> cfg().admStormCrushInfo, v -> cfg().admStormCrushInfo = v).cheat()
-                            .desc("Storm's crush hitbox (through walls): from his lightning on, at every 20-tick crush check with him within 5 blocks of a pillar, where the check had him - green if inside that pillar's crush zone, red if not, and by how much - and each check in the Storm sub split.");
+                            .desc("Compact: one line. Detailed: a line per step");
+                    b.toggle("Show Crush Info", () -> cfg().admStormCrushInfo, v -> cfg().admStormCrushInfo = v).legit()
+                            .desc("Storm crush checks: green inside the pillar zone, red outside");
                     b.slider("Hitbox Seconds", 1, 10, () -> (float) cfg().admStormHitboxSeconds, v -> cfg().admStormHitboxSeconds = Math.round(v), 0)
-                            .desc("How long each check's hitbox stays up.");
+                            .desc("How long each check's hitbox stays up");
                     b.color("Inside Color", () -> cfg().admStormInsideColor, v -> cfg().admStormInsideColor = v)
-                            .desc("Hitbox colour when the check had him inside the zone.");
+                            .desc("Hitbox colour when the check had him inside the zone");
                     b.color("Outside Color", () -> cfg().admStormOutsideColor, v -> cfg().admStormOutsideColor = v)
-                            .desc("Hitbox colour when the check had him outside it.");
+                            .desc("Hitbox colour when the check had him outside it");
                 });
     }
 

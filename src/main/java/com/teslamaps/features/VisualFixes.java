@@ -13,7 +13,7 @@ public final class VisualFixes {
                 .config("Hide", b -> {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.toggle("Remove Server Glow", () -> c.removeGlowEffect, v -> c.removeGlowEffect = v)
-                            .desc("Removes the glowing effect the server puts on entities. TeslaMaps' own glow (ESP, Mob Visuals) stays.");
+                            .desc("Removes the glow the server puts on entities");
                 });
     }
 }

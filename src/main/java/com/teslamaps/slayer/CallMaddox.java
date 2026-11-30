@@ -18,7 +18,7 @@ public final class CallMaddox {
         Feature.of("CallMaddox").section("Combat").config("Combat", b -> {
             TeslaMapsConfig c = b.config();
             b.toggle("Call Maddox After Fail", () -> c.callMaddoxOnFail, v -> c.callMaddoxOnFail = v)
-                    .desc("After a failed slayer quest a clickable chat line runs /call slayer. Not in the Rift.")
+                    .desc("Clickable /call slayer after a failed quest, not in the Rift")
                     .tags("maddox", "batphone", "call slayer", "fail");
         });
     }

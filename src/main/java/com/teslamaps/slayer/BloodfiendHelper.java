@@ -60,7 +60,7 @@ public final class BloodfiendHelper {
                     b.toggle("  Line Boss To Killer Spring", () -> cfg().bloodfiendSpringLines, v -> cfg().bloodfiendSpringLines = v)
                             .desc("Line from your boss's head to each Killer Spring tower");
                     b.toggle("Fix Killer Spring Sound Spam", () -> cfg().killerSpringSoundFix, v -> cfg().killerSpringSoundFix = v)
-                            .desc("The Rift: drops duplicate wither spawn sounds in the same tick, so the Killer Spring does not choke every other sound");
+                            .desc("Drops duplicate wither spawn sounds, Rift Killer Spring");
                 });
     }
 

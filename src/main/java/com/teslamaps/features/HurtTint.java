@@ -24,7 +24,7 @@ public final class HurtTint {
                     TeslaMapsConfig c = cfg();
                     b.label("Hurt Tint");
                     b.toggle("Custom Hurt Tint", () -> c.customHurtTint, v -> c.customHurtTint = v)
-                            .desc("Replaces the red flash of hit entities with your own color. Alpha = strength.");
+                            .desc("Own color for the red hit flash. Alpha = strength");
                     b.color("  Tint Color", () -> c.customHurtTintColor, v -> c.customHurtTintColor = v);
                 });
     }

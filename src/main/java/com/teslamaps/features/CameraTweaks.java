@@ -36,7 +36,7 @@ public final class CameraTweaks {
                             .desc("F5 only switches between first person and third person from behind");
                     b.keybind("  Toggle Key", () -> cfg().noFrontViewKey, v -> cfg().noFrontViewKey = v);
                     b.toggle("Double Sneak Fix", () -> cfg().doubleSneakFix, v -> cfg().doubleSneakFix = v)
-                            .desc("Ignores the server's pose updates for yourself, so sneaking does not flicker");
+                            .desc("Stops the sneak flicker caused by server pose updates");
                     b.toggle("Riding Input Fix", () -> cfg().ridingInputFix, v -> cfg().ridingInputFix = v)
                             .desc("Fixes the mouse delay while riding (MC-206540)");
                     b.toggle("Camera Distance (F5)", () -> cfg().customCameraDistance, v -> cfg().customCameraDistance = v)
@@ -48,7 +48,7 @@ public final class CameraTweaks {
                             .desc("Sneaking keeps the 1.8 height. Not on Galatea / The Park")
                             .cheat();
                     b.toggle("  Camera Only", () -> cfg().oldCrouchCameraOnly, v -> cfg().oldCrouchCameraOnly = v)
-                            .desc("Only the camera sits at the 1.8 sneak height, the hitbox stays vanilla.");
+                            .desc("Only the camera is lowered, the hitbox stays vanilla");
                     b.toggle("No Swim / Crawl Camera", () -> cfg().noSwimPose, v -> cfg().noSwimPose = v)
                             .desc("Keeps the standing eye height while swimming or crawling");
                 });

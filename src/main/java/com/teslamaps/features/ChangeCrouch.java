@@ -23,7 +23,7 @@ public final class ChangeCrouch {
                     TeslaMapsConfig c = cfg();
                     b.label("Crouch");
                     b.toggle("Crouch Camera Tweaks", () -> c.changeCrouch, v -> c.changeCrouch = v)
-                            .desc("Visual only: camera changes while sneaking.");
+                            .desc("Visual only: camera changes while sneaking");
                     b.toggle("  Instant Crouch", () -> c.instantCrouch, v -> c.instantCrouch = v)
                             .desc("No camera animation when you start or stop sneaking");
                 });

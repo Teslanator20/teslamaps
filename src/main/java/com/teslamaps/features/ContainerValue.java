@@ -59,7 +59,7 @@ public class ContainerValue {
         Feature.of("ContainerValue")
                 .when(() -> TeslaMapsConfig.get().containerValue)
                 .tick(ContainerValue::tick);
-        HudEditElement.of("containerValue", "Container Value").section("Tooltips & Value")
+        HudEditElement.of("containerValue", "Container Value")
                 .enabled(() -> TeslaMapsConfig.get().containerValue && TeslaMapsConfig.get().containerValueFreePos)
                 .size(() -> previewWidth(), () -> SAMPLE.length * LINE)
                 .scaleRange(0.5f, 2.0f)

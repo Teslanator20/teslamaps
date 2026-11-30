@@ -38,7 +38,7 @@ public final class FishedItemNames {
                     TeslaMapsConfig c = cfg();
                     b.label("Fished Items");
                     b.toggle("Fished Item Names", () -> c.fishedItemNames, v -> c.fishedItemNames = v)
-                            .desc("With a rod in hand, dropped items within 15 blocks show \"+ x64 <name>\" above them")
+                            .desc("Dropped items near you show their name with a rod held")
                             .tags("fishing", "item", "name", "ground", "drop");
                     b.toggle("  Show Bait", () -> c.fishedItemNamesBait, v -> c.fishedItemNamesBait = v);
                 });

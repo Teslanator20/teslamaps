@@ -68,7 +68,7 @@ public final class ClearBreakdown {
                 .config("ADM Map", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Clear Breakdown", () -> c.admClearBreakdown, v -> c.admClearBreakdown = v)
-                            .desc("At the end of a finished run, everyone's rooms (cleared alone - cleared) and secrets; hover for the rooms in order and the secrets room by room. Replaces the Team Stats lines while on.");
+                            .desc("Rooms and secrets per player at run end, replaces Team Stats");
                 });
     }
 

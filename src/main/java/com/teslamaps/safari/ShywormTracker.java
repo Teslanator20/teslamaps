@@ -63,8 +63,8 @@ public final class ShywormTracker {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = cfg();
                     b.label("Shyworm / Litterbug");
-                    b.toggle("Shyworm Tracker", () -> c.safariShywormTimer, v -> c.safariShywormTimer = v).cheat()
-                            .desc("Box where a Shyworm went under with an 8s countdown until it moves again (\"moving soon...\"), and where one was last seen")
+                    b.toggle("Shyworm Tracker", () -> c.safariShywormTimer, v -> c.safariShywormTimer = v).legit()
+                            .desc("Box and 8 s countdown where a Shyworm went under")
                             .tags("shyworm", "litterbug", "hidden", "timer");
                     b.toggle("  Last Seen Markers", () -> c.safariShywormMarkers, v -> c.safariShywormMarkers = v);
                     b.toggle("  Litterbug Too", () -> c.safariLitterbugTimer, v -> c.safariLitterbugTimer = v)

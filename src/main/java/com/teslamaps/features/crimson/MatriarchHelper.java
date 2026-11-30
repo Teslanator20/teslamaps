@@ -44,15 +44,15 @@ public final class MatriarchHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Matriarch");
                     b.toggle("Heavy Pearl Helper", () -> c.matriarchHelper, v -> c.matriarchHelper = v)
-                            .desc("Belly of the Beast: highlights the Heavy Pearls and draws a line through them")
+                            .desc("Highlights Heavy Pearls with a line through them")
                             .tags("matriarch", "heavy pearl", "pearls", "crimson", "belly");
                     b.color("  Highlight Color", () -> c.colorMatriarchPearl, v -> c.colorMatriarchPearl = v);
                     b.toggle("  Line", () -> c.matriarchLine, v -> c.matriarchLine = v);
                     b.toggle("  Order By Distance", () -> c.matriarchByDistance, v -> c.matriarchByDistance = v)
                             .desc("Off = lowest pearl first");
                     b.toggle("  Daily Reminder", () -> c.matriarchReminder, v -> c.matriarchReminder = v)
-                            .desc("On joining the Crimson Isle: reminder if the pearls were not collected today. "
-                                    + "Marked done after 3 pearls or /tmap crimson matriarchdone");
+                            .desc("Join reminder if pearls not collected today. "
+                                    + "Done after 3 pearls");
                 });
     }
 

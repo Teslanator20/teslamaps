@@ -1,9 +1,9 @@
 package com.teslamaps.features;
 
 import com.teslamaps.config.TeslaMapsConfig;
+import com.teslamaps.features.bazaar.BazaarOrderTracker;
 import com.teslamaps.mixin.HandledScreenAccessor;
 import java.util.IdentityHashMap;
-import java.util.regex.Pattern;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -17,8 +17,6 @@ import net.minecraft.world.item.component.ItemLore;
 public class BazaarOwnOrders {
 
     private static final IdentityHashMap<ItemStack, Boolean> cache = new IdentityHashMap<>();
-
-    private static final Pattern NAME = Pattern.compile("^(BUY|SELL) (.+)$");
 
     public static void render(GuiGraphicsExtractor ctx) {
         TeslaMapsConfig config = TeslaMapsConfig.get();
@@ -71,11 +69,11 @@ public class BazaarOwnOrders {
 
     /** A BUY/SELL order whose "By:" line names someone else. */
     private static boolean isForeignOrder(ItemStack item, String ownName) {
-        if (!NAME.matcher(com.teslamaps.utils.StringUtil.stripTrim(item.getHoverName().getString())).matches()) return false;
+        if (!BazaarOrderTracker.HEADER.matcher(BazaarOrderTracker.clean(item.getHoverName().getString())).matches()) return false;
         ItemLore lore = item.get(DataComponents.LORE);
         if (lore == null) return false;
         for (Component cmp : lore.lines()) {
-            if (com.teslamaps.utils.StringUtil.stripTrim(cmp.getString()).startsWith("By: ")) return !isOwnOrder(item, ownName);
+            if (BazaarOrderTracker.foreignOwner(cmp.getString(), ownName) != null) return !isOwnOrder(item, ownName);
         }
         return false;
     }
@@ -97,12 +95,9 @@ public class BazaarOwnOrders {
         ItemLore lore = item.get(DataComponents.LORE);
         if (lore != null) {
             for (Component cmp : lore.lines()) {
-                String l = com.teslamaps.utils.StringUtil.stripTrim(cmp.getString());
-                if (!l.startsWith("By: ")) continue;
-                String name = l.substring(4).trim();
-                int sp = name.lastIndexOf(' ');
-                if (sp >= 0) name = name.substring(sp + 1); // drop the "[MVP+]" rank prefix
-                if (name.equalsIgnoreCase(ownName) || name.equalsIgnoreCase("You")) own = true;
+                Boolean foreign = BazaarOrderTracker.foreignOwner(cmp.getString(), ownName);
+                if (foreign == null) continue;
+                own = !foreign;
                 break;
             }
         }

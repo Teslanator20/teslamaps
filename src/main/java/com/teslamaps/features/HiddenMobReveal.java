@@ -39,8 +39,8 @@ public final class HiddenMobReveal {
                 .config("ESP", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Hidden Mobs");
-                    b.toggle("Reveal Hidden Mobs", () -> c.revealHiddenMobs, v -> c.revealHiddenMobs = v).cheat()
-                            .desc("Dungeons: invisible mobs render with their real model, so you see pose and facing")
+                    b.toggle("Reveal Hidden Mobs", () -> c.revealHiddenMobs, v -> c.revealHiddenMobs = v).legit()
+                            .desc("Dungeons: invisible mobs show their real model")
                             .tags("invisible", "fel", "dinnerbone", "shadow assassin", "stealthy", "watcher");
                     b.toggle("  Fels", () -> c.revealHiddenFels, v -> c.revealHiddenFels = v);
                     b.toggle("  Shadow Assassins", () -> c.revealHiddenShadowAssassins, v -> c.revealHiddenShadowAssassins = v);

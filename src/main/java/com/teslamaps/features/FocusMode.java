@@ -32,7 +32,7 @@ public final class FocusMode {
                 .config("Tooltips & Value", b -> {
                     b.label("Focus Mode");
                     b.toggle("Focus Mode", () -> cfg().focusMode, v -> cfg().focusMode = v)
-                            .desc("Tooltips show only the item name. Toggle with the key, or keep it always on.");
+                            .desc("Tooltips show only the item name");
                     b.toggle("  Always On", () -> cfg().focusModeAlways, v -> cfg().focusModeAlways = v);
                     b.keybind("  Toggle Key (in menus)", () -> cfg().focusModeKey, v -> cfg().focusModeKey = v);
                     b.toggle("  Skip Menu & Bazaar Items", () -> cfg().focusModeSkipMenus, v -> cfg().focusModeSkipMenus = v);

@@ -50,15 +50,14 @@ public final class TabWidgetsMenuHelper {
                 .config("HUD Widgets", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("/widgets Menu Helper", () -> c.widgetsHelper, v -> c.widgetsHelper = v)
-                            .desc("In Hypixel's Tablist Widgets menu: live preview of the three tab columns next to the chest, "
-                                    + "a red warning when the widgets no longer fit, and a clickable list of the widgets.")
+                            .desc("Tab column preview and widget list in the Tablist Widgets menu")
                             .tags("widget", "tablist", "tab list", "preview");
                     b.toggle("  Widget List", () -> c.widgetsHelperList, v -> c.widgetsHelperList = v)
-                            .desc("Rows left of the chest; a click clicks the real slot. Green = on, red = off.");
+                            .desc("Clickable rows left of the chest, green on, red off");
                 });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             if (!(screen instanceof AbstractContainerScreen<?> cs) || !(cs.getMenu() instanceof ChestMenu)) return;
-            String title = StringUtil.strip(screen.getTitle().getString()).trim().toLowerCase(Locale.ROOT);
+            String title = StringUtil.menuName(StringUtil.strip(screen.getTitle().getString()).trim()).toLowerCase(Locale.ROOT);
             if (!title.startsWith("tablist widgets") && !title.startsWith("widgets on") && !title.startsWith("widgets in")) return;
             boolean top = title.startsWith("tablist widgets");
             builtAt = 0;

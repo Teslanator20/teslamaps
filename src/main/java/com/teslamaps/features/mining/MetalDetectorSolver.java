@@ -79,10 +79,10 @@ public final class MetalDetectorSolver {
                     TeslaMapsConfig c = b.config();
                     b.label("Mines of Divan");
                     b.toggle("Metal Detector Solver", () -> c.metalDetectorSolver, v -> c.metalDetectorSolver = v)
-                            .desc("Narrows the treasure down from the TREASURE distance in the action bar. Stand still for a second at a few spots; possible spots get a waypoint, the last one a yellow Treasure waypoint with a line.")
+                            .desc("Narrows down the Divan treasure spot with waypoints")
                             .tags("metal detector", "divan", "treasure", "crystal hollows", "automaton");
                     b.toggle("  All Tools Alert", () -> c.metalDetectorAllTools, v -> c.metalDetectorAllTools = v)
-                            .desc("ALL TOOLS title once all four Divan tools are in your inventory; the solver stops then");
+                            .desc("Title once all four Divan tools are in your inventory");
                 });
     }
 

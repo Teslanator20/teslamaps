@@ -42,10 +42,10 @@ public final class NucleusOverlay {
                     TeslaMapsConfig c = cfg();
                     b.label("Crystal Nucleus");
                     b.toggle("Nucleus Exit Names", () -> c.nucleusNames, v -> c.nucleusNames = v)
-                            .desc("Big labels at the four Crystal Nucleus exits naming the quarter behind them.")
+                            .desc("Labels at the four Nucleus exits naming the quarter")
                             .tags("crystal hollows", "nucleus", "labels");
                     b.toggle("Nucleus Crystal Barriers", () -> c.nucleusBarriers, v -> c.nucleusBarriers = v)
-                            .desc("Boxes around the five colored crystal barriers in the Nucleus.");
+                            .desc("Boxes around the five colored crystal barriers in the Nucleus");
                     b.toggle("  Filled Boxes", () -> c.nucleusBarriersFilled, v -> c.nucleusBarriersFilled = v);
                 });
     }

@@ -27,8 +27,7 @@ public final class TrophyFishMessages {
                 .config("Fishing", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Trophy Fish Chat Messages", () -> c.trophyFishMessages, v -> c.trophyFishMessages = v)
-                            .desc("Rewrites the TROPHY FISH! line: \"FIRST Bronze Blobfish\" or \"You caught your 12th Bronze Blobfish\". "
-                                    + "Counts come from the Trophy Fish data (Odger menu / Import From API)")
+                            .desc("Trophy catch line shows FIRST or your catch count")
                             .tags("trophy", "fish", "chat", "duplicate", "gold", "diamond");
                     b.toggle("  Show Total Of That Fish", () -> c.trophyFishMsgTotal, v -> c.trophyFishMsgTotal = v);
                     b.toggle("  Hover With All Tiers", () -> c.trophyFishMsgHover, v -> c.trophyFishMsgHover = v);
@@ -103,7 +102,7 @@ public final class TrophyFishMessages {
     }
 
     private static String nameColor(String raw, TrophyFishData.Fish f) {
-        int i = raw.indexOf("caught a");
+        int i = raw.indexOf("caught");
         if (i < 0) return f.color();
         for (int j = i; j < raw.length() - 1; j++) {
             if (raw.charAt(j) != '§') continue;

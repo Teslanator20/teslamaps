@@ -74,7 +74,7 @@ public final class ExcavatorProfitTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Fossil Excavation");
                     b.toggle("Fossil Excavation Profit Tracker", () -> c.excavatorTracker, v -> c.excavatorTracker = v)
-                            .desc("Every Fossil Excavator reward against the Suspicious Scrap spent, with profit per excavation. Shown at the Fossil Research Center (/tmap gui).")
+                            .desc("Excavator rewards vs scrap spent, profit per dig")
                             .tags("fossil", "excavator", "scrap", "profit", "tracker", "glacite");
                     b.toggle("  Profit Chat Message", () -> c.excavatorChat, v -> c.excavatorChat = v)
                             .desc("\"Profit this excavation\" after each dig, hover for the loot");
@@ -84,7 +84,7 @@ public final class ExcavatorProfitTracker {
                     b.priceSource("  Price Source", () -> c.excavatorPriceSource, v -> c.excavatorPriceSource = v);
                     b.trackerButtons(tracker);
                     b.toggle("Glacite Powder Stack Number", () -> c.excavatorPowderStack, v -> c.excavatorPowderStack = v)
-                            .desc("Fossil Excavator menu: the Glacite Powder amount as a short number on the slot");
+                            .desc("Glacite Powder amount as a stack number in the menu");
                 });
     }
 

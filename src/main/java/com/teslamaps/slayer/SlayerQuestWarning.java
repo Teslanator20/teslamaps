@@ -37,8 +37,7 @@ public final class SlayerQuestWarning {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Slayer Quest Warning", () -> c.slayerQuestWarning, v -> c.slayerQuestWarning = v)
-                            .desc("Hitting slayer mobs without an active quest shows \"New Slayer Quest!\", "
-                                    + "the wrong quest for the area \"Wrong Slayer!\". 10 s cooldown.")
+                            .desc("Warns when hitting slayer mobs with no or the wrong quest")
                             .tags("slayer", "quest", "warning", "wrong");
                     b.toggle("  Show Title", () -> c.slayerQuestWarningTitle, v -> c.slayerQuestWarningTitle = v);
                 });
@@ -98,8 +97,8 @@ public final class SlayerQuestWarning {
 
     private static String subArea() {
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            String t = ScoreboardUtils.cleanLine(line);
-            if (t.startsWith("⏣") || t.startsWith("ф")) return t.substring(1).trim();
+            String t = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (t != null) return t;
         }
         return "";
     }

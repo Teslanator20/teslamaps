@@ -57,11 +57,11 @@ public final class SweepOverlay {
                 .config("Foraging", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Sweep Overlay", () -> c.sweepOverlay, v -> c.sweepOverlay = v)
-                            .desc("Marks the logs your Sweep stat fells from the log you look at. Needs the Sweep stat in /tablist")
+                            .desc("Marks the logs your Sweep stat fells. Needs Sweep in the tab list")
                             .tags("sweep", "logs", "throwing axe");
                     b.color("  Color", () -> c.sweepOverlayColor, v -> c.sweepOverlayColor = v);
                     b.toggle("  Thrown Axe Preview", () -> c.sweepOverlayThrown, v -> c.sweepOverlayThrown = v)
-                            .desc("Throwable axes: predicts where the axe lands (50 blocks, with gravity), dimmer color, half the logs");
+                            .desc("Shows where a thrown axe lands and which logs it fells");
                 });
     }
 

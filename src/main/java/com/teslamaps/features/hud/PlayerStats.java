@@ -73,8 +73,7 @@ public final class PlayerStats {
                     TeslaMapsConfig c = cfg();
                     b.label("Player Stats");
                     b.toggle("Player Stat HUDs", () -> c.playerStatHuds, v -> c.playerStatHuds = v)
-                            .desc("HP, mana, defense ... from the action bar as their own HUD elements (/tmap gui). "
-                                    + "Pair with the Action Bar Filter to remove them from the action bar.");
+                            .desc("HP, mana and defense as their own HUD elements");
                     b.toggle("  Icons", () -> c.statHudIcons, v -> c.statHudIcons = v);
                     b.toggle("  Health", () -> c.statHealth, v -> c.statHealth = v);
                     b.toggle("  Mana", () -> c.statMana, v -> c.statMana = v);
@@ -92,7 +91,7 @@ public final class PlayerStats {
                     b.slider("  Bar Width", 40f, 200f, () -> (float) c.statBarWidth, v -> c.statBarWidth = Math.round(v), 0);
                     b.button("  Status Bars Editor (/tmap bars)",
                             () -> Minecraft.getInstance().gui.setScreen(new com.teslamaps.screen.StatusBarsScreen(Minecraft.getInstance().gui.screen())))
-                            .desc("Drag bars to move, drag the right edge for width, right-click for color, text, direction, max/overflow and on/off.");
+                            .desc("Drag bars to move, resize and restyle them");
                 });
         HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, original ->
                 (ctx, delta) -> { if (!hideHearts() || com.teslamaps.features.GlobalRender.off()) original.extractRenderState(ctx, delta); });

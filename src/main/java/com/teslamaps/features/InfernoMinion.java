@@ -64,9 +64,9 @@ public final class InfernoMinion {
                 .config("Inventory", b -> {
                     b.label("Inferno Minion");
                     b.toggle("Inferno Fuel Blocker", () -> cfg().infernoFuelBlocker, v -> cfg().infernoFuelBlocker = v)
-                            .desc("Blocks taking out Inferno fuel and picking up the minion while fuel is in it. Hold Ctrl to bypass");
+                            .desc("Blocks removing fuel or the minion while fuel is in. Ctrl bypasses");
                     b.toggle("Inferno Minion Profit Tracker", () -> cfg().infernoProfitTracker, v -> cfg().infernoProfitTracker = v)
-                            .desc("Counts collected items minus fuel and eyedrops. Shown in the minion menu (/tmap gui)");
+                            .desc("Collected items minus fuel and eyedrops (/tmap gui)");
                     b.toggle("  Show After Collecting", () -> cfg().infernoTrackerAfterCollect, v -> cfg().infernoTrackerAfterCollect = v)
                             .desc("Keeps the tracker up for 10s after closing the minion");
                     b.priceSource("  Price Source", () -> cfg().infernoTrackerPriceSource, v -> cfg().infernoTrackerPriceSource = v);

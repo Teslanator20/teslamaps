@@ -33,7 +33,7 @@ public final class KuudraKeys {
     private KuudraKeys() {}
 
     public static void register() {
-        Feature.of("KuudraKeys").when(() -> TeslaMapsConfig.get().croesusProfitOverlay).tick(KuudraKeys::tick);
+        Feature.of("KuudraKeys").when(() -> TeslaMapsConfig.get().croesusProfitOverlay || TeslaMapsConfig.get().kuudraChestValue).tick(KuudraKeys::tick);
     }
 
     /** Index into NAMES for the key a lore line names, -1 if none. */

@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.teslamaps.api.DungeonData;
 import com.teslamaps.api.HypixelApi;
 import com.teslamaps.features.EstimatedValue;
+import com.teslamaps.features.PetValue;
 import com.teslamaps.features.croesus.PriceManager;
 import com.teslamaps.profileviewer.data.InventoryDecoder;
 import com.teslamaps.profileviewer.data.PetData;
@@ -201,6 +202,10 @@ public class NetworthPage extends ProfileViewerPage {
         for (Source source : sources) {
             InventoryDecoder.Slot slot = source.slot();
             double each = EstimatedValue.compute(ItemGrid.stackFor(slot));
+            if (each <= 0 && "PET".equals(slot.skyblockId) && slot.extraAttributes != null) {
+                PetValue.Pet pet = PetValue.parse(slot.extraAttributes.getStringOr("petInfo", ""));
+                if (pet != null) each = PetValue.total(pet, InventoriesPage::unitPrice);
+            }
             if (each <= 0) each = InventoriesPage.unitPrice(slot.skyblockId);
             if (each <= 0) continue;
             String name = slot.name != null ? slot.name : slot.skyblockId;
@@ -208,9 +213,7 @@ public class NetworthPage extends ProfileViewerPage {
         }
 
         for (PetData pet : profile.getPets()) {
-            Double bin = PriceManager.lowestBinOrNull(pet.getType() + ";" + pet.getRarityOrdinal());
-            double value = bin == null ? 0 : bin;
-            if (pet.getHeldItem() != null) value += InventoriesPage.unitPrice(pet.getHeldItem());
+            double value = PetValue.total(PetValue.of(pet), InventoriesPage::unitPrice);
             if (value <= 0) continue;
             String name = pet.getRarityCode() + "[Lvl " + pet.getLevel() + "] " + pet.getDisplayName();
             all.add(new Valued("Pets", null, name, 1, value));

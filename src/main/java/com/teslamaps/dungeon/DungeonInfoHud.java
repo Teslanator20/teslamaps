@@ -50,7 +50,7 @@ public final class DungeonInfoHud {
                 .config(SECTION, b -> {
                     b.label("Dungeon Info HUD");
                     b.toggle("Dungeon Info HUD", () -> cfg().dungeonInfoHud, v -> cfg().dungeonInfoHud = v)
-                            .desc("Teammates with class, ult cooldown and revives, downed player and active blessings from tab");
+                            .desc("Teammate class, ult cooldown, revives and blessings");
                     b.toggle("  Teammates", () -> cfg().dungeonInfoPlayers, v -> cfg().dungeonInfoPlayers = v);
                     b.toggle("  Downed", () -> cfg().dungeonInfoDowned, v -> cfg().dungeonInfoDowned = v);
                     b.toggle("  Blessings", () -> cfg().dungeonInfoBlessings, v -> cfg().dungeonInfoBlessings = v);

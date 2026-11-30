@@ -411,8 +411,8 @@ public class WorldScanner {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            if (line == null || line.indexOf('⏣') < 0) continue;
-            String clean = StringUtil.stripTrim(line).replace("⏣", "").trim();
+            String clean = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (clean == null) continue;
             if (clean.isEmpty()) continue;
             for (Structure s : Structure.values()) {
                 if (s.area != null && s.area.equalsIgnoreCase(clean)) {

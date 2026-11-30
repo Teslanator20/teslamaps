@@ -19,7 +19,7 @@ public final class ColorParticleFix {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Particles");
                     b.toggle("Fix Colored Particles", () -> c.colorParticleFix, v -> c.colorParticleFix = v)
-                            .desc("Hypixel sends 1.8-style colored particles (color in the offset); this restores their real color, e.g. slayer spawn particles.");
+                            .desc("Restores the real color of Hypixel's colored particles");
                 });
     }
 
@@ -28,7 +28,8 @@ public final class ColorParticleFix {
         if (!(opt instanceof ColorParticleOption c)) return opt;
         TeslaMapsConfig cfg = TeslaMapsConfig.get();
         if (!cfg.colorParticleFix || !cfg.section("Render") || !SkyblockUtils.isInSkyblock()) return opt;
-        int color = ARGB.colorFromFloat(c.getAlpha(), clamp(1 - p.xDist()), clamp(1 - p.zDist()), clamp(1 - p.yDist()));
+        if (p.xDist() == 0.1f || p.yDist() == 0.1f || p.zDist() == 0.1f) return opt;
+        int color = ARGB.colorFromFloat(c.getAlpha(), clamp(1 - p.xDist()), clamp(1 - p.yDist()), clamp(1 - p.zDist()));
         return ColorParticleOption.create(c.getType(), color);
     }
 

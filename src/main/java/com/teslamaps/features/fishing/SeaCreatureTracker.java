@@ -68,14 +68,13 @@ public final class SeaCreatureTracker {
                     TeslaMapsConfig c = b.config();
                     b.label("Sea Creature Tracker");
                     b.toggle("Sea Creature Tracker", () -> c.seaCreatureTracker, v -> c.seaCreatureTracker = v)
-                            .desc("Counts every sea creature you catch, most caught first, plus how many catches and how long "
-                                    + "since the last rare one of the area (Jawbus, Thunder, Emperor, ...). Position in /tmap gui")
+                            .desc("Sea creature catches and catches since the last rare one")
                             .tags("sea creature", "tracker", "since", "jawbus", "thunder", "emperor", "pity");
                     b.toggle("  Show Total Instead Of Session", () -> c.seaCreatureTrackerTotal, v -> { c.seaCreatureTrackerTotal = v; changed = true; });
                     b.toggle("  Show Percentage", () -> c.seaCreatureTrackerPercent, v -> { c.seaCreatureTrackerPercent = v; changed = true; });
                     b.toggle("  Double Hook Counts Twice", () -> c.seaCreatureTrackerDouble, v -> c.seaCreatureTrackerDouble = v);
                     b.toggle("  Only Current Area", () -> c.seaCreatureTrackerArea, v -> { c.seaCreatureTrackerArea = v; changed = true; })
-                            .desc("Only creatures of the group you caught last (water, lava, winter, spooky, ...)");
+                            .desc("Only the group you caught last (water, lava, ...)");
                     b.toggle("  Since Last Rare", () -> c.seaCreatureTrackerSince, v -> { c.seaCreatureTrackerSince = v; changed = true; });
                     b.toggle("  Only While Fishing", () -> c.seaCreatureTrackerOnlyFishing, v -> c.seaCreatureTrackerOnlyFishing = v)
                             .desc("Rod in hand or a catch in the last 2 minutes");
@@ -93,6 +92,7 @@ public final class SeaCreatureTracker {
         }
         String name = SeaCreatureList.nameFor(t);
         if (name == null) return;
+        if (com.teslamaps.features.kuudra.Kuudra.inKuudra() || "Tomb Floodway".equals(com.teslamaps.utils.ScoreboardUtils.subArea())) return;
         ensure();
         long now = System.currentTimeMillis();
         boolean dh = now - doubleHookAt < DOUBLE_HOOK_MS;

@@ -47,11 +47,11 @@ public final class BetterShurikens {
                     TeslaMapsConfig c = b.config();
                     b.label("Shurikens");
                     b.toggle("Better Shurikens", () -> c.betterShurikens, v -> c.betterShurikens = v)
-                            .desc("Green ✔ at the feet of mobs that carry your Extremely Real Shuriken debuff (read from Hypixel's ✯ nametag marker).")
+                            .desc("Green ✔ under mobs that carry your Shuriken debuff")
                             .tags("shuriken", "debuff", "slayer", "kuudra");
                     b.toggle("  Hide ✯ Nametag Marker", () -> c.betterShurikensHideMarker, v -> c.betterShurikensHideMarker = v);
                     b.mobList("  Reminder Mobs", () -> c.betterShurikensReminder)
-                            .desc("Mob names (part of the name is enough) that get a red ✖ while they have no shuriken yet.");
+                            .desc("Red ✖ on these mobs until they have a shuriken");
                 });
     }
 

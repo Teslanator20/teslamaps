@@ -35,7 +35,7 @@ public final class FeatureToggleKeys {
     /** Rows under Interface > Config Hotkey. */
     public static void config(com.teslamaps.screen.config.ConfigBuilder b, TeslaMapsConfig c) {
         b.toggle("Feature Toggle Keys", () -> c.featureToggleKeys, v -> c.featureToggleKeys = v)
-                .desc("Bind a key to any on/off setting. Pressing it in game flips that setting.")
+                .desc("Bind a key to flip any on/off setting")
                 .tags("keybind", "hotkey", "toggle", "module");
         b.toggle("  Chat Message", () -> c.featureToggleChat, v -> c.featureToggleChat = v)
                 .desc("\"<Setting> enabled/disabled\" in chat after each press");
@@ -45,7 +45,7 @@ public final class FeatureToggleKeys {
                 .names(id -> pretty(id) + (c.featureToggleBinds.containsKey(id)
                         ? " §7[" + com.teslamaps.utils.KeyNames.display(c.featureToggleBinds.get(id)) + "]" : "")
                         + (id.equals(picked) ? " §b<" : ""))
-                .desc("Pick a setting (marked <), then bind its key below. Bound ones show their key.");
+                .desc("Pick a setting (marked <), then bind its key below");
         b.keybind("  Key For Picked Setting",
                 () -> picked == null ? -1 : c.featureToggleBinds.getOrDefault(picked, -1),
                 k -> {

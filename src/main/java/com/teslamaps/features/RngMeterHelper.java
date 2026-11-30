@@ -27,8 +27,7 @@ public final class RngMeterHelper {
 
     private static final Pattern ODDS = Pattern.compile("^Odds: (.+) \\(([\\d.]+)%\\)$");
     private static final Pattern ODDS_SELECTED = Pattern.compile("^Odds: (.+) \\(([\\d.]+)% ([\\d.]+)%\\)$");
-    private static final Pattern RUNS = Pattern.compile("^(?:Dungeon Score|Slayer XP|Nucleus XP): ([\\d,.kKmM]+)/([\\d,.kKmM]+)$");
-    private static final Pattern RUNS_SELECTED = Pattern.compile("^\\s*[━\\- ]*\\s*([\\d,]+)/([\\d,.kKmM]+)$");
+    private static final Pattern PROGRESS = Pattern.compile("([\\d,.]+[kKmM]?)/([\\d,.]+[kKmM]?)$");
     private static final Pattern TIER_AMOUNT = Pattern.compile("^Tier (\\S+) amount: (\\d+).*$");
 
     private static final Map<String, Integer> DUNGEON = new LinkedHashMap<>();
@@ -66,7 +65,7 @@ public final class RngMeterHelper {
                 .config("Tooltips & Value", b -> {
                     b.label("RNG Meter");
                     b.toggle("RNG Meter Helper", () -> cfg().rngMeterHelper, v -> cfg().rngMeterHelper = v)
-                            .desc("Slayer / Dungeon / Nucleus RNG Meter menus: extra tooltip info per drop")
+                            .desc("Extra drop info in the RNG Meter menus")
                             .tags("rng", "meter", "slayer", "dungeon", "odds");
                     b.toggle("  Odds As Fraction (Shift Toggles)", () -> cfg().rngMeterFractions, v -> cfg().rngMeterFractions = v);
                     b.toggle("  Runs / Bosses Needed (Arrows Switch Tier)", () -> cfg().rngMeterRuns, v -> cfg().rngMeterRuns = v);
@@ -137,11 +136,10 @@ public final class RngMeterHelper {
             String plain = line.getString().trim();
             if (plain.startsWith("Odds:") && cfg().rngMeterFractions && fraction(out, line, plain)) continue;
             if (nextProgress || plain.startsWith("Dungeon Score:") || plain.startsWith("Slayer XP:") || plain.startsWith("Nucleus XP:")) {
-                Matcher m = RUNS.matcher(plain);
-                if (!m.matches()) m = RUNS_SELECTED.matcher(plain);
-                if (m.matches()) {
-                    long having = (long) NumberUtil.parseSuffixed(m.group(1).replace(",", ""));
-                    long needed = (long) NumberUtil.parseSuffixed(m.group(2).replace(",", ""));
+                long[] pr = progress(plain);
+                if (pr != null) {
+                    long having = pr[0];
+                    long needed = pr[1];
                     boolean progressLine = nextProgress;
                     nextProgress = false;
                     if (cfg().rngMeterRuns && needed > 0) {
@@ -163,6 +161,14 @@ public final class RngMeterHelper {
             out.add(line);
         }
         return out;
+    }
+
+    /** have/need from an RNG Meter lore line ("Slayer XP: 1,234/50k" or the bar line under "Progress:"), null if none. */
+    public static long[] progress(String plain) {
+        Matcher m = PROGRESS.matcher(plain);
+        if (!m.find()) return null;
+        return new long[]{(long) NumberUtil.parseSuffixed(m.group(1).replace(",", "")),
+                (long) NumberUtil.parseSuffixed(m.group(2).replace(",", ""))};
     }
 
     private static boolean fraction(List<Component> out, Component line, String plain) {
@@ -188,7 +194,7 @@ public final class RngMeterHelper {
 
     private static String chance(String pct) {
         try {
-            return String.format("%,d", (long) (100.0 / Double.parseDouble(pct)));
+            return String.format(java.util.Locale.ROOT, "%,d", (long) (100.0 / Double.parseDouble(pct)));
         } catch (NumberFormatException e) {
             return "?";
         }
@@ -220,8 +226,8 @@ public final class RngMeterHelper {
         Component progressHeader = null;
         if (progress != null && !out.isEmpty()) progressHeader = out.removeLast();
         out.add(Component.literal("§9Stats for " + name + "§9: " + (d.gain().size() > 1 ? "[§l§m< §9Switch§l➡§9]" : "")));
-        out.add(Component.literal("   §7" + d.plural() + " completed: §e" + String.format("%,d", runsHaving)
-                + " §7(of §e" + String.format("%,d", runsNeeded) + " §7needed)"));
+        out.add(Component.literal("   §7" + d.plural() + " completed: §e" + String.format(java.util.Locale.ROOT, "%,d", runsHaving)
+                + " §7(of §e" + String.format(java.util.Locale.ROOT, "%,d", runsNeeded) + " §7needed)"));
         if (cfg().rngMeterCoinsPer) {
             int perTier = amountPerTier(in);
             int cost = d.slayer() && selected < SLAYER_COST.length ? SLAYER_COST[selected] : 0;

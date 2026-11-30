@@ -25,7 +25,7 @@ public final class Rev5TntPing {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Atoned Horror TNT Ping", () -> c.rev5TntPing, v -> c.rev5TntPing = v)
-                            .desc("Revenant T5: pings while you stand on a block the Atoned Horror's TNT targets.")
+                            .desc("Ping while you stand where the Atoned Horror's TNT lands")
                             .tags("revenant", "atoned", "tnt", "t5");
                 });
     }

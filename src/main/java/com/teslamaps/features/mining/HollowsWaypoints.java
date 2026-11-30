@@ -331,8 +331,8 @@ public final class HollowsWaypoints {
 
     private static void subzone(Minecraft mc) {
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            if (line == null || line.indexOf('⏣') < 0) continue;
-            String area = StringUtil.stripTrim(line).replace("⏣", "").trim();
+            String area = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (area == null) continue;
             for (String s : SUBZONES) {
                 if (s.equalsIgnoreCase(area) && key(s) == null) add(s, mc.player.blockPosition(), true);
             }

@@ -84,8 +84,8 @@ public final class MinibossTimer {
                     TeslaMapsConfig c = b.config();
                     b.label("Minibosses");
                     b.toggle("Miniboss Respawn Timers", () -> c.crimsonMinibossTimer, v -> c.crimsonMinibossTimer = v)
-                            .desc("Bladesoul, Mage Outlaw, Barbarian Duke X, Ashfang and Magma Boss: SPAWNED, 2 min timer after DOWN!, "
-                                    + "Soon! on BEWARE, Killed when the spawn is loaded but empty. Move it in /tmap gui")
+                            .desc("Respawn timers for Crimson Isle minibosses. "
+                                    + "Move it in /tmap gui")
                             .tags("miniboss", "bladesoul", "ashfang", "magma boss", "duke", "outlaw", "respawn", "crimson");
                     b.toggle("  Labels At Spawn Points", () -> c.crimsonMinibossLabels, v -> c.crimsonMinibossLabels = v);
                 });

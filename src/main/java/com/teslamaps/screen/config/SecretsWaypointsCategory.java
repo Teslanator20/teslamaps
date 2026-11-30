@@ -12,7 +12,8 @@ public final class SecretsWaypointsCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Secret Waypoints");
-        b.toggle("Enable Secret Waypoints", () -> config.secretWaypoints, v -> config.secretWaypoints = v);
+        b.toggle("Secret Waypoints", () -> config.secretWaypoints, v -> config.secretWaypoints = v)
+                .desc("Marks every secret in the current dungeon room");
         b.toggle("  Hide When Collected", () -> config.secretWaypointHideCollected, v -> config.secretWaypointHideCollected = v);
         b.toggle("    Event-Based Detection", () -> config.secretWaypointEvents, v -> config.secretWaypointEvents = v);
         b.toggle("  Tracers to Waypoints", () -> config.secretWaypointTracers, v -> config.secretWaypointTracers = v);
@@ -35,18 +36,23 @@ public final class SecretsWaypointsCategory {
         b.espStyle("  Secret Click", () -> config.secretClickStyle);
         b.color("    Secret Click Locked Color", () -> config.secretClickLockedColor, v -> config.secretClickLockedColor = v);
         b.label("Secret Types");
-        b.toggle("Show Chests", () -> config.secretWaypointChests, v -> config.secretWaypointChests = v);
+        b.toggle("Show Chests", () -> config.secretWaypointChests, v -> config.secretWaypointChests = v)
+                .desc("Waypoints on secret chests");
         b.color("  Chest", () -> config.colorSecretChest, v -> config.colorSecretChest = v);
-        b.toggle("Show Items", () -> config.secretWaypointItems, v -> config.secretWaypointItems = v);
+        b.toggle("Show Items", () -> config.secretWaypointItems, v -> config.secretWaypointItems = v)
+                .desc("Waypoints on item secrets");
         b.color("  Item", () -> config.colorSecretItem, v -> config.colorSecretItem = v);
         b.color("Item Ready", () -> config.colorItemReady, v -> config.colorItemReady = v);
         b.color("Item Nearly Ready", () -> config.colorItemSoon, v -> config.colorItemSoon = v);
         b.color("Item Not Ready", () -> config.colorItemNotReady, v -> config.colorItemNotReady = v);
-        b.toggle("Show Bats", () -> config.secretWaypointBats, v -> config.secretWaypointBats = v);
+        b.toggle("Show Bats", () -> config.secretWaypointBats, v -> config.secretWaypointBats = v)
+                .desc("Waypoints on bat secrets");
         b.color("  Bat", () -> config.colorSecretBat, v -> config.colorSecretBat = v);
-        b.toggle("Show Essence", () -> config.secretWaypointEssence, v -> config.secretWaypointEssence = v);
+        b.toggle("Show Essence", () -> config.secretWaypointEssence, v -> config.secretWaypointEssence = v)
+                .desc("Waypoints on wither essence skulls");
         b.color("  Essence", () -> config.colorSecretEssence, v -> config.colorSecretEssence = v);
-        b.toggle("Show Redstone Key", () -> config.secretWaypointRedstoneKey, v -> config.secretWaypointRedstoneKey = v);
+        b.toggle("Show Redstone Key", () -> config.secretWaypointRedstoneKey, v -> config.secretWaypointRedstoneKey = v)
+                .desc("Waypoint on the redstone key skull");
         b.color("  Redstone", () -> config.colorSecretRedstone, v -> config.colorSecretRedstone = v);
 
 
@@ -55,11 +61,12 @@ public final class SecretsWaypointsCategory {
 
 
         b.label("Dungeon Waypoints");
-        b.toggle("Dungeon Waypoints", () -> config.dungeonWaypoints, v -> config.dungeonWaypoints = v);
+        b.toggle("Dungeon Waypoints", () -> config.dungeonWaypoints, v -> config.dungeonWaypoints = v)
+                .desc("Shows your saved room waypoints (Odin format)");
         b.slider("  Title Scale", 0.1f, 4f, () -> config.waypointTitleScale, v -> config.waypointTitleScale = v, 1);
         b.toggle("  Editor HUD", () -> config.dungeonWaypointEditor, v -> config.dungeonWaypointEditor = v);
         b.toggle("  Edit Mode (Right-Click)", () -> config.waypointEditMode, v -> config.waypointEditMode = v).fresh()
-                .desc("In dungeons right-click adds/removes a waypoint (Add Waypoint #1 style), also in mid-air");
+                .desc("Right-click adds or removes a waypoint in dungeons");
         b.toggle("    Sneak + Right-Click Sets Title", () -> config.waypointEditTitles, v -> config.waypointEditTitles = v).fresh();
         b.keybind("    Edit Mode Key", () -> config.waypointEditModeKey, v -> config.waypointEditModeKey = v).fresh();
         b.button("  Waypoint Packs...", () -> Minecraft.getInstance().gui.setScreen(
@@ -73,25 +80,35 @@ public final class SecretsWaypointsCategory {
         b.info("Packs: /tmap waypoints packs | edit mode: /tmap waypoints edit").fresh();
 
         b.label("Add Waypoint #1");
-        b.keybind("Keybind #1 (look at block)", () -> config.waypointAddKey, v -> config.waypointAddKey = v);
+        b.keybind("Keybind #1 (look at block)", () -> config.waypointAddKey, v -> config.waypointAddKey = v)
+                .desc("Adds a waypoint on the block you look at");
         b.color("Color #1", () -> config.waypointAddColor, v -> config.waypointAddColor = v);
-        b.toggle("Filled Box #1", () -> config.waypointAddFilled, v -> config.waypointAddFilled = v);
-        b.toggle("Through Walls #1", () -> config.waypointAddThroughWalls, v -> config.waypointAddThroughWalls = v);
-        b.dropdown("Type #1", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAddType, v -> config.waypointAddType = v);
+        b.toggle("Filled Box #1", () -> config.waypointAddFilled, v -> config.waypointAddFilled = v)
+                .desc("New waypoints are filled, not outlined");
+        b.toggle("Through Walls #1", () -> config.waypointAddThroughWalls, v -> config.waypointAddThroughWalls = v)
+                .desc("New waypoints show through walls");
+        b.dropdown("Type #1", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAddType, v -> config.waypointAddType = v)
+                .desc("Waypoint type: Normal, Secret or Etherwarp");
 
         b.label("Add Waypoint #2");
-        b.keybind("Keybind #2 (look at block)", () -> config.waypointAdd2Key, v -> config.waypointAdd2Key = v);
+        b.keybind("Keybind #2 (look at block)", () -> config.waypointAdd2Key, v -> config.waypointAdd2Key = v)
+                .desc("Second add key, with its own color and type");
         b.color("Color #2", () -> config.waypointAdd2Color, v -> config.waypointAdd2Color = v);
-        b.dropdown("Type #2", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAdd2Type, v -> config.waypointAdd2Type = v);
+        b.dropdown("Type #2", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAdd2Type, v -> config.waypointAdd2Type = v)
+                .desc("Waypoint type for key #2");
 
         b.label("Add Waypoint #3");
-        b.keybind("Keybind #3 (look at block)", () -> config.waypointAdd3Key, v -> config.waypointAdd3Key = v);
+        b.keybind("Keybind #3 (look at block)", () -> config.waypointAdd3Key, v -> config.waypointAdd3Key = v)
+                .desc("Third add key, with its own color and type");
         b.color("Color #3", () -> config.waypointAdd3Color, v -> config.waypointAdd3Color = v);
-        b.dropdown("Type #3", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAdd3Type, v -> config.waypointAdd3Type = v);
+        b.dropdown("Type #3", com.teslamaps.dungeon.DungeonWaypoints.TYPES, () -> config.waypointAdd3Type, v -> config.waypointAdd3Type = v)
+                .desc("Waypoint type for key #3");
 
         b.label("Remove / Clear Keybinds");
-        b.keybind("Remove (nearest)", () -> config.waypointRemoveKey, v -> config.waypointRemoveKey = v);
-        b.keybind("Clear (room)", () -> config.waypointClearKey, v -> config.waypointClearKey = v);
+        b.keybind("Remove (nearest)", () -> config.waypointRemoveKey, v -> config.waypointRemoveKey = v)
+                .desc("Removes the waypoint closest to you");
+        b.keybind("Clear (room)", () -> config.waypointClearKey, v -> config.waypointClearKey = v)
+                .desc("Removes all waypoints in this room");
         b.info("File: config/teslamaps/dungeon_waypoints.json");
         b.info("Odin format. Reload: /tmap waypoints");
     }

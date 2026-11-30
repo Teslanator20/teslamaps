@@ -27,7 +27,7 @@ public final class FishingChat {
                     TeslaMapsConfig c = cfg();
                     b.label("Fishing Chat");
                     b.toggle("Fishing Chat Tweaks", () -> c.fishingChat, v -> c.fishingChat = v)
-                            .desc("Shorter sea creature catch lines, merged Double Hook line and a Double Hook sound. Hiding needs the Chat section on.")
+                            .desc("Shorter catch lines and a Double Hook sound")
                             .tags("fishing", "double hook", "sea creature", "chat", "compact");
                     b.toggle("  Short Catch Message", () -> c.fishingChatShort, v -> c.fishingChatShort = v)
                             .desc("\"You caught a <name>!\" instead of the long spawn sentence");

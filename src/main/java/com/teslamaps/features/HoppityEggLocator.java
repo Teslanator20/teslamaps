@@ -77,13 +77,13 @@ public final class HoppityEggLocator {
                 .config("Events", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Hoppity Egglocator Guess", () -> c.hoppityEggGuess, v -> c.hoppityEggGuess = v)
-                            .desc("Use the Egglocator: its particle trail is fitted to a curve and snapped to the nearest known egg spot of the island. Warns when the trail was unusable")
+                            .desc("Guesses the egg spot from the Egglocator particle trail")
                             .tags("hoppity", "egg", "egglocator", "guess", "waypoint");
                     b.toggle("  Line To Crosshair", () -> c.hoppityEggGuessLine, v -> c.hoppityEggGuessLine = v);
                     b.toggle("  Mark Found Spots Nearby", () -> c.hoppityEggGuessDupes, v -> c.hoppityEggGuessDupes = v)
-                            .desc("Egg spots you already found, closer than 10 blocks, are marked red as \"Duplicate Location!\"");
+                            .desc("Marks already found egg spots within 10 blocks");
                     b.toggle("All Hoppity Egg Spots", () -> c.hoppityEggSpots, v -> c.hoppityEggSpots = v)
-                            .desc("During Hoppity's Hunt: every known egg spot of the island as a waypoint, while the Egglocator is not in your hotbar. Spots you already found are red")
+                            .desc("Hunt: waypoints for every known egg spot on the island")
                             .tags("hoppity", "egg", "locations", "spots", "waypoint");
                     b.toggle("  Hide Found Spots", () -> c.hoppityEggSpotsHideFound, v -> c.hoppityEggSpotsHideFound = v);
                     b.info("Found spots are saved per island. /tmap hoppityeggs import loads them from your profile API");

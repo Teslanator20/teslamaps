@@ -178,7 +178,7 @@ public final class Tracker {
 
     public String profitText() {
         return com.teslamaps.utils.StringUtil.strip(title) + " (" + view.label + "): "
-                + ItemPrice.format(profit(view)) + " coins"
+                + ItemPrice.full(profit(view)) + " coins (" + ItemPrice.format(profit(view)) + ")"
                 + (view == View.SESSION ? ", " + ItemPrice.format(perHour()) + "/h, " + formatTime(activeMillis()) : "");
     }
 
@@ -298,15 +298,15 @@ public final class Tracker {
             Long added = lastAdded.get(e.getKey());
             boolean fresh = interactive && added != null && now - added < FRESH_MS;
             if (COINS.equals(e.getKey())) {
-                out.add(display(COINS) + "§7: " + (fresh ? "§a§l" : "§6") + ItemPrice.format(v));
+                out.add(display(COINS) + "\t" + (v < 0 ? "§c" : fresh ? "§a§l" : "§6") + ItemPrice.format(v));
                 continue;
             }
             if (coinKeys.contains(e.getKey())) {
-                out.add(display(e.getKey()) + "§7: " + (v < 0 ? "§c-" : fresh ? "§a§l" : "§6") + ItemPrice.format(Math.abs(v)));
+                out.add(display(e.getKey()) + "\t" + (v < 0 ? "§c" : fresh ? "§a§l" : "§6") + ItemPrice.format(v));
                 continue;
             }
-            out.add((fresh ? "§a§l" : "§f") + String.format(java.util.Locale.ROOT, "%,d", e.getValue()) + (fresh ? "x§r " : "x ") + display(e.getKey())
-                    + (v > 0 ? " §7- §6" + ItemPrice.format(v) : ""));
+            out.add((fresh ? "§a§l" : "§7") + String.format(java.util.Locale.ROOT, "%,d", e.getValue()) + "x§r " + display(e.getKey())
+                    + (v > 0 ? "\t§6" + ItemPrice.format(v) : ""));
         }
         if (rows.size() > maxRows) {
             out.add("§7+" + (rows.size() - maxRows) + " more");
@@ -317,12 +317,12 @@ public final class Tracker {
             out.add(ex);
             keys.add(null);
         }
-        out.add("§eProfit: §6" + ItemPrice.format(profit(view)));
+        out.add("§eProfit\t" + ItemPrice.signed(profit(view)));
         keys.add(PROFIT_ROW);
         if (extra != null) out.addAll(extra.apply(view));
         if (view == View.SESSION) {
-            out.add("§eper hour: §6" + ItemPrice.format(perHour()) + (idle() && sessionStart > 0 ? " §7(paused)" : ""));
-            out.add("§eTime: §f" + formatTime(activeMillis()));
+            out.add("§eper hour" + (idle() && sessionStart > 0 ? " §7(paused)" : "") + "\t" + ItemPrice.signed(perHour()));
+            out.add("§eTime\t§f" + formatTime(activeMillis()));
         }
         if (editMode) out.add("§8Click: hide · Ctrl+Click: remove · Profit: copy");
         rowKeys = keys;
@@ -356,7 +356,18 @@ public final class Tracker {
         pose.translate(x, y);
         pose.scale(scale, scale);
         HudStyle.panel(g, -pad, -pad, size[0] + pad * 2, size[1] + pad * 2);
-        for (int i = 0; i < l.size(); i++) g.text(mc.font, l.get(i), 0, i * (mc.font.lineHeight + 1), 0xFFFFFFFF);
+        for (int i = 0; i < l.size(); i++) {
+            String s = l.get(i);
+            int ly = i * (mc.font.lineHeight + 1);
+            int tab = s.indexOf('\t');
+            if (tab < 0) {
+                g.text(mc.font, s, 0, ly, 0xFFFFFFFF);
+                continue;
+            }
+            String right = s.substring(tab + 1);
+            g.text(mc.font, s.substring(0, tab), 0, ly, 0xFFFFFFFF);
+            g.text(mc.font, right, size[0] - mc.font.width(right), ly, 0xFFFFFFFF);
+        }
         pose.popMatrix();
     }
 
@@ -390,7 +401,10 @@ public final class Tracker {
     /** Unscaled content size, for HudEditElement. */
     public int[] size(Font font) {
         int w = 0;
-        for (String s : lines) w = Math.max(w, font.width(s));
+        for (String s : lines) {
+            int tab = s.indexOf('\t');
+            w = Math.max(w, tab < 0 ? font.width(s) : font.width(s.substring(0, tab)) + 10 + font.width(s.substring(tab + 1)));
+        }
         return new int[] { w, lines.size() * (font.lineHeight + 1) };
     }
 

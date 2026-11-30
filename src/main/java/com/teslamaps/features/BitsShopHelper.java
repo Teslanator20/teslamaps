@@ -35,7 +35,7 @@ public final class BitsShopHelper {
 
     // quick sellers after Skyblocker (300+ daily sales)
     private static final Set<String> GOOD_SELLING = Set.of("KAT_FLOWER", "KAT_BOUQUET", "HEAT_CORE",
-            "ULTIMATE_CARROT_CANDY_UPGRADE", "TALISMAN_ENRICHMENT_SWAPPER", "GOD_POTION_2", "KISMET_FEATHER",
+            "ULTIMATE_CARROT_CANDY_UPGRADE", "GOD_POTION_2", "KISMET_FEATHER",
             "MATRIARCH_PARFUM", "AUTOPET_RULES_2");
 
     // category buttons: item id -> bits, the button shows its best item
@@ -54,7 +54,7 @@ public final class BitsShopHelper {
             "Stacking Enchants", Map.of("ENCHANTMENT_HECATOMB_1", 6000, "ENCHANTMENT_EXPERTISE_1", 4000,
                     "ENCHANTMENT_COMPACT_1", 4000, "ENCHANTMENT_CULTIVATING_1", 4000,
                     "ENCHANTMENT_CHAMPION_1", 4000, "ENCHANTMENT_TOXOPHILITE_1", 4000),
-            "Enrichments", Map.ofEntries(Map.entry("TALISMAN_ENRICHMENT_SWAPPER", 200),
+            "Enrichments", Map.ofEntries(
                     Map.entry("TALISMAN_ENRICHMENT_WALK_SPEED", 5000), Map.entry("TALISMAN_ENRICHMENT_INTELLIGENCE", 5000),
                     Map.entry("TALISMAN_ENRICHMENT_CRITICAL_DAMAGE", 5000), Map.entry("TALISMAN_ENRICHMENT_CRITICAL_CHANCE", 5000),
                     Map.entry("TALISMAN_ENRICHMENT_STRENGTH", 5000), Map.entry("TALISMAN_ENRICHMENT_DEFENSE", 5000),
@@ -82,12 +82,12 @@ public final class BitsShopHelper {
                 .config("Tooltips & Value", b -> {
                     b.label("Bits / Copper Shops");
                     b.toggle("Bits & Copper Shop Helper", () -> cfg().bitsShopHelper, v -> cfg().bitsShopHelper = v)
-                            .desc("Coins per bit / copper on every shop item, categories name their best item")
+                            .desc("Coins per bit or copper on every shop item")
                             .tags("bits", "copper", "community shop", "skymart", "coins per bit");
                     b.toggle("  Community Shop (Bits)", () -> cfg().bitsShopBits, v -> cfg().bitsShopBits = v);
                     b.toggle("  SkyMart (Copper)", () -> cfg().bitsShopCopper, v -> cfg().bitsShopCopper = v);
                     b.toggle("  Highlight Best Deal", () -> cfg().bitsShopHighlight, v -> cfg().bitsShopHighlight = v)
-                            .desc("Yellow = best coins per bit/copper, green = best among items that sell fast");
+                            .desc("Yellow = best value, green = best among fast sellers");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (shop == Shop.NONE || feature == null || !feature.active() || lines.isEmpty()) return;

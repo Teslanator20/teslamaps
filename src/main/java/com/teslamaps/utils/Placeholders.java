@@ -15,7 +15,7 @@ public final class Placeholders {
     private static final Pattern NAMED_GROUP = Pattern.compile("\\(\\?<([a-zA-Z][a-zA-Z0-9]*)>");
     private static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)❤");
     private static final Pattern MANA = Pattern.compile("([\\d,]+)/([\\d,]+)✎");
-    private static final Pattern LOCATION = Pattern.compile("^\\s*[⏣ф]\\s*(.+)$");
+    private static final Pattern LOCATION = Pattern.compile("^\\s*[⏣ф\\uE067\\uE020]\\s*(.+)$");
     private static final Pattern SERVER = Pattern.compile("(m\\d+[A-Za-z]+|mini\\d+[A-Za-z]*|mega\\d+[A-Za-z]*)");
 
     /** Last raw action bar text, set by PlayerStats. */

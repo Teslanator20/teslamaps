@@ -12,7 +12,7 @@ public final class CrimsonIsleCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Rescue Mission");
-        b.toggle("Rescue Mission Pathfinder", () -> config.rescueMission, v -> config.rescueMission = v);
+        b.toggle("Rescue Mission Pathfinder", () -> config.rescueMission, v -> config.rescueMission = v).desc("Shows the hostage parkour path in the world");
         b.info("Open the Rescue quest on the Quest Board once, then talk to the");
         b.info("Undercover Agent - the hostage parkour path shows up in the world");
         b.slider("  Look Ahead (platforms)", 1f, 10f,
@@ -26,7 +26,7 @@ public final class CrimsonIsleCategory {
                 () -> String.valueOf(config.rescueVariant), v -> config.rescueVariant = Integer.parseInt(v));
         b.info("Two S-rank layouts exist - switch if the path looks wrong");
         b.toggle("  Path To Agent / Quest Board", () -> config.rescueAgentPath, v -> config.rescueAgentPath = v).fresh()
-                .desc("Island Navigation path from the Rescue Recruiter to your faction's Undercover Agent, and back to the Quest Board when the tier is unknown or the mission failed. Needs Island Navigation (Ordered Waypoints)")
+                .desc("Path to the Undercover Agent or Quest Board (Island Navigation)")
                 .tags("rescue", "agent", "quest board", "navigation");
         b.toggle("  Single Color Path", () -> config.rescueSingleColor, v -> config.rescueSingleColor = v).fresh()
                 .desc("One colour for the parkour platforms instead of the rainbow");

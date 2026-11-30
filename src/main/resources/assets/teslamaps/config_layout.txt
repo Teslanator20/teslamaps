@@ -1,0 +1,421 @@
+# SECTION | @ Page | icon | categories whose master + leftovers live here | ~ Tab | Group = Category > Label [> Row]; ...
+# "-" as label = rows above the first label of a category
+
+# Dungeons
+
+@ Map | map | Map, Leap
+~ Map
+General = Map > General
+Score & Status = Map > General > Show Dungeon Score; Map > General > Show Mimic Status; Map > General > Show Prince Icon; Map > General > Show Prince Status; Map > General > Prince ESP (structure); Map > General > Starred Mob Radar
+M4 & Performance = Map > M4 Mode
+Style = Map > Style
+Rooms & Checkmarks = Map > Rooms; Map > Checkmarks
+Players = Map > Players; Map > Class Colors
+~ Colors
+Room Colors = Map > Room Colors
+Door Colors = Map > Door Colors
+Text & Checkmark Colors = Map > Text Colors; Map > Checkmark Colors
+~ Leap
+Leap Overlay = Leap > -; F7 / M7 > Players Leaped
+Corner Keybinds = Leap > Corner Keybinds
+Class Keybinds = Leap > Class Keybinds
+Other Keybinds = Leap > Other Keybinds
+
+@ ESP | scan-eye | ESP
+~ Mobs
+Rendering = ESP > ESP Rendering
+Dungeon Mobs = ESP > Dungeon ESP; ESP > Hidden Mobs
+Livid & Mimic = ESP > Livid; ESP > Mimic
+Teammates = ESP > Other ESP
+~ Doors & Items
+Doors = ESP > Doors; ESP > I Hate Doors
+Keys & Chests = ESP > Keys
+Items = ESP > Items
+~ Custom
+Custom ESP = ESP > ESP Rendering > Custom Entries (/tmap esp); ESP > ESP Rendering > Custom ESP Mobs; ESP > Custom ESP Rules
+Head ESP = ESP > Head ESP
+
+@ Solvers | puzzle | Puzzles & Terminals, Secrets & Waypoints
+~ Puzzles
+Puzzle Solvers = Puzzles & Terminals > Dungeon Puzzles
+Puzzle Colors = Puzzles & Terminals > Puzzle Colors
+~ Terminals
+Melody = Puzzles & Terminals > Terminals > Melody Message (/pc on open); Puzzles & Terminals > Terminals > Melody Progress (/pc 33/67%); Puzzles & Terminals > Terminals > Melody Display (party progress); Puzzles & Terminals > Terminals > Stop Melody Solver; Puzzles & Terminals > Terminals > Melody GUI Size
+Terminal Solver = Puzzles & Terminals > Terminals
+Simulator = Puzzles & Terminals > Terminal Simulator
+Terminal Colors = Puzzles & Terminals > Terminal Colors
+~ Secrets
+Secret Waypoints = Secrets & Waypoints > Secret Waypoints
+Secret Types = Secrets & Waypoints > Secret Types
+Secret HUD & Sync = Secrets & Waypoints > Secret HUD; Secrets & Waypoints > Secret Sync
+~ Dungeon Waypoints
+Dungeon Waypoints = Secrets & Waypoints > Dungeon Waypoints
+Add Waypoint Keys = Secrets & Waypoints > Add Waypoint #1; Secrets & Waypoints > Add Waypoint #2; Secrets & Waypoints > Add Waypoint #3
+Remove & Clear = Secrets & Waypoints > Remove / Clear Keybinds
+
+@ Bosses | skull | Blood Camp, F4 / M4, F7 / M7
+~ Blood Camp
+Blood Camp = Blood Camp > -; Blood Camp > Self Alert (title + sound); Blood Camp > Return to Blood Timer
+Spawn Assist = Blood Camp > Spawn Boxes (Assist); Blood Camp > Advanced (tune in-game)
+Watcher = Blood Camp > Watcher
+~ F4 / M4
+Highlight = F4 / M4 > Highlight (F4/M4)
+Highlight Colors = F4 / M4 > Highlight Colors
+Timers & Titles = F4 / M4 > Boss Timers; F4 / M4 > Titles; F4 / M4 > Decoy & Trajectories
+~ F7 / M7
+Phase Timers = F7 / M7 > Phase Timers; F7 / M7 > Other
+Simon Says & Devices = F7 / M7 > Simon Says; F7 / M7 > P3 Devices
+P3 Terminals = F7 / M7 > P3 Terminals
+Wither Highlight = F7 / M7 > Wither Highlight
+~ M7 Dragons
+Dragons = F7 / M7 > Wither Dragons
+Spawn Timer & Alerts = F7 / M7 > Spawn Timer & Alerts
+Priority = F7 / M7 > Priority & Splits
+Live Dragons = F7 / M7 > Live Dragons
+~ Other Floors
+Floor Timers = Timers > Dungeon; Timers > Floor Bosses
+
+@ Runs & Party | trophy | Score & Splits, Party, Croesus
+~ Score & Splits
+Score = Score & Splits > Score Announce; Score & Splits > Score HUD
+Splits = Score & Splits > Dungeon Splits
+Run Info = Score & Splits > Dungeon Info HUD; Score & Splits > Dungeon Session; Score & Splits > Run Logger
+Alerts & Stats = Score & Splits > Alerts & Stats; Timers > Dungeon Breaker
+~ Party
+Party Chat = Party > Party Chat & Alerts; Party > Ability Callouts; Party > Positional Messages
+Party Finder = Party > Party Finder; Party > Marked Players
+Requeue & Reparty = Party > Auto Requeue; Party > Reparty; Party > Invites
+Party List = Party > Party List; Party > Party Members HUD; Party > Party Join Sound
+~ Croesus
+Croesus = Croesus > -; Croesus > Croesus Chest Counter
+Kuudra Chests = Croesus > Kuudra Chests
+
+# Skills
+
+@ Garden | sprout | Garden, Contest Timers
+~ Farming
+Profit = Garden > Profit; Garden > Money per Hour > Money Per Hour Per Crop; Garden > Rare Crops; Garden > Crop Fever; Garden > Anita Shop
+Farming HUDs = Garden > Farming HUD; Garden > Farming Fortune; Garden > Crop Milestones; Garden > Garden Level; Garden > Garden Uptime; Garden > Stereo Harmony; Garden > Atmospheric Filter
+Speed & Mouse = Garden > Optimal Speed; Garden > Speed Presets; Garden > Mouse; Garden > Money per Hour > Mousemat Optimal Angles; Garden > Money per Hour > No Crop Rotation; Garden > Yaw / Pitch; Garden > Farming Keybinds
+Lanes & Locations = Garden > Farm Lane Bar; Garden > Crop Locations
+Tools = Garden > Farming Tool; Garden > Farming Tool Overlays; Garden > Garden Menus > Compact Farming Tool Tooltips; Garden > Money per Hour > No Crop Break With Rod; Garden > Farming Titles; Garden > Crop Calculators
+~ Pests
+Pest Tracker = Garden > Pest Tracker; Garden > Pest Tracker Guess
+Pest Cooldown = Garden > Pest Tracker > Custom Pest Cooldown; Garden > Pest Tracker > Warn Seconds Before Ready; Garden > Pest Tracker > Cooldown Title; Garden > Pest Tracker > Cooldown Sound; Garden > Pest Tracker > Cooldown Sound Type; Garden > Pest Tracker > Cooldown Volume
+Pest Sounds & Extras = Garden > Pests; Garden > Money per Hour > Pest Spawn Sound; Garden > Money per Hour > Pest Bait Overview; Garden > Money per Hour > Mantid Kill Display
+Buffs & Routine = Garden > Pest Fortune Buff; Garden > Pest Routine; Garden > Spray; Garden > Garden Extras > Sprayonator Cooldown Bar
+Pesthunter = Garden > Pesthunter Shop
+~ Visitors
+Visitors = Garden > Visitors; Garden > Visitor Helper; Garden > Garden Menus > Visitor Supercraft Button; Garden > Garden Menus > Visitor Accept Key; Garden > Visitors Elsewhere
+Chat & Statistics = Garden > Visitor Chat; Garden > Visitor Statistics
+~ Contests
+Contest Timer = Contest Timers > -; Contest Timers > Alerts
+Announce = Contest Timers > Party Chat; Contest Timers > Discord
+Jacob's Contest = Garden > Jacob Contests; Garden > Jacob's Contest; Garden > Garden Menus
+Harvest Feast = Garden > Harvest Feast
+~ Plots
+Plots = Garden > Plot Teleport Grid; Garden > Garden Plot Borders; Garden > Configure Plots Menu; Garden > Trash Blocks; Garden > Building Tools; Garden > Garden Extras > Confirm Deleting Plot Presets
+Greenhouse = Garden > Greenhouse Planner; Garden > Greenhouse; Garden > Greenhouse Growth Stage
+Composter = Garden > Composter; Garden > Garden Extras
+Panels = Garden > Panels
+Farming Islands = Garden > Trevor the Trapper; Garden > Money per Hour
+
+@ Mining | pickaxe | Mining
+~ Crystal Hollows
+Scanner = Mining > Crystal Hollows Scanner; Mining > Structures; Mining > Display; Mining > Individual Structures
+Waypoints & Map = Mining > Named Waypoints; Mining > Commissions > Crystal Hollows Map; Mining > Crystal Hollows Walls
+Nucleus = Mining > Crystal Nucleus; Mining > Commissions > Crystal Nucleus Profit Tracker; Mining > Crystal Nucleus Chat; Mining > Crystal Hollows Pass
+Solvers & Chests = Mining > Mines of Divan; Mining > Drill Fuel > Mute Metal Detector; Mining > Drill Fuel > Wishing Compass Solver; Mining > Commissions > Treasure Chest Helper; Mining > Commissions > Mute Treasure Chest Sounds; Mining > Drill Fuel > Scatha Alerts; Mining > Dark Monolith
+~ Dwarven & Glacite
+Commissions = Mining > Commissions; Mining > Commissions Screen; Mining > Commission Blocks
+Dwarven Mines = Mining > Glacite Cold Overlay > Dwarven Mines Map; Mining > Powder > Dwarven NPC Solvers; Mining > Powder > Highlight Your Golden Goblin; Mining > Powder > Red Carpets (Dwarven Mines); Mining > Powder > Mining Events Display; Mining > Powder > Mining Notifications
+Glacite Tunnels = Mining > Glacite Cold Overlay > Glacite Cold Overlay; Mining > Glacite Cold Overlay > Glacite Tunnels Maps
+Mineshafts & Corpses = Mining > Glacite Corpses; Mining > Mineshaft Pity; Mining > Mineshaft Cave-in Timer; Mining > Powder > Mineshaft Type Announce; Mining > Powder > Corpse Profit Tracker
+Fossils = Mining > Fossil Excavation; Mining > Fossil Excavator; Mining > Drill Fuel > Fossil Excavator Solver
+~ Tools & HotM
+Pickaxe & Drill = Mining > Drill / Pickaxe Ability; Mining > Drill Fuel; Mining > Flowstate Helper; Mining > Glacite Cold Overlay > Blocks Per Second HUD
+Heart of the Mountain = Mining > HotM Menu; Mining > Glacite Cold Overlay
+Powder & Gemstones = Mining > Powder; Mining > Gemstone Money Per Hour
+Forge = Mining > Forge Reminder; Mining > Forge
+
+@ Fishing | fish | Fishing
+~ Sea Creatures
+Rare Sea Creatures = Fishing > Rare Sea Creatures; Fishing > Sea Creature Alerts
+Trackers = Fishing > Sea Creature Tracker; Fishing > Alive Sea Creatures
+Lootshare = Fishing > Lootshare; Fishing > Thunder Sparks
+Hide & Mute = Fishing > Sea Creature Hiders; Fishing > Bobbers; Fishing > Fishing Sounds
+~ Timers & Hotspots
+Hook & Bobber = Fishing > Hook Timer; Fishing > Bobber Timer; Fishing > Golden Fish; Fishing > Charge Bottles
+Hotspots = Fishing > Hotspot Radar; Fishing > Hotspot Sharing
+Buffs & Bait = Fishing > Umberella; Fishing > Legion / Bobbin' Time; Fishing > Dolphin / Expertise; Fishing > Bait
+~ Trophy & Islands
+Trophy Fishing = Fishing > Trophy Fish; Fishing > Trophy Fishing Extras; Fishing > Geyser
+Islands = Fishing > Lotus Atoll; Fishing > Coral Fish; Fishing > Wormholes; Fishing > Exploding Frog
+Chat & Visuals = Fishing > Fishing Chat; Fishing > Fished Items; Fishing > Liquids
+
+@ Foraging & Hunting | trees | Foraging, Shards, Torrhus Canyon, Critter Safari
+~ Foraging
+Trees = Foraging > -; Foraging > Chat; Foraging > Heart of the Forest Reminder > Tree Progress HUD; Foraging > Heart of the Forest Reminder > Sweep Overlay; Foraging > Foraging Tracker; Foraging > Block Highlighter
+Heart of the Forest = Foraging > Heart of the Forest; Foraging > Heart of the Forest Reminder
+Clean View & Sounds = Foraging > Clean Tree View; Foraging > Sounds
+Honey = Foraging > Honeycomb; Foraging > Honeyhives
+Drops & Lasso = Foraging > Floor Drops; Foraging > Lasso; Foraging > Starlyn Sisters; Foraging > Frog Mask
+Puzzles = Foraging > Moonglade Beacon; Foraging > Forest Temple; Torrhus Canyon > Desert Temple
+~ Hunting
+Hunting Box = Shards > Hunting Box; Shards > Hunting Box Slots
+Shard Overlay = Shards > Shard Overlay
+~ Torrhus Canyon
+Critter ESP = Torrhus Canyon > Critter ESP; Torrhus Canyon > Tiki (3 stacked heads)
+Critters = Torrhus Canyon > Critters
+Queen Ant = Torrhus Canyon > Queen Ant
+~ Critter Safari
+Run Tracker = Critter Safari > Run Tracker; Critter Safari > Missing Panel; Critter Safari > Checklist
+Alerts = Critter Safari > Alerts; Critter Safari > Entry Guard
+ESP = Critter Safari > ESP
+Capsules = Critter Safari > Doomspiral Throw Timer
+Helpers = Critter Safari > Quality of Life; Critter Safari > Hunter Trades; Critter Safari > Scrappy Food; Critter Safari > Floor Drop Decoder; Critter Safari > Shyworm / Litterbug
+
+@ Combat | swords | Combat
+~ Slayer
+Slayer = Combat > Slayer; Combat > Slayer Kill Time
+Slayer Helpers = Combat > Slayer Helpers
+Slayer HUDs & Warnings = Combat > Slayer QoL
+Slayer HUDs & Carries = Combat > Slayer Clutter > Slayer Boss HUD; Combat > Slayer Clutter > Vengeance Timer (Pyrochaos); Combat > Slayer Clutter > Call Maddox After Fail; Combat > Slayer Carries
+Voidgloom Seraph = Combat > Voidgloom Seraph
+Inferno Demonlord = Combat > Inferno Demonlord
+Riftstalker Bloodfiend = Combat > Riftstalker Bloodfiend
+Tarantula & Arachne = Combat > Arachne; Combat > Broodmother; Combat > Spider's Den; Combat > Spider's Den Relics
+Hide Clutter = Combat > Slayer Clutter
+~ Combat
+Damage = Combat > Damage Taken Alert; Combat > Damage Indicator; Combat > Damage Splash; Combat > Mob Health Bars
+Weapons = Combat > Wither Blades; Combat > Bow; Combat > Arrow Fix; Combat > Shurikens; Combat > Gyrokinetic Wand; Combat > Fire Freeze Staff; Combat > Ragnarock
+Stacks & Tickers = Combat > Armor Stacks; Combat > Fatal Tempo; Combat > Tickers
+Necromancy = Combat > Necromancy
+~ Mobs
+Bestiary = Combat > Bestiary; Combat > Bestiary Menu
+Mobs = Combat > Area Minibosses; Combat > Ghosts; Combat > Cocoons
+
+@ Skills & Pets | graduation-cap | Skills
+~ Skills
+Skill Tracker = Skills > Skill Tracker; Skills > Flare Mode
+XP Display = Skills > Skill XP Display; Skills > All Skills; Skills > Skill Goals
+Deployables = Skills > Deployables
+~ Pets
+Pet HUD = Skills > Pet
+Pet Menus = Skills > Pet Items & Menus
+
+# Islands & Events
+
+@ Crimson Isle | flame | Crimson Isle, Kuudra
+~ Crimson Isle
+Quests & Reputation = Crimson Isle > Rescue Mission; Crimson Isle > Reputation Helper; Crimson Isle > Crimson Isle QoL
+Bosses = Crimson Isle > Minibosses; Crimson Isle > Vanquisher; Crimson Isle > Ashfang; Crimson Isle > Matriarch
+Dojo & Volcano = Crimson Isle > Dojo; Crimson Isle > Volcano
+~ Kuudra
+Run = Kuudra > Phases; Kuudra > Splits; Kuudra > General; Kuudra > Misc
+Supplies & Build = Kuudra > Supply Helper (Phase 1); Kuudra > Supplies; Kuudra > Pearls; Kuudra > Build Phase; Kuudra > Build Sounds
+Boss Fight = Kuudra > Boss Fight; Kuudra > Kuudra Boss; Kuudra > DPS; Kuudra > Kuudra QoL
+Perks & Etherwarp = Kuudra > Perk Menu; Kuudra > Etherwarp
+Hide = Hide > Kuudra
+
+@ The End | orbit | The End
+Protector = The End > End Stone Protector; The End > Stage Alerts; The End > Fight Summary
+Dragons = The End > Draconic Sacrifice; The End > Dragon Profit > Dragon Profit Tracker
+Zealots & Endermen = The End > Zealots; The End > Dragon Profit; The End > Endermen
+
+@ Rift | tornado | Rift
+General = Rift > -
+West Village & Wyld Woods = Rift > West Village; Rift > Wyld Woods
+Dreadfarm = Rift > Dreadfarm
+Stillgore & Living Cave = Rift > Stillgore Château; Rift > Living Cave
+Colosseum = Rift > Colosseum
+Mountaintop = Rift > Mountaintop
+Parkour = Ordered Waypoints > Parkour Guides
+
+@ Events | calendar-days | Events
+~ Diana
+Calendar = Events > -
+Diana = Events > Diana
+~ Hoppity
+Chocolate Factory = Events > Chocolate Factory; Events > Chocolate Factory Goal
+Hoppity's Hunt = Events > Hoppity's Hunt; Events > Hoppity; ESP > Other ESP > Hoppity Egg ESP
+Stray Rabbits = Events > Stray Rabbits
+~ Seasonal
+Carnival = Events > Carnival
+The Great Spook = Events > The Great Spook
+Jerry = Events > Season of Jerry; Events > Jerry's Workshop; Events > Mayor Jerry
+
+# Items
+
+@ Inventory | backpack | Inventory
+~ Slots & Safety
+Slot Lock & Binds = Inventory > Slot Lock; Inventory > Slot Binds; Inventory > Hovered Slot
+Item Protection = Inventory > Item Protection; Inventory > Prevent Placing
+Warnings & Pickups = Inventory > Full Inventory Warning; Inventory > Item Pickup Alert; Inventory > Item Pickup Log
+Look = Inventory > Rarity Backgrounds; Inventory > Menu Look; Inventory > Big Items; Inventory > Slot Text; Inventory > Inventory HUD; Inventory > Customization
+~ Wardrobe & Keys
+Wardrobe = Inventory > Wardrobe & Loadout Keybinds
+Wardrobe Slots = Inventory > Wardrobe Slots (9 per page)
+Loadouts = Inventory > Loadouts (12 per page)
+Buttons & Equipment = Inventory > Inventory Buttons
+~ Storage & Search
+Storage = Inventory > Storage Overlay; Inventory > Container Helpers > Backpack / Ender Chest Preview; Inventory > Container Helpers > Backpack Slot Next To Hotbar; Inventory > Container Helpers > Inventory Search Bar
+Item Search = Inventory > Item Search; Inventory > Item Search Highlight > Highlight Search Hit In Menus; Inventory > Item List; Inventory > Sacks Tracker
+~ Menus
+Menu Highlights = Inventory > Container Helpers > Salvage Helper; Inventory > Container Helpers > Salvage: Mark Undonated Museum Items; Inventory > Container Helpers > Sellable Items Highlighter; Inventory > Container Helpers > Stat Boost Quality Highlight; Inventory > Container Helpers > Magical Power As Stack Size; Inventory > Container Helpers > Show Selected Pet; Inventory > Container Helpers > Mark Disabled Potion Effects; Inventory > Container Helpers > Bingo Card Tips; Inventory > Container Helpers > Bingo Card Display
+Clicks & Keys = Inventory > Container Helpers > Pet Menu Shift Right-Click; Inventory > Container Helpers > Middle-Click Menu Buttons; Inventory > Container Helpers > Page Keybinds (A/D, W/S); Inventory > Container Helpers > Ignore Filler Items; Inventory > Container Helpers > Enter Confirms Signs; Inventory > Container Helpers > No Cursor Reset; Inventory > Click Fixes; Inventory > Experimentation Stats > Wiki Lookup Key; Inventory > Experimentation Stats > Ability Menu Fix
+Other Menus = Inventory > Container Helpers; Inventory > Fast Travel; Inventory > Inferno Minion > Old SkyBlock Menu Shortcuts; Inventory > Experimentation Stats > Tia Relay Helper
+Highlights = Inventory > Menu Highlights; Inventory > Guide Highlight; Inventory > Bazaar & Progress > Level Up / Bestiary Progress; Inventory > Bazaar & Progress > Commission Highlight
+Crafting & Enchanting = Inventory > Craft Helper; Inventory > Craft Materials; Inventory > Supercraft; Inventory > Enchanting; Inventory > Anvil Helper; Inventory > Stop At Wanted Reforge
+Experiments & Harp = Inventory > Inventory Buttons > Experimentation Table Helper; Inventory > Experimentation Table; Inventory > Experimentation Stats; Inventory > Harp
+Museum & Accessories = Inventory > Museum Helper; Inventory > Accessories; Inventory > Abiphone
+Minions = Inventory > Minion Helper; Inventory > Inferno Minion
+Items = Inventory > Ability Cooldowns; Inventory > Obtained Date; Inventory > Animated Dye Armor; Inventory > Item Search Highlight
+
+@ Bazaar & Auction | coins |
+Auction House = Inventory > Auction Price Input; Inventory > Auction Price Comparison; Inventory > Fancy Auction House; Inventory > Bazaar & Auction Tools > Manage Auctions Helper; Inventory > Bazaar & Auction Tools > Auction Outbid Warning; Inventory > Price History
+Bazaar = Inventory > Bazaar & Progress; Inventory > Bazaar & Auction Tools; Inventory > Bazaar Helpers; Inventory > Bazaar Flips; Inventory > Insta-Sell Items; Chat > Bazaar
+Search = Inventory > Auction / Bazaar Search
+Trading & Shops = Tooltips & Value > Trade Menu; Tooltips & Value > Trade History; Tooltips & Value > NPC Trades; Tooltips & Value > NPC Sell Limit; Tooltips & Value > Bits / Copper Shops; Tooltips & Value > Price Paid
+
+@ Tooltips & Value | tag | Tooltips & Value
+~ Tooltips
+Tooltips = Tooltips & Value > Tooltips; Tooltips & Value > Tooltip Border; Tooltips & Value > Tooltip Extras
+Item Details = Tooltips & Value > Item Details
+Lore Extras = Tooltips & Value > Item Lore Extras; Tooltips & Value > Museum; Tooltips & Value > RNG Meter
+Focus Mode = Tooltips & Value > Focus Mode
+~ Item Value
+Item Value = Tooltips & Value > Item Value
+~ Enchants
+Enchants = Tooltips & Value > Enchant Colors; Tooltips & Value > Enchant Tooltip Extras
+
+# Utility
+
+@ Chat | message-square | Chat
+~ Chat
+Chat Window = Chat > Chat QoL
+History & Search = Chat > Chat QoL > Infinite Chat History; Chat > Chat QoL > Keep History Across Restarts; Chat > Chat QoL > Keep Scroll Position On Reopen; Chat > Chat QoL > Chat Log Files; Chat > Confirm Prompts > Chat Search (Ctrl+F)
+Look = Chat > Chat QoL > Chat Timestamps; Chat > Chat QoL > Compact Channel Lines; Chat > Chat QoL > Gradient [TeslaMaps] Prefix; Chat > Chat QoL > Prefix Gradient Color A; Chat > Chat QoL > Prefix Gradient Color B; Chat > Chat QoL > Pet Rarity In Drop Lines; Chat > Chat QoL > Real Name For Enchanted Book Drops; Chat > Message Indicator; Chat > Confirm Prompts > Chat Emotes
+Sending = Chat > Send Queue; Chat > Confirm Prompts; Chat > Chat QoL > Hotkey Delay After Chat (ms)
+Extras = Chat > More Chat; Chat > Chat Extras; Chat > TeslaMaps Chat; Chat > SkyBlock Level Filter
+~ Filters
+Chat Filter = Chat > Filter
+Compact Lines = Chat > Filter > Compact Combat Lines; Chat > Filter > Compact Drop & Economy Lines; Chat > Filter > Compact Mining Lines; Chat > Filter > Compact Melody Party Messages; Chat > Filter > Compact Hoppity Finds
+Dungeon = Chat > Filter > Dungeon Filter Action; Chat > Filter > Hide Blessing Messages; Chat > Filter > Hide Essence Messages; Chat > Filter > Hide Key Pickups; Chat > Filter > Hide Door Opens; Chat > Filter > Hide Wish Heal Messages; Chat > Filter > Hide All "picked up"; Chat > Filter > Hide Dungeon Start Lines; Chat > Filter > Hide Dungeon Ability Lines; Chat > Filter > Hide Puzzle Lines; Chat > Filter > Hide Run End Lines
+Combat = Chat > Combat / Misc
+Spam & Info = Chat > Spam / Info
+More Filters = Chat > More Filters
+More: Dungeon = Chat > More Filters > Hide All [BOSS] Lines; Chat > More Filters > Hide Dungeon Rare Rewards (others); Chat > More Filters > Hide Solo Class Messages; Chat > More Filters > Hide Fairy Messages; Chat > More Filters > Hide "Blocks in the way"; Chat > More Filters > Hide F4 Spirit Lines; Chat > More Filters > Hide Mort; Chat > More Filters > Hide Key / Door Messages; Chat > More Filters > Hide Damage Taken; Chat > More Filters > Hide Ability Used / Available; Chat > More Filters > Hide Hellion Shield Lines
+More: Lobby & Social = Chat > More Filters > Hide Lobby Messages; Chat > More Filters > Friend/Guild Join & Leave; Chat > More Filters > Hide More Warp/Visit Messages; Chat > More Filters > Hide Teleport Pad Messages; Chat > More Filters > Hide Fire Sales; Chat > More Filters > Hide Useless Warnings; Chat > More Filters > Hide Useless Notifications; Chat > More Filters > Hide Reward Reminders; Chat > More Filters > Hide Claim Reminders
+More: Skills & Events = Chat > More Filters > Hide Bazaar/AH Progress Lines; Chat > More Filters > Slayer Quest Chat; Chat > More Filters > Hide Hoppity Egg Spawns; Chat > More Filters > Hide Chocolate Factory Upgrades; Chat > More Filters > Hide Others' Sacrifices; Chat > More Filters > Hide "No Pests" Line; Chat > More Filters > Hide Gift Rewards; Chat > More Filters > Hide Anita Fortune (outside Garden); Chat > More Filters > Hide Pet Level Ups; Chat > More Filters > Hide Loadout Equipped; Chat > More Filters > Hide Rare Drops; Chat > More Filters > Hide Charm Shards
+Own Filters = Chat > Own Filters
+Compact Lines = Chat > Compact Lines; Chat > Compact Messages; Chat > Compact & Tweaks
+~ Commands
+Suggestions & Fixes = Chat > Command Suggestions; Chat > Command Helpers; Chat > Calculator
+Shortcuts = Chat > Command Shortcuts; Chat > Abiphone > Shortcut Command Chains
+Calls = Chat > Call Links; Chat > Abiphone
+
+@ Timers | alarm-clock | Timers
+Cooldowns = Timers > -; Timers > Cooldowns; Timers > Kicked
+Reminders = Timers > SkyBlock Reminders; Timers > Custom Todos; Timers > Daily Timers
+
+@ Waypoints | map-pin | Ordered Waypoints
+~ Routes
+Routes = Ordered Waypoints > -
+Display = Ordered Waypoints > Display; Ordered Waypoints > Trace Line
+Progression = Ordered Waypoints > Progression
+Editor = Ordered Waypoints > Setup Mode; Ordered Waypoints > Editor & Keys; Ordered Waypoints > Waypoint Groups
+~ Navigation
+Navigation = Ordered Waypoints > Island Navigation; Render > Chat Waypoint; Render > NPC Finder; Secrets & Waypoints > Fairy Souls
+Beams & Lines = Render > Beacons & Lines
+
+@ Sounds | volume-2 | Sounds
+Dungeon = Sounds > Wither Key; Sounds > Secret Found; Sounds > Last Breath
+Custom Sounds = Sounds > Etherwarp; Sounds > Arrow Hit; Sounds > Sound Picker
+Mute = Sounds > Sound Hiders
+Sound Manager = Sounds > Sound Manager; Sounds > Sound & Particle Tracker; Sounds > Mono Audio
+
+@ Automation | bot | Auto
+Auto GFS = Auto > Auto GFS; Auto > Triggers; Auto > Items to Refill
+Sacks = Auto > Get From Sacks
+Dungeon = Auto > Special; Auto > Auto Wish; Auto > Chests
+Movement & Join = Auto > Movement; Auto > Hypixel
+
+@ Misc | layout-grid | QoL & Misc, Screenshots
+~ Quality of Life
+Game = QoL & Misc > Game Tweaks; QoL & Misc > Window; QoL & Misc > Server Restart; QoL & Misc > Hotbar; QoL & Misc > Text Fields; Skills > Fixes
+Alerts = QoL & Misc > Screen Flash; QoL & Misc > Notification Popups
+Text = QoL & Misc > Text
+~ Screenshots
+Screenshots = Screenshots > Screenshots
+Shared Images = Screenshots > Shared Images
+
+# Visual
+
+@ Render | eye | Render
+~ World
+World & Camera = Render > World; Render > Time Changer; Render > Zoom; Render > Smoothness; Render > Crouch; Render > Loading Screens
+Blocks = Render > Block Overlay; Render > Etherwarp; Render > Dungeon Textures; Render > Private Island Teleport Pads
+~ Effects
+Screen Effects = Render > Motion Blur; Render > Low Health Vignette; Render > Hurt Tint; Render > Particles
+Rare Drops = Render > Rare Drop Effects
+Abilities = Render > Ability Radius; Render > Mage Beam; Render > Wither Cloak; Render > Projectile Trajectories; Render > Arrows; Render > Walked Path Trail
+~ Player & Items
+Player = Render > Cape; Render > Cosmetics; Render > Nametag Tweaks; Render > Entity Highlight
+Items & Crosshair = Render > Held Item; Render > Dropped Items; Render > Crosshair
+
+@ Hide | eye-off | Hide
+~ World
+Players & Entities = Hide > Hide Players; Hide > Player Armor; Hide > Far Entities; Hide > Glitched Mobs; Hide > Name Tags
+World & Weather = Hide > Screen & World Hiders; Hide > World & Weather
+Combat Effects = Hide > Combat Effects; Hide > Held Item
+~ Screen
+Screen Overlays = Hide > Screen Overlays
+Bars & Hearts = Hide > Interface > Hide Armor Bar; Hide > Interface > Hide Hunger Bar; Hide > Interface > Hide Health Hearts; Hide > Interface > Hide Air Bubbles; Hide > Interface > Hide Absorption Hearts; Hide > Interface > Hide Mount Health; Hide > Interface > Hide Boss Bar; Hide > Interface > Hide XP Bar; Hide > Interface > Stop Hearts Bouncing
+Items & Inventory = Hide > Interface; Hide > Inventory
+Action Bar = Hide > Action Bar
+Camera = Hide > Camera; Hide > Streamer Mode
+~ Dungeon
+Dungeon Objects = Hide > Hide Dungeon Objects
+Boss Fights = Hide > Boss Fights; Hide > Clean End
+
+@ Mob Visuals | ghost | Mob Visuals
+Mob Visuals = Mob Visuals > Mob Visuals
+Highlights & Nametags = Mob Visuals > Mob Type Icons; Mob Visuals > Ice Spray; Mob Visuals > Nametags
+
+@ HUD | layout-dashboard | HUD Widgets, Trackers
+~ Widgets
+Scoreboard & Tab = HUD Widgets > Custom Scoreboard; HUD Widgets > Tab List; HUD Widgets > Tab Widgets HUD; HUD Widgets > Tab Widgets
+Player = HUD Widgets > Player Stats; HUD Widgets > Armor HUD; HUD Widgets > Absorption Hearts; HUD Widgets > Vanilla Mana Bar; HUD Widgets > SkyBlock Level; HUD Widgets > Quiver; HUD Widgets > Effect Timers; HUD Widgets > Spring Boots; Render > HUD
+Vanilla HUD = HUD Widgets > Movable Vanilla HUD; HUD Widgets > Title Stack
+World Info = HUD Widgets > Mayor Overlay; HUD Widgets > Lobby Players; HUD Widgets > Island Beacon Power; HUD Widgets > Minions Widget; HUD Widgets > Maxwell Power; HUD Widgets > Crown of Avarice; HUD Widgets > Bits
+Performance = Interface > Performance HUD
+~ Trackers
+Profit Trackers = Trackers > Profit Tracker; Trackers > Custom Trackers; Trackers > Trackers
+
+# Interface
+
+@ Profiles | user-round-cog | Profiles
+Profiles = Profiles > -
+Backups = Profiles > Backups
+
+@ Interface | sliders-vertical | Interface, Menu & Skybox
+~ Look
+Style = Interface > Style
+Config Screen = Interface > Config Screen; Interface > Sounds
+HUD Editor = Interface > HUD Positions; Interface > Titles
+~ Config
+Access = Interface > Config Hotkey; Interface > Config Access
+Updates & Scope = Interface > Updates; Interface > Outside SkyBlock
+~ Menu & Skybox
+Main Menu = Menu & Skybox > Main Menu; Menu & Skybox > Menu Buttons
+Skybox = Menu & Skybox > In-World Skybox
+~ Profile Viewer
+Profile Viewer = Interface > Profile Viewer
+
+@ Legit Mode | shield-check | Legit Mode
+Legit Mode = Legit Mode > Legit Mode
+
+@ Dev | bug | Dev & Debug
+Dev Tools = Dev & Debug > Dev Tools; Dev & Debug > Errors
+Performance & Compat = Dev & Debug > Performance & Compat; Dev & Debug > Feature Conditions

@@ -97,7 +97,7 @@ public final class CustomTrackers {
                     TeslaMapsConfig c = cfg();
                     b.label("Custom Trackers");
                     b.toggle("Custom Profit Trackers", () -> c.customTrackers, v -> c.customTrackers = v)
-                            .desc("Your own trackers: pick items (ids or names, comma separated), islands and coins. Position in /tmap gui.");
+                            .desc("Your own trackers for chosen items, islands and coins");
                     b.dropdown("  Edit", SLOT_NAMES, () -> SLOT_NAMES[selected], v -> {
                         for (int i = 0; i < SLOTS; i++) if (SLOT_NAMES[i].equals(v)) selected = i;
                     });

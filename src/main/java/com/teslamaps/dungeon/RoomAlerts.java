@@ -37,7 +37,14 @@ public class RoomAlerts {
             TeslaMapsConfig c = cfg();
             boolean wasCleared = lastState == CheckmarkState.WHITE || lastState == CheckmarkState.GREEN;
             boolean cleared = state == CheckmarkState.WHITE || state == CheckmarkState.GREEN;
-            if (c.roomClearedAlert && cleared && !wasCleared && room.getType() != RoomType.FAIRY
+            // Odin RoomClear: every change to green/white, own text per colour, no fairy/entrance
+            if (c.roomClearedAlert && c.roomClearedOdinStyle) {
+                if (cleared && room.getType() != RoomType.FAIRY && room.getType() != RoomType.ENTRANCE
+                        && !(c.roomClearedNoBlood && room.getType() == RoomType.BLOOD)
+                        && (!c.roomClearedOnlyBloodRush || hasKeyDoor(room))) {
+                    alert(state == CheckmarkState.GREEN ? "§aRoom Complete!" : "Room Cleared!");
+                }
+            } else if (c.roomClearedAlert && cleared && !wasCleared && room.getType() != RoomType.FAIRY
                     && !(c.roomClearedNoBlood && room.getType() == RoomType.BLOOD)
                     && (!c.roomClearedOnlyBloodRush || hasKeyDoor(room))) {
                 alert("§aRoom Cleared!");

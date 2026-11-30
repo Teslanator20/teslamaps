@@ -2,6 +2,7 @@ package com.teslamaps.dungeon;
 
 public enum DungeonFloor {
     UNKNOWN("Unknown", 0),
+    E("Entrance", 0),
     F1("Floor 1", 1),
     F2("Floor 2", 2),
     F3("Floor 3", 3),

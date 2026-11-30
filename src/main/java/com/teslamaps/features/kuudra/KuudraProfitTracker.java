@@ -66,20 +66,25 @@ public final class KuudraProfitTracker {
                 .config("Croesus", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Kuudra Profit Tracker", () -> c.kuudraProfitTracker, v -> c.kuudraProfitTracker = v)
-                            .desc("Adds up every opened Kuudra chest: loot value minus key and Kismet cost (settings above), "
-                                    + "paid/free chests, runs and failed runs, profit per hour. Session and total, saved. Move it in /tmap gui.")
+                            .desc("Opened Kuudra chests: loot minus key and Kismet cost, "
+                                    + "profit per hour")
                             .tags("kuudra", "profit", "vesuvius", "tracker");
                     b.toggle("  Show Outside Kuudra / Crimson Isle", () -> c.kuudraProfitEverywhere, v -> c.kuudraProfitEverywhere = v);
                     b.keybind("  Reset Session Key", () -> c.kuudraProfitResetKey, v -> c.kuudraProfitResetKey = v);
                     b.keybind("  Session / Total Key", () -> c.kuudraProfitViewKey, v -> c.kuudraProfitViewKey = v);
                     b.trackerButtons(tracker);
                 });
+        Feature.of("KuudraChestValue").section("Kuudra")
+                .config("Kuudra", b -> b.toggle("Kuudra Chest Value", () -> cfg().kuudraChestValue,
+                                v -> cfg().kuudraChestValue = v)
+                        .desc("Item prices, key cost and profit in the Paid/Free Chest menu")
+                        .tags("kuudra", "chest", "profit", "value", "paid"));
     }
 
     private static List<String> extra(Tracker.View v) {
         long chests = tracker.count(PAID, v) + tracker.count(FREE, v);
         if (chests == 0) return List.of();
-        String avg = "§eper chest: §6" + ItemPrice.format(tracker.profit(v) / chests);
+        String avg = "§eper chest	" + ItemPrice.signed(tracker.profit(v) / chests);
         if (v != Tracker.View.SESSION || runTimeCount == 0) return List.of(avg);
         long s = runTimeSum / runTimeCount / 1000;
         return List.of(avg, "§eavg run: §f" + s / 60 + "m " + (s % 60 < 10 ? "0" : "") + s % 60 + "s");
@@ -109,6 +114,7 @@ public final class KuudraProfitTracker {
     // Kuudra reward chest GUI: "Paid Chest" / "Free Chest", the Open Reward Chest button carries the lore
     private static void snapshot(AbstractContainerScreen<?> cs) {
         String title = StringUtil.stripTrim(cs.getTitle().getString());
+        if (title.endsWith("Chest Chest")) title = title.substring(0, title.length() - 6);
         boolean paid = title.equals("Paid Chest");
         if (!paid && !title.equals("Free Chest")) return;
         for (Slot slot : cs.getMenu().slots) {

@@ -29,9 +29,9 @@ public final class AdmTerms {
                     b.label("Terminals");
                     b.info("/termsim inf: a numbers terminal that never ends and has no numbers. Escape to stop; chat gets your pace. No first-click protection there.");
                     b.toggle("Hover Terms", () -> cfg().admHoverTerms, v -> cfg().admHoverTerms = v)
-                            .desc("Hovering the slot to click clicks it (numbers: the next number). Termsim only.");
+                            .desc("Hovering the right slot clicks it, /termsim only");
                     b.toggle("Hide Numbers' Numbers", () -> cfg().admHideTermNumbers, v -> cfg().admHideTermNumbers = v)
-                            .desc("In the numbers terminal (\"Click in order!\"), hides the numbers 1-10 so only the solver's order colours are left to go on. Applies to /termsim as well.");
+                            .desc("Hides the 1-10 numbers in Click in order");
                 });
 
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("termsim")

@@ -35,7 +35,7 @@ public final class InstaSellHighlight {
                     TeslaMapsConfig c = b.config();
                     b.label("Insta-Sell Items");
                     b.toggle("Highlight Insta-Sell Items", () -> c.instaSellHighlight, v -> c.instaSellHighlight = v)
-                            .desc("Tints items in your inventory that the bazaar buys right away (Sell Inventory Now), tooltip shows the instant-sell value. Sack menus sorted by value: Tooltips & Value > Sack Table.")
+                            .desc("Tints items the bazaar buys instantly, tooltip shows the value")
                             .tags("bazaar", "sell inventory", "instasell", "sack");
                     b.color("  Highlight Color", () -> c.colorInstaSell, v -> c.colorInstaSell = v);
                 });

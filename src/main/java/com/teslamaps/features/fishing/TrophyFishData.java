@@ -56,7 +56,7 @@ public final class TrophyFishData {
             new Fish("golden_fish", "Golden Fish", "§6"));
 
     // "TROPHY FISH! You caught a Lavahorse GOLD!" and the frog variant
-    private static final Pattern CATCH = Pattern.compile("TROPHY \\w+! You caught an? (.+?) (BRONZE|SILVER|GOLD|DIAMOND)!");
+    private static final Pattern CATCH = Pattern.compile("TROPHY \\w+! You caught (?:an? )?(.+?) (BRONZE|SILVER|GOLD|DIAMOND)(?: x(\\d+))?!");
     private static final Pattern ODGER_HAVE = Pattern.compile("^(Bronze|Silver|Gold|Diamond) ✔ \\(([\\d,]+)\\)$");
     private static final Pattern ODGER_MISSING = Pattern.compile("^(Bronze|Silver|Gold|Diamond) ✖$");
 
@@ -126,7 +126,7 @@ public final class TrophyFishData {
         int tier = java.util.Arrays.asList(TIERS).indexOf(m.group(2));
         ensure();
         int[] c = counts.computeIfAbsent(key, k -> new int[4]);
-        c[tier]++;
+        c[tier] += m.group(3) == null ? 1 : Integer.parseInt(m.group(3));
         lastRaw = raw;
         lastKey = key;
         lastTier = tier;
@@ -172,7 +172,6 @@ public final class TrophyFishData {
         if (updated > 0) {
             version++;
             save();
-            mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Updated " + updated + " trophy fish from Odger."));
         }
     }
 
@@ -186,7 +185,6 @@ public final class TrophyFishData {
         if (mc.player == null) return;
         String uuid = mc.player.getUUID().toString().replace("-", "");
         var profiles = new com.teslamaps.profileviewer.data.SkyblockProfiles(uuid, mc.player.getName().getString());
-        mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §7Loading trophy fish from the API..."));
         profiles.load().thenRun(() -> mc.execute(() -> {
             var p = profiles.getSelectedProfile();
             JsonElement tf = p == null ? null : p.getMemberData().get("trophy_fish");

@@ -54,8 +54,7 @@ public final class GoldenFishTimer {
                     TeslaMapsConfig c = b.config();
                     b.label("Golden Fish");
                     b.toggle("Golden Fish Timer", () -> c.goldenFishTimer, v -> c.goldenFishTimer = v)
-                            .desc("Crimson Isle with a lava rod: spawn window (8-12 min after the first lava cast, -30s per Goldfin Shard level), "
-                                    + "chance, rod reset countdown, interactions and despawn timer. Position in /tmap gui")
+                            .desc("Golden fish spawn window and despawn timer, Crimson Isle")
                             .tags("golden", "fish", "trophy", "lava", "goldfin");
                     b.toggle("  Titles", () -> c.goldenFishTitles, v -> c.goldenFishTitles = v)
                             .desc("Golden Fish! on spawn, Pull! once it is weak");

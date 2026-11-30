@@ -44,7 +44,7 @@ public final class SlayerArmorProgress {
                 .tick(SlayerArmorProgress::tick)
                 .hud("slayerarmorprogress", SlayerArmorProgress::render)
                 .config("Combat", b -> b.toggle("Slayer Armor Progress", () -> cfg().slayerArmorProgress, v -> cfg().slayerArmorProgress = v)
-                        .desc("Worn Revenant / Tarantula / Final Destination / Reaper pieces: kill progress to the next defense upgrade.")
+                        .desc("Kill progress of worn slayer armor to its next upgrade")
                         .tags("slayer", "armor", "kills", "defense"));
     }
 

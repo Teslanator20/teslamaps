@@ -21,6 +21,7 @@ final class Features {
         com.teslamaps.dungeon.DungeonWaypoints.register();
         // wave 1a map
         com.teslamaps.esp.DoorRoute.register();
+        com.teslamaps.features.M4MapMode.register();
         com.teslamaps.features.SecretWaypoints.register();
         // wave 1a boss
         com.teslamaps.features.BossTickHuds.register();
@@ -72,7 +73,6 @@ final class Features {
         com.teslamaps.features.pets.PetOverlay.register();
         com.teslamaps.features.pets.PetLevelTracker.register();
         com.teslamaps.features.HealerFairyEsp.register();
-        com.teslamaps.screen.nia.NiaConfigScreen.registerOptions();
         com.teslamaps.debug.DevAutopilot.register();
         // everything below: /tmap all
         FeatureRegistry.newFeaturesFromHere();
@@ -98,6 +98,7 @@ final class Features {
         com.teslamaps.features.HideWitherKing.register();
         com.teslamaps.features.ScarfSpawnTimer.register();
         com.teslamaps.features.KingRelics.register();
+        com.teslamaps.dungeon.NecronEnd.register();
         com.teslamaps.features.LastBreathSound.register();
         // w02-00-map
         com.teslamaps.dungeon.MapExtras.register();
@@ -383,7 +384,6 @@ final class Features {
         // w10-00-vis
         com.teslamaps.features.ChestEsp.register();
         // w10-09-chat
-        com.teslamaps.features.DungeonChatFilter.register();
         com.teslamaps.features.ChatCompactRulesIslands.register();
         com.teslamaps.features.ChatQueue.register();
         // w10-03-chat
@@ -809,7 +809,6 @@ final class Features {
         com.teslamaps.features.kuudra.KuudraProfitTracker.register();
         com.teslamaps.features.kuudra.KuudraSupplyHelper.register();
         com.teslamaps.features.kuudra.KuudraSupplyProgress.register();
-        com.teslamaps.features.kuudra.KuudraSupplySplits.register();
         com.teslamaps.features.kuudra.KuudraArrowPoison.register();
         com.teslamaps.features.kuudra.KuudraRend.register();
         com.teslamaps.features.kuudra.KuudraQol.register();

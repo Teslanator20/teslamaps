@@ -41,13 +41,13 @@ public final class SlayerTransparency {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Active Boss Transparency", () -> c.slayerBossTransparency, v -> c.slayerBossTransparency = v)
-                            .desc("During your own boss fight every other mob turns see-through. Your boss, the mob you hit last and NPCs stay solid.")
+                            .desc("Other mobs turn see-through during your boss fight")
                             .tags("slayer", "transparent", "hide", "mobs");
                     b.slider("  Transparency (%)", 15, 70, () -> (float) c.slayerBossTransparencyLevel,
                             v -> c.slayerBossTransparencyLevel = Math.round(v), 0);
                     b.toggle("  Also Players", () -> c.slayerBossTransparencyPlayers, v -> c.slayerBossTransparencyPlayers = v);
                     b.toggle("Transparent Magma Cubes (Blaze Quest)", () -> c.slayerMagmaCubeTransparency, v -> c.slayerMagmaCubeTransparency = v)
-                            .desc("Burning Desert with an Inferno Demonlord quest: Magma Cubes and their riders turn see-through.");
+                            .desc("Magma Cubes and riders turn see-through on Inferno quests");
                     b.slider("  Cube Transparency (%)", 0, 100, () -> (float) c.slayerMagmaCubeLevel,
                             v -> c.slayerMagmaCubeLevel = Math.round(v), 0);
                 });
@@ -115,8 +115,8 @@ public final class SlayerTransparency {
 
     private static String subArea() {
         for (String raw : ScoreboardUtils.getScoreboardLines()) {
-            String s = ScoreboardUtils.cleanLine(raw).trim();
-            if (s.startsWith("⏣") || s.startsWith("ф")) return s.substring(1).trim();
+            String s = com.teslamaps.utils.ScoreboardUtils.areaName(raw);
+            if (s != null) return s;
         }
         return "";
     }

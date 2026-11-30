@@ -63,7 +63,7 @@ public final class WishingCompassSolver {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Wishing Compass Solver", () -> c.wishingCompassSolver, v -> c.wishingCompassSolver = v)
-                            .desc("Use a Wishing Compass twice, at least 8 blocks apart, in the same Crystal Hollows zone; the two trails are intersected into a waypoint.")
+                            .desc("Use the compass twice 8+ blocks apart to get a waypoint")
                             .tags("wishing compass", "crystal hollows", "waypoint", "temple", "divan", "odawa", "yolkar");
                 });
         UseItemCallback.EVENT.register((player, level, hand) -> {

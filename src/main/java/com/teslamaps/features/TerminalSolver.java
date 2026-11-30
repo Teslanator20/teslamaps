@@ -55,7 +55,7 @@ public class TerminalSolver {
         TeslaMapsConfig c = TeslaMapsConfig.get();
         if (!c.section("Puzzles & Terminals")) return false;
         if (c.terminalMelodyKeys && term.type == TerminalTypes.MELODY
-                && key >= com.mojang.blaze3d.platform.InputConstants.KEY_1 && key <= com.mojang.blaze3d.platform.InputConstants.KEY_4) {
+                && key >= com.mojang.blaze3d.platform.InputConstants.KEY_1 && key <= com.mojang.blaze3d.platform.InputConstants.KEY_3) {
             keyClick(term, (key - com.mojang.blaze3d.platform.InputConstants.KEY_1) * 9 + 16);
             return true;
         }
@@ -203,7 +203,7 @@ public class TerminalSolver {
         float time = (System.currentTimeMillis() - handler.timeOpened) / 1000f;
         Float oldPB = pbs.get(handler.type.name());
         String suffix;
-        if (com.teslamaps.adm.sim.P3Sim.inSim() && !isSim) {
+        if (com.teslamaps.adm.SimBridge.inSim() && !isSim) {
             suffix = oldPB == null ? "" : "§8(PB " + oldPB + ", not saved in ADS)";
         } else if (oldPB == null || oldPB > time) {
             pbs.put(handler.type.name(), time);
@@ -215,7 +215,7 @@ public class TerminalSolver {
 
         if (TeslaMapsConfig.get().terminalTimes) {
             TerminalUtils.modMessage("§a" + handler.type.termName + (isSim ? " §7(termsim)" : "")
-                    + " §7solved in §6" + String.format("%.2f", time) + "s§7! " + suffix);
+                    + " §7solved in §6" + String.format(java.util.Locale.ROOT, "%.2f", time) + "s§7! " + suffix);
         }
     }
 

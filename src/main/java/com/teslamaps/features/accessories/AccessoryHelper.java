@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 
 public final class AccessoryHelper {
 
-    private static final Pattern BAG_TITLE = Pattern.compile("^Accessory Bag(?: \\(\\d+/\\d+\\))?$");
+    private static final Pattern BAG_TITLE = Pattern.compile("^(?:\\(\\d+/\\d+\\) )?Accessory Bag(?: \\(\\d+/\\d+\\))?$");
     private static final String[] FILTERS = {"All", "Missing", "Upgrades"};
     private static final int W = 180, ROW = 18, HEAD = 14, FOOT = 14;
 
@@ -58,10 +58,10 @@ public final class AccessoryHelper {
                 .config("Inventory", b -> {
                     b.label("Accessories");
                     b.toggle("Accessory Helper", () -> cfg().accessoryHelper, v -> cfg().accessoryHelper = v)
-                            .desc("Panel next to the Accessory Bag: missing and upgradable accessories, cheapest coins per Magical Power first.");
+                            .desc("Missing and upgradable accessories, cheapest per MP first");
                     b.toggle("  Highest Tier Only", () -> cfg().accessoryHelperHighestOnly, v -> cfg().accessoryHelperHighestOnly = v);
                     b.toggle("Accessory Status In Tooltip", () -> cfg().accessoryTooltip, v -> cfg().accessoryTooltip = v)
-                            .desc("Collected / Upgrade / Upgradable / Downgrade / Missing on every accessory.");
+                            .desc("Collected, upgrade or missing line on each accessory");
                     b.toggle("  Status Symbol In Slots", () -> cfg().accessorySlotSymbol, v -> cfg().accessorySlotSymbol = v);
                     b.info("Open every Accessory Bag page once so the owned accessories are known");
                 });

@@ -45,7 +45,7 @@ public final class SharkCounter {
                 .serverChat(SharkCounter::onChat)
                 .hudHiddenInInventory("sharkcounter", SharkCounter::render)
                 .config("Fishing", b -> b.toggle("Shark Counter", () -> cfg().sharkCounter, v -> cfg().sharkCounter = v)
-                        .desc("Fishing Festival: sharks caught per type while holding a water rod, summary in chat when the festival ends (/tmap gui)."));
+                        .desc("Fishing Festival sharks per type, chat summary at the end"));
     }
 
     private static int total() {

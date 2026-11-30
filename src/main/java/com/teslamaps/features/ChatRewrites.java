@@ -59,9 +59,9 @@ public final class ChatRewrites {
                     TeslaMapsConfig c = cfg();
                     b.label("Chat Extras");
                     b.toggle("Profile Badges In Chat", () -> c.chatProfileBadges, v -> c.chatProfileBadges = v)
-                            .desc("Adds the ♲ Ironman / Ⓑ Bingo / ☀ Stranded symbol (and Crimson faction) from the tab list behind the sender's name");
+                            .desc("Ironman, Bingo and Stranded symbols behind names");
                     b.toggle("Guild Bridge Formatting", () -> c.bridgeFormat, v -> c.bridgeFormat = v)
-                            .desc("Guild lines of your bridge bot (\"Guild > Bot: Name » text\") become \"Bridge > Name: text\". Set the bot with /tmap bridgebot <name>");
+                            .desc("Bridge bot lines read \"Bridge > Name: text\"");
                     b.info("  Bridge bot: /tmap bridgebot <name>");
                     b.color("  Bridge Name Color", () -> c.bridgeNameColor, v -> c.bridgeNameColor = v);
                     b.toggle("Log Search (/tmap logsearch)", () -> c.logSearch, v -> c.logSearch = v)

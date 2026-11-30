@@ -40,7 +40,7 @@ public final class GoldenGoblinHighlight {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Highlight Your Golden Goblin", () -> c.goldenGoblinHighlight, v -> c.goldenGoblinHighlight = v)
-                            .desc("Marks the Golden or Diamond Goblin that spawned for you (matched to the spawn message within 10 s). Turn on Tracer below for a line to it.")
+                            .desc("Marks the Golden or Diamond Goblin that spawned for you")
                             .tags("golden goblin", "diamond goblin", "goblin", "highlight", "esp", "line");
                     b.espStyle("Goblin", () -> c.goldenGoblinEsp);
                 });

@@ -43,7 +43,7 @@ public final class YawPitchHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Yaw / Pitch");
                     b.toggle("Yaw / Pitch Display", () -> c.yawPitchHud, v -> c.yawPitchHud = v)
-                            .desc("Normalized yaw and pitch while holding a farming tool in the Garden (/tmap gui)")
+                            .desc("Yaw and pitch while holding a farming tool in the Garden")
                             .tags("yaw", "pitch", "angle", "rotation", "farm");
                     b.toggle("  Show Pitch", () -> c.yawPitchShowPitch, v -> c.yawPitchShowPitch = v);
                     b.toggle("  Show Everywhere", () -> c.yawPitchEverywhere, v -> c.yawPitchEverywhere = v)

@@ -97,13 +97,13 @@ public final class DojoHelper {
                     b.toggle("  Stamina", () -> c.dojoStamina, v -> c.dojoStamina = v)
                             .desc("Wall holes: green = coming towards you, orange = moving away");
                     b.toggle("  Mastery", () -> c.dojoMastery, v -> c.dojoMastery = v)
-                            .desc("Time left per lime wool (ping and arrow flight taken off) and a line to the next one");
+                            .desc("Time left per lime wool and a line to the next one");
                     b.toggle("  Discipline", () -> c.dojoDiscipline, v -> c.dojoDiscipline = v)
                             .desc("Only the zombies that match your held sword glow");
                     b.toggle("  Swiftness", () -> c.dojoSwiftness, v -> c.dojoSwiftness = v)
                             .desc("Marks the newest block");
                     b.toggle("  Control", () -> c.dojoControl, v -> c.dojoControl = v)
-                            .desc("Box where to aim ahead of the Wither Skeleton, green when you look at it");
+                            .desc("Box to aim at ahead of the Wither Skeleton");
                     b.toggle("  Tenacity", () -> c.dojoTenacity, v -> c.dojoTenacity = v)
                             .desc("Fireball path and the block it will hit");
                 });

@@ -28,7 +28,7 @@ public final class Experimentation {
     private static final Pattern ROUNDS_NEEDED = Pattern.compile("(?:Chain|Series) of (\\d+):");
     private static final Pattern TYPE = Pattern.compile("(Superpairs|Chronomatron|Ultrasequencer) \\((.+)\\)");
     private static final Pattern ROUND = Pattern.compile("Round: (\\d+)");
-    private static final Pattern XP = Pattern.compile("^([\\d.]+)k Enchanting Exp$");
+    private static final Pattern XP = Pattern.compile("^(\\d+(?:,\\d+)*(?:\\.\\d+)?)([kMB]?) Enchanting Exp$");
 
     private static Feature feature;
     private static Screen lastScreen;
@@ -51,12 +51,12 @@ public final class Experimentation {
                 .config("Inventory", b -> {
                     b.label("Experimentation Table");
                     b.toggle("Experimentation Alerts", () -> cfg().experimentationAlerts, v -> cfg().experimentationAlerts = v)
-                            .desc("Max-rounds beep, ultra-rare alert and Superpairs XP on the dyes.");
+                            .desc("Max-rounds beep, ultra-rare alert and Superpairs XP on the dyes");
                     b.toggle("  Max Superpairs Clicks Alert", () -> cfg().expMaxRoundsAlert, v -> cfg().expMaxRoundsAlert = v);
                     b.toggle("  Ultra-Rare Alert", () -> cfg().expUltraRareAlert, v -> cfg().expUltraRareAlert = v);
                     b.toggle("  Superpairs XP On Dyes", () -> cfg().expSuperpairsXp, v -> cfg().expSuperpairsXp = v);
                     b.toggle("Hide Tooltips In Chronomatron/Ultrasequencer", () -> cfg().expHideTooltips, v -> cfg().expHideTooltips = v)
-                            .desc("No item tooltips in those two games, so they never cover the flashing slots.");
+                            .desc("Tooltips never cover the flashing slots");
                 });
     }
 
@@ -193,7 +193,7 @@ public final class Experimentation {
             }
             if (c.expSuperpairsXp && BuiltInRegistries.ITEM.getKey(st.getItem()).getPath().endsWith("_dye")) {
                 Matcher m = XP.matcher(StringUtil.stripTrim(st.getHoverName().getString()));
-                if (m.find()) xp.put(slot.index, m.group(1) + "k");
+                if (m.find()) xp.put(slot.index, m.group(1) + m.group(2));
             }
         }
         xpText = xp;

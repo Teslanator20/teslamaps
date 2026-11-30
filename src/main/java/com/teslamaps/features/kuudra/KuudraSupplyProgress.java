@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 /** Supply pick-up progress as a movable bar instead of Hypixel's centre title, plus the "Already Picking" alert. */
 public final class KuudraSupplyProgress {
 
-    private static final Pattern PROGRESS = Pattern.compile("\\[\\|+\\]\\s*(\\d+)%");
+    private static final Pattern PROGRESS = Pattern.compile("\\[[| ]*\\|[| ]*]\\s*(\\d+)%");
     private static final int W = 100, H = 24;
 
     private static Feature feature;
@@ -46,11 +46,11 @@ public final class KuudraSupplyProgress {
                 .config("Kuudra", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("  Supply Progress HUD", () -> c.kuudraSupplyProgress, v -> c.kuudraSupplyProgress = v)
-                            .desc("Hides Hypixel's '[|||] n%' pick-up title and draws a smooth, movable bar instead (/tmap gui). "
-                                    + "Gone at 100%, on drop or after 2s without an update.")
+                            .desc("Smooth pick-up bar instead of the Hypixel % title. "
+                                    + "Move it in /tmap gui")
                             .tags("supply", "progress", "title");
                     b.toggle("  Already Picking Alert", () -> c.kuudraAlreadyPicking, v -> c.kuudraAlreadyPicking = v)
-                            .desc("Big 'Already Picking' when someone else is already picking up that supply");
+                            .desc("Big title when someone else is picking that supply");
                     b.slider("    Alert Seconds", 0.5f, 5f, () -> c.kuudraAlreadyPickingSecs, v -> c.kuudraAlreadyPickingSecs = v, 1);
                 });
     }
@@ -59,12 +59,19 @@ public final class KuudraSupplyProgress {
         return feature != null && cfg().kuudraSupplyProgress && feature.active() && KuudraContext.phase() == KuudraContext.SUPPLIES;
     }
 
+    /** Supply pick-up bar "[|||] n%" -> n, -1 for any other text. Any thread. */
+    static int pickupPercent(String text) {
+        if (text == null || text.indexOf('%') < 0 || text.indexOf('[') < 0) return -1;
+        Matcher m = PROGRESS.matcher(StringUtil.strip(text));
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
     /** Title / subtitle / action bar hook, main thread. True = hide the vanilla text. */
     public static boolean onText(String text) {
-        if (!active() || text.indexOf('%') < 0) return false;
-        Matcher m = PROGRESS.matcher(StringUtil.strip(text));
-        if (!m.find()) return false;
-        double p = Double.parseDouble(m.group(1));
+        if (!active()) return false;
+        int pct = pickupPercent(text);
+        if (pct < 0) return false;
+        double p = pct;
         long now = ServerTickTimer.now();
         if (current >= 0 && p > current) {
             last = current;

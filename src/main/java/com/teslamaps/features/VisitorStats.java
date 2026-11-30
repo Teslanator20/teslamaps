@@ -3,6 +3,7 @@ package com.teslamaps.features;
 // Ported from SkyHanni's GardenVisitorDropStatistics.kt (+ VisitorReward.kt)
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.croesus.PriceManager;
+import com.teslamaps.features.visitors.Visitors;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.render.gui.HudStyle;
@@ -29,7 +30,6 @@ import java.util.regex.Pattern;
 /** Lifetime visitor numbers: accepted/denied, copper, xp, coins spent, bits, powder, rarities, rare rewards. */
 public final class VisitorStats {
 
-    private static final Pattern ACCEPTED = Pattern.compile("^OFFER ACCEPTED with (.+) \\((.+)\\)$");
     private static final Pattern GAIN = Pattern.compile("^\\+([\\d,.]+k?) (Copper|Garden Experience|Farming XP|Bits|Mithril Powder|Gemstone Powder)$");
     private static final Pattern REQUIRED = Pattern.compile("^(.+?)(?: x([\\d,]+))?$");
     private static final String[] RARITIES = {"UNCOMMON", "RARE", "LEGENDARY", "MYTHIC", "SPECIAL"};
@@ -73,10 +73,10 @@ public final class VisitorStats {
                     TeslaMapsConfig c = b.config();
                     b.label("Visitor Statistics");
                     b.toggle("Visitor Statistics", () -> c.visitorStats, v -> c.visitorStats = v)
-                            .desc("Lifetime visitor numbers: accepted/denied, copper, farming + garden xp, coins spent, bits, powder, rarities and rare rewards (/tmap gui)")
+                            .desc("Lifetime visitor stats: rewards, copper, xp, rarities")
                             .tags("visitor", "copper", "drops", "statistics", "bouquet", "space helmet");
                     b.toggle("  Only On The Barn Plot", () -> c.visitorStatsOnlyBarn, v -> c.visitorStatsOnlyBarn = v);
-                    b.button("Reset Visitor Statistics", VisitorStats::reset);
+                    b.button("Reset Visitor Statistics", VisitorStats::reset).desc("Sets all visitor statistics back to 0");
                 });
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("visitorstats")
@@ -117,13 +117,13 @@ public final class VisitorStats {
         if (!c.visitorStats || !c.section("Garden") || slot == null || !slot.hasItem() || slot.container instanceof Inventory) return;
         if (!SkyblockUtils.isInGarden()) return;
         String name = StringUtil.stripTrim(slot.getItem().getHoverName().getString());
-        if (name.equals("Refuse Offer") && slot.index == 33) {
+        if (name.equals("Refuse Offer") && slot.index == Visitors.REFUSE_SLOT) {
             c.visitorStatDenied++;
             TeslaMapsConfig.save();
             dirty = true;
             return;
         }
-        if (!name.equals("Accept Offer") || slot.index != 29) return;
+        if (slot.index != Visitors.ACCEPT_SLOT || !Visitors.isAcceptOffer(slot.getItem())) return;
         pendingRewards.clear();
         pendingCoins = 0;
         String section = "";
@@ -151,7 +151,7 @@ public final class VisitorStats {
         if (!SkyblockUtils.isInGarden()) return;
         String t = StringUtil.stripTrim(text);
         TeslaMapsConfig c = cfg();
-        Matcher m = ACCEPTED.matcher(t);
+        Matcher m = Visitors.OFFER_ACCEPTED.matcher(t);
         if (m.matches()) {
             lastAccept = System.currentTimeMillis();
             c.visitorStatAccepted++;

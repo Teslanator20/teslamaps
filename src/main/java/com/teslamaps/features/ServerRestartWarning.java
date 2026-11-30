@@ -43,7 +43,7 @@ public final class ServerRestartWarning {
                     TeslaMapsConfig c = cfg();
                     b.label("Server Restart");
                     b.toggle("Server Restart Warning", () -> c.serverRestartWarning, v -> c.serverRestartWarning = v)
-                            .desc("Warns when Hypixel announces a server restart and counts down the \"Server closing\" scoreboard line.");
+                            .desc("Warns on server restart and counts down the closing time");
                     b.toggle("  Sound On Announcement", () -> c.serverRestartSound, v -> c.serverRestartSound = v);
                     b.toggle("  Countdown Title", () -> c.serverRestartTitle, v -> c.serverRestartTitle = v);
                     b.toggle("  Countdown HUD", () -> c.serverRestartHud, v -> c.serverRestartHud = v);

@@ -56,13 +56,13 @@ public final class GardenMenuHelpers {
                     TeslaMapsConfig c = b.config();
                     b.label("Garden Menus");
                     b.toggle("Zorro's Cape Contest Protection", () -> c.zorroCapeProtection, v -> c.zorroCapeProtection = v)
-                            .desc("Blocks claiming Jacob's Contest rewards (single or Bulk Claim) while Zorro's Cape is not equipped. Reads your cloak from /equipment, open it once.")
+                            .desc("Blocks contest reward claims without Zorro's Cape on")
                             .tags("jacob", "contest", "medals", "zorro", "cloak");
                     b.toggle("Visitor Supercraft Button", () -> c.visitorSupercraft, v -> c.visitorSupercraft = v)
-                            .desc("When your sacks hold the ingredients for an item the visitor wants, slot 31 becomes a Supercraft button that opens /viewrecipe. Uses the sack amounts TeslaMaps knows.")
+                            .desc("Supercraft button in visitor menus when sacks have the items")
                             .tags("visitor", "supercraft", "sacks", "recipe");
                     b.toggle("Visitor Accept Key", () -> c.visitorAcceptHotkey, v -> c.visitorAcceptHotkey = v)
-                            .desc("A key that clicks Accept Offer in a visitor menu.")
+                            .desc("A key that clicks Accept Offer in a visitor menu")
                             .tags("visitor", "accept", "hotkey")
                             .cheat();
                     b.keybind("  Accept Key", () -> c.visitorAcceptKey, v -> c.visitorAcceptKey = v);
@@ -94,8 +94,7 @@ public final class GardenMenuHelpers {
         if ((cfg().visitorSupercraft || cfg().visitorAcceptHotkey) && SkyblockUtils.isInGarden() && slots.size() > SUPERCRAFT_SLOT) {
             if (!visitorChecked || cs.getMenu().containerId != visitorContainer) {
                 ItemStack accept = slots.get(ACCEPT_SLOT).getItem();
-                if (isVisitorInfo(slots.get(INFO_SLOT).getItem())
-                        && StringUtil.stripTrim(accept.getHoverName().getString()).equals("Accept Offer")) {
+                if (com.teslamaps.features.visitors.Visitors.isVisitorMenu(slots)) {
                     visitorChecked = true;
                     visitorContainer = cs.getMenu().containerId;
                     inVisitor = true;
@@ -112,13 +111,6 @@ public final class GardenMenuHelpers {
         visitorChecked = false;
         visitorContainer = -1;
         superCraftId = null;
-    }
-
-    private static boolean isVisitorInfo(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        ItemLore lore = stack.get(DataComponents.LORE);
-        if (lore == null || lore.lines().size() != 4) return false;
-        return StringUtil.strip(lore.lines().get(3).getString()).startsWith("Offers Accepted: ");
     }
 
     // ---------------------------------------------------------------- supercraft

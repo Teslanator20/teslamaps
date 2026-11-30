@@ -25,7 +25,7 @@ public final class TooltipBorder {
                     TeslaMapsConfig c = b.config();
                     b.label("Tooltip Border");
                     b.toggle("Rarity Tooltip Border", () -> c.rarityTooltipBorder, v -> c.rarityTooltipBorder = v)
-                            .desc("Draws the tooltip frame in the rarity colour of the hovered item.");
+                            .desc("Draws the tooltip frame in the rarity colour of the hovered item");
                     b.slider("  Border Opacity", 0f, 1f, () -> c.rarityTooltipBorderOpacity, v -> c.rarityTooltipBorderOpacity = v, 2);
                 });
     }

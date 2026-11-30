@@ -45,7 +45,7 @@ public final class PhantomleafSolver {
                     TeslaMapsConfig c = b.config();
                     b.label("Greenhouse");
                     b.toggle("Phantomleaf Solver", () -> c.phantomleafSolver, v -> c.phantomleafSolver = v)
-                            .desc("Reads the volume of the Phantomleaf hint sound and puts beacons on every block it can hide in. Stand still for a hint, move a bit to narrow it down.")
+                            .desc("Beacons on blocks the Phantomleaf can hide in")
                             .tags("greenhouse", "mutation", "hide and seek");
                 });
     }

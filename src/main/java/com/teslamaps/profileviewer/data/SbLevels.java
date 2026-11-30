@@ -163,11 +163,22 @@ public class SbLevels {
 
     private static final Map<String, long[]> SLAYER_XP = Map.of(
             "zombie", new long[]{5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000},
-            "spider", new long[]{5, 25, 200, 1000, 5000, 20000, 100000, 400000, 1000000},
+            "spider", new long[]{5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000},
             "wolf", new long[]{10, 30, 250, 1500, 5000, 20000, 100000, 400000, 1000000},
             "enderman", new long[]{10, 30, 250, 1500, 5000, 20000, 100000, 400000, 1000000},
             "blaze", new long[]{10, 30, 250, 1500, 5000, 20000, 100000, 400000, 1000000},
             "vampire", new long[]{20, 75, 240, 840, 2400});
+
+    /** Total xp per slayer level for a slayer_bosses key (zombie, spider, wolf, enderman, blaze, vampire). */
+    public static long[] slayerXp(String key) {
+        return SLAYER_XP.getOrDefault(key, SLAYER_XP.get("wolf"));
+    }
+
+    public static int slayerLevel(String key, long xp) {
+        int level = 0;
+        for (long t : slayerXp(key)) if (xp >= t) level++;
+        return level;
+    }
 
     private static final List<String> KUUDRA_TIERS = List.of("none", "hot", "burning", "fiery", "infernal");
 
@@ -178,9 +189,7 @@ public class SbLevels {
         long defeats = 0;
         for (Map.Entry<String, long[]> slayer : SLAYER_XP.entrySet()) {
             JsonObject boss = obj(bosses, slayer.getKey());
-            long xp = num(boss, "xp");
-            int level = 0;
-            for (long threshold : slayer.getValue()) if (xp >= threshold) level++;
+            int level = slayerLevel(slayer.getKey(), num(boss, "xp"));
             for (int i = 0; i < level; i++) levels += arr(task, "slayer_level_up_xp", i);
             for (int tier = 0; tier < 5; tier++) {
                 if (num(boss, "boss_kills_tier_" + tier) > 0) defeats += arr(task, "defeat_slayers_xp", tier);

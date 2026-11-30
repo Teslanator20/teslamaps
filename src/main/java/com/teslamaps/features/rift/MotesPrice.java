@@ -45,10 +45,10 @@ public final class MotesPrice {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Motes Price In Tooltip", () -> c.riftMotesPrice, v -> c.riftMotesPrice = v)
-                            .desc("In the Rift every item shows what the Motes NPC pays for it, +5% per McGrubber burger stack.");
+                            .desc("Motes NPC price of every item in tooltips");
                     b.slider("  McGrubber Stacks", 0f, 5f, () -> (float) c.riftMcGrubberStacks, v -> c.riftMcGrubberStacks = Math.round(v));
                     b.toggle("  Auto-Detect McGrubber Stacks", () -> c.riftMcGrubberAuto, v -> c.riftMcGrubberAuto = v)
-                            .desc("Reads the stacks from the Motes Grubber menu, the Consumable Items menu (/sblevels) and orb pickups.");
+                            .desc("Reads McGrubber stacks from menus and orb pickups");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (feature == null || !RiftSpot.inRift() || !feature.active()) return;

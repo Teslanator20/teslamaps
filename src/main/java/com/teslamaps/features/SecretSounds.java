@@ -16,6 +16,7 @@ import java.util.UUID;
 public class SecretSounds {
 
     private static final UUID WITHER_ESSENCE = UUID.fromString("e0f3e929-869e-3dca-9504-54c666ee6f23");
+    private static final UUID WITHER_ESSENCE_NEW = UUID.fromString("2865274b-3097-394e-8149-ec629c72d850");
     private static final UUID REDSTONE_KEY = UUID.fromString("fed95410-aba1-39df-9b95-1d4f361eb66e");
     private static long lastBat = 0;
 
@@ -29,7 +30,7 @@ public class SecretSounds {
         var owner = skull.getOwnerProfile();
         if (owner == null) return false;
         UUID id = owner.partialProfile().id();
-        return WITHER_ESSENCE.equals(id) || REDSTONE_KEY.equals(id);
+        return WITHER_ESSENCE.equals(id) || WITHER_ESSENCE_NEW.equals(id) || REDSTONE_KEY.equals(id);
     }
 
     /** Main thread only. True = cancel the vanilla bat sound. */

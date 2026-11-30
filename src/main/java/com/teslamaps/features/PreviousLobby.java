@@ -30,7 +30,7 @@ public final class PreviousLobby {
                 .tick(PreviousLobby::tick)
                 .config("Chat", b -> {
                     b.toggle("Previous Lobby Alert", () -> cfg().previousLobby, v -> cfg().previousLobby = v)
-                            .desc("Tells you when a server switch puts you back on a lobby you were on recently");
+                            .desc("Warns when you land in a recent lobby again");
                     b.slider("  Remember (minutes)", 1f, 60f,
                             () -> (float) cfg().previousLobbyMinutes, v -> cfg().previousLobbyMinutes = v.intValue());
                 });

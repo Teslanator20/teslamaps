@@ -55,11 +55,11 @@ public final class HollowsAreaWalls {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Crystal Hollows Walls");
                     b.toggle("Crystal Hollows Area Walls", () -> c.chAreaWalls, v -> c.chAreaWalls = v)
-                            .desc("Coloured see-through walls at the borders of your current quarter (Jungle, Mithril Deposits, Goblin Holdout, Precursor Remnants)")
+                            .desc("See-through walls at the borders of your Hollows quarter")
                             .tags("crystal hollows", "quarter", "zone", "border", "nucleus", "magma");
                     b.toggle("  Nucleus Walls", () -> c.chAreaWallsNucleus, v -> c.chAreaWallsNucleus = v);
                     b.toggle("  Heat Line (Y 65)", () -> c.chAreaWallsHeat, v -> c.chAreaWallsHeat = v)
-                            .desc("Red plane at Y 65; below it you are in the Magma Fields and heat builds up");
+                            .desc("Red plane at Y 65, Magma Fields start below");
                 });
     }
 

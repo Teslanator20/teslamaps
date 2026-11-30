@@ -47,7 +47,7 @@ public final class MotesOrbHighlight {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Motes Orb Highlight", () -> c.motesOrbHighlight, v -> c.motesOrbHighlight = v)
-                            .desc("Rift: finds Motes Orbs from their particles and marks them with a purple box, grey once picked up.")
+                            .desc("Purple box on Motes Orbs, grey once picked up")
                             .tags("motes", "orb", "rift");
                     b.slider("  Size", 1f, 10f, () -> c.motesOrbSize, v -> c.motesOrbSize = v, 0);
                     b.toggle("  Hide Orb Particles", () -> c.motesOrbHideParticles, v -> c.motesOrbHideParticles = v);

@@ -52,7 +52,7 @@ public final class KuudraSplits {
                     TeslaMapsConfig c = cfg();
                     b.label("Splits");
                     b.toggle("Kuudra Splits", () -> c.kuudraSplits, v -> c.kuudraSplits = v)
-                            .desc("Supplies > Build > (T5: Eaten > Stun) > DPS > Cleared > Total, PBs per tier. Move it in /tmap gui");
+                            .desc("Phase splits with PBs per tier");
                     b.toggle("  Chat Message Per Split", () -> c.kuudraSplitsChat, v -> c.kuudraSplitsChat = v)
                             .desc("\"Build took 12.34s\" with the difference to your PB");
                     b.toggle("  Pace (T5)", () -> c.kuudraSplitsPace, v -> c.kuudraSplitsPace = v)
@@ -60,11 +60,10 @@ public final class KuudraSplits {
                     b.toggle("  Lag Loss", () -> c.kuudraSplitsLag, v -> c.kuudraSplitsLag = v)
                             .desc("Real time minus server ticks: time lost to server lag");
                     b.toggle("  New PB Title", () -> c.kuudraSplitsPbTitle, v -> c.kuudraSplitsPbTitle = v);
-                    KuudraSupplySplits.configRows(b);
                     b.button("Reset Kuudra PBs", () -> {
                         c.kuudraSplitPbs.clear();
                         TeslaMapsConfig.save();
-                    });
+                    }).desc("Clears your saved Kuudra personal bests");
                 });
     }
 

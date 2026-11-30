@@ -94,23 +94,23 @@ public final class DianaRareMobs {
                 .config("Events", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Diana Rare Mob Sharing", () -> c.dianaRareShare, v -> c.dianaRareShare = v)
-                            .desc("Dig out an Inquisitor, Manticore, King Minos or Sphinx: its coords go to party chat. Pings from party members show as waypoint with a title.")
+                            .desc("Shares rare mob coords in party chat, shows others' pings")
                             .tags("diana", "inquisitor", "manticore", "king minos", "sphinx", "share", "party");
                     b.toggle("  Share Instantly", () -> c.dianaRareShareInstant, v -> c.dianaRareShareInstant = v)
                             .desc("Off = a clickable chat line and the share key instead");
                     b.keybind("  Share Key", () -> c.dianaRareShareKey, v -> c.dianaRareShareKey = v);
                     b.toggle("  Announce Death", () -> c.dianaRareShareDeath, v -> c.dianaRareShareDeath = v)
-                            .desc("Sends \"Rare Diana Mob dead!\" when your shared mob dies, which clears it for the others");
+                            .desc("Sends \"Rare Diana Mob dead!\" when your shared mob dies");
                     b.searchList("  Don't Share", () -> RARE, c.dianaRareNoShare::contains,
                             n -> { if (!c.dianaRareNoShare.remove(n)) c.dianaRareNoShare.add(n); });
                     b.searchList("  Don't Show", () -> RARE, c.dianaRareNoShow::contains,
                             n -> { if (!c.dianaRareNoShow.remove(n)) c.dianaRareNoShow.add(n); });
                     b.toggle("Diana Lootshare Helper", () -> c.dianaLootshare, v -> c.dianaLootshare = v)
-                            .desc("Damage splashes right after your hits count as your damage. Above another player's rare mob: \"Lootshare\" red until you dealt 1% of its health, then green.")
+                            .desc("Marks rare mobs red until you dealt 1% damage, then green")
                             .tags("diana", "lootshare", "inquisitor", "damage");
                     b.toggle("  Party Message When Secured", () -> c.dianaLootshareMessage, v -> c.dianaLootshareMessage = v);
                     b.toggle("  Checkmark Over Secured Players", () -> c.dianaLootshareChecks, v -> c.dianaLootshareChecks = v)
-                            .desc("Party members who posted \"Loot share secured!\" get a ✓ over their head");
+                            .desc("✓ over players who posted \"Loot share secured!\"");
                     b.toggle("  30 Block Radius Circle", () -> c.dianaLootshareCircle, v -> c.dianaLootshareCircle = v);
                 });
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {

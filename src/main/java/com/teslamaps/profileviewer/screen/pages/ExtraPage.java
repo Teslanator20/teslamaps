@@ -17,9 +17,11 @@ import java.util.List;
 public class ExtraPage extends ProfileViewerPage {
 
     private static final List<String> ESSENCE_KEYS = List.of(
-            "WITHER", "DRAGON", "SPIDER", "UNDEAD", "DIAMOND", "GOLD", "ICE", "CRIMSON");
+            "WITHER", "DRAGON", "SPIDER", "UNDEAD", "DIAMOND", "GOLD", "ICE", "CRIMSON",
+            "SUN_GECKO", "FOREST", "FOSSIL", "SAFARI");
     private static final List<Integer> ESSENCE_COLORS = List.of(
-            0xFFAAAAAA, 0xFFAA00AA, 0xFF777777, 0xFF00AA00, 0xFF55FFFF, 0xFFFFAA00, 0xFF88DDFF, 0xFFFF5555);
+            0xFFAAAAAA, 0xFFAA00AA, 0xFF777777, 0xFF00AA00, 0xFF55FFFF, 0xFFFFAA00, 0xFF88DDFF, 0xFFFF5555,
+            0xFFFFFF55, 0xFF55AA55, 0xFFC8B478, 0xFF55FF55);
 
     private static final List<String> SLAYER_KEYS = List.of(
             "zombie", "spider", "wolf", "enderman", "blaze", "vampire");
@@ -146,19 +148,8 @@ public class ExtraPage extends ProfileViewerPage {
         return tiles.isEmpty() ? null : Kit.tileRow(width, tiles);
     }
 
-    // total xp needed per level; zombie, spider and the wolf/eman/blaze group differ, vampire has 5
-    private static final long[] XP_ZOMBIE = {5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_SPIDER = {5, 25, 200, 1000, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_DEFAULT = {10, 30, 250, 1500, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_VAMPIRE = {20, 75, 240, 840, 2400};
-
     private static long[] xpTable(String key) {
-        return switch (key) {
-            case "zombie" -> XP_ZOMBIE;
-            case "spider" -> XP_SPIDER;
-            case "vampire" -> XP_VAMPIRE;
-            default -> XP_DEFAULT;
-        };
+        return com.teslamaps.profileviewer.data.SbLevels.slayerXp(key);
     }
 
     /** One full width row per slayer with its xp bar; level from the xp, not the claim state. */

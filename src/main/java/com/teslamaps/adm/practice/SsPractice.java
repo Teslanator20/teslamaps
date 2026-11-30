@@ -148,21 +148,21 @@ public final class SsPractice {
                 .config("ADM Terminals & Practice", b -> {
                     b.label("SS Practice");
                     b.toggle("SS Practice", () -> cfg().admSsPractice, v -> cfg().admSsPractice = v)
-                            .desc("Summons F7's first device (Simon Says) in front of you to practice it anywhere. Client side only: the blocks and your clicks never reach the server. Also plays right/wrong sounds and times your rounds on the real device in P3.");
+                            .desc("Practice Simon Says anywhere, client side only");
                     b.keybind("  Summon Keybind", () -> cfg().admSsPracticeKey, v -> cfg().admSsPracticeKey = v)
-                            .desc("Summons the device in front of you, and takes it away again. With Infinileap in your hand: /termsim inf instead, the numbers that never ends.");
+                            .desc("Summons or removes the device; Infinileap in hand: /termsim inf");
                     b.slider("  Show Speed", 1f, 3f, () -> cfg().admSsShowSpeed, v -> cfg().admSsShowSpeed = Math.round(v * 4f) / 4f, 2)
-                            .desc("How fast the lights are shown (1x = the game's 8 ticks each). Only the lights: the buttons still come back 10 ticks after the last light's tick (on a skip, on the first show's), as in the game.");
+                            .desc("Light speed, 1x = 8 ticks each like the game");
                     b.toggle("  Instant Show", () -> cfg().admSsInstantShow, v -> cfg().admSsInstantShow = v)
-                            .desc("The whole sequence at once, no lights shown (the solver still marks it). Only the show: the buttons still come back 10 ticks after it (on a skip, after the first show), as in the game. Times are as at 1x.");
+                            .desc("Whole sequence at once, no lights; the solver still marks it");
                     b.toggle("  Full Block Hitboxes", () -> cfg().admSsFullBlockHitboxes, v -> cfg().admSsFullBlockHitboxes = v)
-                            .desc("On the practice device, each button clicks as the whole face of its block (still a button's depth), and the solver boxes cover the whole face too.");
+                            .desc("Buttons and solver boxes cover the whole block face");
                     b.toggle("  Trigger Bot", () -> cfg().admSsTriggerBot, v -> cfg().admSsTriggerBot = v)
-                            .desc("Practice device only (never the real one): presses the button under your crosshair the moment it's the one to press next.");
+                            .desc("Auto-presses the right button under the crosshair, practice only");
                     b.toggle("  Follow You", () -> cfg().admSsFollow, v -> cfg().admSsFollow = v)
-                            .desc("The device stays the same distance in front of you as you move, and turns around when you do (more than 100 degrees from it): to the side it stays where it is. Off: it stays where you summoned it.");
+                            .desc("Device keeps its distance in front of you. Off: stays put");
                     b.slider("  Size", 1f, 3f, () -> cfg().admSsSize, v -> cfg().admSsSize = Math.round(v * 2f) / 2f, 1)
-                            .desc("How big the device is drawn, and as many times farther away (2x: twice as big, twice as far), so it looks the same from where you summoned it. Clicks reach it as they would at 1x.");
+                            .desc("Device size, scaled with distance so it looks the same");
                 });
     }
 

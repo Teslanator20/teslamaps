@@ -30,13 +30,13 @@ public final class CrownValueOverlay {
     private CrownValueOverlay() {}
 
     public static void register() {
-        feature = Feature.of("CrownValueOverlay")
+        feature = Feature.of("CrownValueOverlay").section("Inventory")
                 .when(() -> TeslaMapsConfig.get().ravengardCrownValues)
                 .tick(CrownValueOverlay::tick)
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Ravengard Crown Values", () -> c.ravengardCrownValues, v -> c.ravengardCrownValues = v)
-                            .desc("In Ravengard, the crown value from an item's lore sits small in the slot's top left corner.");
+                            .desc("Ravengard: crown value in the slot corner");
                 });
     }
 

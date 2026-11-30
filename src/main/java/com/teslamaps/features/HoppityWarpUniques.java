@@ -38,7 +38,7 @@ public final class HoppityWarpUniques {
                 .serverChat(HoppityWarpUniques::onChat)
                 .config("Tooltips & Value", b -> {
                     b.toggle("Hoppity Uniques In Warp Menu", () -> cfg().hoppityWarpUniques, v -> cfg().hoppityWarpUniques = v)
-                            .desc("Fast Travel tooltips show how many unique Hoppity egg spots you found on that island (x/15). Counts eggs found while this is on.");
+                            .desc("Fast Travel tooltips show egg spots found per island (x/15)");
                     b.toggle("  Hide When Maxed", () -> cfg().hoppityWarpHideMaxed, v -> cfg().hoppityWarpHideMaxed = v);
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

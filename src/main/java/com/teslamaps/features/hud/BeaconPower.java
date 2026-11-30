@@ -44,7 +44,7 @@ public final class BeaconPower {
                     TeslaMapsConfig c = cfg();
                     b.label("Island Beacon Power");
                     b.toggle("Island Beacon Power Timer", () -> c.beaconPower, v -> c.beaconPower = v)
-                            .desc("Time left on your island Beacon's power. Open the Beacon once to read it. Position in /tmap gui.");
+                            .desc("Time left on your island Beacon's power");
                     b.toggle("  Show Stat", () -> c.beaconPowerStat, v -> c.beaconPowerStat = v);
                     b.toggle("  Short Stat", () -> c.beaconPowerCompress, v -> c.beaconPowerCompress = v)
                             .desc("Only the number, e.g. +5✯");

@@ -41,7 +41,7 @@ public final class GardenTrashBlocks {
                     TeslaMapsConfig c = b.config();
                     b.label("Trash Blocks");
                     b.toggle("Plot Cleanup Helper", () -> c.plotCleanupHelper, v -> c.plotCleanupHelper = v)
-                            .desc("While the scoreboard shows \"Cleanup: x%\", grass, flowers and leaves around you get a sponge-colored box so leftovers stand out.")
+                            .desc("Boxes leftover grass, flowers and leaves during plot cleanup")
                             .tags("cleanup", "plot", "unlock", "sponge");
                     b.color("  Cleanup Color", () -> c.plotCleanupColor, v -> c.plotCleanupColor = v);
                 });
@@ -76,7 +76,7 @@ public final class GardenTrashBlocks {
     private static boolean cleanupLine() {
         for (String l : ScoreboardUtils.getScoreboardLines()) {
             String s = ScoreboardUtils.cleanLine(l);
-            if (s.startsWith("Cleanup:") && s.endsWith("%")) return true;
+            if (s.startsWith("Cleanup:")) return true;
         }
         return false;
     }

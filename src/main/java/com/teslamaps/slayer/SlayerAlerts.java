@@ -11,7 +11,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.phys.AABB;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,15 +37,47 @@ public class SlayerAlerts {
             if (c.slayerAlertCocoonTitle) setTitle("§aCOCOONED MINI", null);
         } else if (text.contains("SLAYER MINI-BOSS") && text.contains("has spawned")) {
             Matcher m = MINIBOSS.matcher(text);
-            if (c.slayerAlertMinibossTitle) {
-                if (c.slayerAlertMinibossName && m.matches()) setTitle("§c§l" + m.group("name"), "§7Miniboss Spawned!");
-                else setTitle("§cMINIBOSS", null);
-            }
-            if (c.slayerAlertMinibossSound) repeat(SoundEvents.NOTE_BLOCK_PLING.value(), 0.8f, 3, 9);
+            miniboss(m.matches() ? m.group("name") : null);
         }
     }
 
+    private static final Set<Integer> seenMinis = new HashSet<>();
+    private static long lastMiniMs;
+    private static int scanTicks;
+    private static Object lastLevel;
+
+    private static void miniboss(String name) {
+        long now = System.currentTimeMillis();
+        if (now - lastMiniMs < 2000) return;
+        lastMiniMs = now;
+        TeslaMapsConfig c = TeslaMapsConfig.get();
+        if (c.slayerAlertMinibossTitle) {
+            if (c.slayerAlertMinibossName && name != null) setTitle("§c§l" + name, "§7Miniboss Spawned!");
+            else setTitle("§cMINIBOSS", null);
+        }
+        if (c.slayerAlertMinibossSound) repeat(SoundEvents.NOTE_BLOCK_PLING.value(), 0.8f, 3, 9);
+    }
+
+    // Hypixel no longer sends the miniboss chat line: nametags near the player while grinding
     public static void tick() {
+        TeslaMapsConfig c = TeslaMapsConfig.get();
+        if (!c.slayerAlerts || !(c.slayerAlertMinibossTitle || c.slayerAlertMinibossSound)) return;
+        if (++scanTicks < 5) return;
+        scanTicks = 0;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null) return;
+        if (mc.level != lastLevel || seenMinis.size() > 256) {
+            lastLevel = mc.level;
+            seenMinis.clear();
+        }
+        if (SlayerQuest.boss() == null || SlayerQuest.bossActive()) return;
+        AABB box = mc.player.getBoundingBox().inflate(15, 8, 15);
+        for (ArmorStand as : mc.level.getEntitiesOfClass(ArmorStand.class, box, a -> a.hasCustomName())) {
+            String tag = StringUtil.strip(as.getName().getString());
+            String name = SlayerHUD.minibossName(tag);
+            if (name == null || SlayerHUD.isDeadTag(tag) || !seenMinis.add(as.getId())) continue;
+            miniboss(name);
+        }
     }
 
     /** Scoreboard switched to "Slay the boss!" (SlayerQuest), once per quest. */

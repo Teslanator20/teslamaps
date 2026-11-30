@@ -27,20 +27,21 @@ public class PvApi {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
-    private static final ExecutorService executor = Executors.newFixedThreadPool(2);
+    // virtual threads are always daemon; a fixed pool of 2 queued the viewer behind other lookups
+    private static final ExecutorService executor = Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("teslamaps-pv-api-", 0).factory());
 
     private static volatile String key = null;
     private static volatile boolean authFailed = false;
 
-    public static boolean authenticate() {
+    public static synchronized boolean authenticate() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.getUser() == null) return false;
 
         try {
             String server = UUID.randomUUID().toString();
-            UUID uuid = mc.getUser().getProfileId();
 
-            mc.services().sessionService().joinServer(uuid, mc.getUser().getAccessToken(), server);
+            com.teslamaps.features.capes.CapeSync.mojangJoin(mc, server);
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(BASE + "/authenticate"))
@@ -75,17 +76,44 @@ public class PvApi {
 
     /** Empty object on any failure, so callers can stay dumb. */
     public static CompletableFuture<JsonObject> get(String path, String intent) {
-        return CompletableFuture.supplyAsync(() -> request(path, intent, true), executor);
+        return CompletableFuture.supplyAsync(() -> {
+            // someone else's backend: a few at a time
+            try {
+                inFlight.acquire();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return null;
+            }
+            try {
+                return request(path, intent, true);
+            } finally {
+                inFlight.release();
+            }
+        }, executor);
+    }
+
+    private static final java.util.concurrent.Semaphore inFlight = new java.util.concurrent.Semaphore(4);
+
+    /** Parallel requests share one handshake instead of each joining again. */
+    private static synchronized boolean renew(String used) {
+        if (key != null && !key.equals(used)) return true;
+        key = null;
+        return authenticate();
     }
 
     private static JsonObject request(String path, String intent, boolean retry) {
-        if (key == null && !authenticate()) return null;
+        String used = key;
+        if (used == null) {
+            if (!renew(null)) return null;
+            used = key;
+            if (used == null) return null;
+        }
 
         try {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(BASE + path))
                     .timeout(Duration.ofSeconds(20))
-                    .header("Authorization", key)
+                    .header("Authorization", used)
                     .header("X-Intent", intent)
                     .GET()
                     .build();
@@ -93,8 +121,7 @@ public class PvApi {
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 
             if (response.statusCode() == 401 && retry) {
-                key = null;
-                return authenticate() ? request(path, intent, false) : null;
+                return renew(used) ? request(path, intent, false) : null;
             }
             if (response.statusCode() != 200) {
                 TeslaMaps.LOGGER.warn("PV API {} returned {}", path, response.statusCode());

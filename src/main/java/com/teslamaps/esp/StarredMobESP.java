@@ -489,13 +489,7 @@ public class StarredMobESP {
         // a wither door stays WITHER in the scanner after it fell, so ask the world
         if (door.type() == com.teslamaps.map.DoorType.WITHER
                 && !mc.level.getBlockState(BlockPos.containing(x, 69, z)).isAir()) return;
-        boolean alongZ = false;
-        for (int[] ca : door.a().getComponents())
-            for (int[] cb : door.b().getComponents())
-                if (ca[1] == cb[1] && Math.abs(ca[0] - cb[0]) == 1) alongZ = true;
-        fairyDoorBoxes.add(alongZ
-                ? new AABB(x - 0.5, 69, z - 1.5, x + 0.5, 73, z + 1.5)
-                : new AABB(x - 1.5, 69, z - 0.5, x + 1.5, 73, z + 0.5));
+        fairyDoorBoxes.add(DoorRoute.slab(door));
     }
 
     // a blood door can only sit next to the blood room - Chambers has the same red-terracotta
@@ -510,7 +504,19 @@ public class StarredMobESP {
                 || b.getType() == com.teslamaps.map.RoomType.BLOOD;
     }
 
+    // the map knows where doors are: a block pattern inside one room (Chambers' red column) is no door
+    private static boolean mapAllowsDoor(int gridX, int gridZ, boolean xAligned) {
+        int nx = xAligned ? gridX + 1 : gridX, nz = xAligned ? gridZ : gridZ + 1;
+        com.teslamaps.map.DungeonRoom a = DungeonManager.getRoomAt(gridX, gridZ);
+        com.teslamaps.map.DungeonRoom b = DungeonManager.getRoomAt(nx, nz);
+        if (a != null && a == b) return false;
+        boolean chambers = a != null && "Chambers".equals(a.getName()) || b != null && "Chambers".equals(b.getName());
+        if (!chambers || !com.teslamaps.map.MapTileTypes.ready()) return true;
+        return com.teslamaps.render.MapRenderer.doorBetween(gridX, gridZ, nx, nz) != com.teslamaps.map.DoorType.NONE;
+    }
+
     private static void checkDoorAt(Minecraft mc, int x, int z, int[] yLevels, boolean xAligned, int gridX, int gridZ) {
+        if (!mapAllowsDoor(gridX, gridZ, xAligned)) return;
         for (int dy : yLevels) {
             for (int offset = -2; offset <= 2; offset++) {
                 int checkX = xAligned ? x : x + offset;

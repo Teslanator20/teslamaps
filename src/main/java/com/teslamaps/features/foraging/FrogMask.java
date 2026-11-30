@@ -53,7 +53,7 @@ public final class FrogMask {
                     TeslaMapsConfig c = cfg();
                     b.label("Frog Mask");
                     b.toggle("Frog Mask Helper", () -> c.frogMask, v -> c.frogMask = v)
-                            .desc("Reads \"Today's region\" from your Frog Mask.")
+                            .desc("Reads \"Today's region\" from your Frog Mask")
                             .tags("frog", "mask", "park", "region");
                     b.toggle("  Region Display", () -> c.frogMaskDisplay, v -> c.frogMaskDisplay = v);
                     b.toggle("    Only In The Park", () -> c.frogMaskDisplayParkOnly, v -> c.frogMaskDisplayParkOnly = v);
@@ -114,8 +114,8 @@ public final class FrogMask {
 
     static String subArea() {
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            String s = ScoreboardUtils.cleanLine(line);
-            if (s.startsWith("⏣") || s.startsWith("ф")) return s.substring(1).trim();
+            String s = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (s != null) return s;
         }
         return "";
     }

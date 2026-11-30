@@ -50,11 +50,11 @@ public final class ComposterMenu {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Composter Menu Numbers", () -> c.composterMenuNumbers, v -> c.composterMenuNumbers = v)
-                            .desc("Compost available, organic matter and fuel (x/y) written into the Composter menu.");
+                            .desc("Compost, organic matter and fuel amounts in the Composter menu");
                     b.toggle("  Upgrade Cost Prices", () -> c.composterUpgradePrices, v -> c.composterUpgradePrices = v)
-                            .desc("Composter Upgrades: price behind every cost item plus the total, using the overlay's price source.");
+                            .desc("Prices behind each upgrade cost item plus the total");
                     b.toggle("  Highlight Affordable Upgrades", () -> c.composterUpgradeHighlight, v -> c.composterUpgradeHighlight = v)
-                            .desc("Upgrades showing 'Click to upgrade!' turn gold.");
+                            .desc("Upgrades showing 'Click to upgrade!' turn gold");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (!upgrades || feature == null || !feature.active() || !cfg().composterUpgradePrices || lines.isEmpty()) return;

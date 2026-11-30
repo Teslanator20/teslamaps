@@ -73,7 +73,7 @@ public final class KuudraBuild {
                     TeslaMapsConfig c = cfg();
                     b.label("Build Phase");
                     b.toggle("Kuudra Build Helper", () -> c.kuuBuildHelper, v -> c.kuuBuildHelper = v)
-                            .desc("Ballista build progress, builders and freshers, beams on unfinished piles and a stun call");
+                            .desc("Ballista build progress, builders and pile beams");
                     b.toggle("  Build HUD", () -> c.kuuBuildHud, v -> c.kuuBuildHud = v)
                             .desc("Build %, builders and freshers. Move it in /tmap gui");
                     b.toggle("  Start Countdown", () -> c.kuuBuildCountdown, v -> c.kuuBuildCountdown = v)

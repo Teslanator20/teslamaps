@@ -51,7 +51,8 @@ public class MuseumHelper {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Museum Helper");
-                    b.toggle("Museum Donation Helper", () -> c.museumHelper, v -> c.museumHelper = v);
+                    b.toggle("Museum Donation Helper", () -> c.museumHelper, v -> c.museumHelper = v)
+                            .desc("Missing donations by price, slots coloured by status");
                     b.info("In the museum: missing donations by price, missing slots coloured");
                     b.info("green = on your profile, yellow = materials in inventory, orange = craftable, red = no recipe");
                     b.dropdown("  Sort", SORTS, () -> c.museumHelperSort, v -> c.museumHelperSort = v);

@@ -42,7 +42,7 @@ public final class SbItemCooldowns {
     static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("  Extra Items (Treecap, Grappling Hook, ...)", () -> c.itemCooldowns, v -> c.itemCooldowns = v)
-                .desc("Fixed cooldowns for items whose lore has none: Treecapitator, Grappling Hook, Rogue Sword, Livid Dagger, Ink Wand and more.")
+                .desc("Cooldowns for items with none in lore: Grappling Hook, Rogue Sword...")
                 .tags("cooldown", "treecapitator", "grappling hook", "item cooldowns");
         b.toggle("    Crosshair Indicator", () -> c.itemCooldownsCrosshair, v -> c.itemCooldownsCrosshair = v)
                 .desc("Also fills the vanilla attack indicator while the held item cools down");

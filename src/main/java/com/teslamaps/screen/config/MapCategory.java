@@ -12,37 +12,42 @@ public final class MapCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("General");
-        b.toggle("Show Map", () -> config.mapEnabled, v -> config.mapEnabled = v);
+        b.toggle("Show Map", () -> config.mapEnabled, v -> config.mapEnabled = v)
+                .desc("Dungeon map overlay");
         b.toggle("Only In Dungeon", () -> config.onlyShowInDungeon, v -> config.onlyShowInDungeon = v);
         b.toggle("Hide In Boss", () -> config.mapHideInBoss, v -> config.mapHideInBoss = v);
         b.toggle("Show Background", () -> config.showMapBackground, v -> config.showMapBackground = v);
-        b.toggle("Center Small Floors", () -> config.mapCenterSmallFloors, v -> config.mapCenterSmallFloors = v);
-        b.toggle("Hypixel Map Fallback", () -> config.mapHypixelFallback, v -> config.mapHypixelFallback = v);
+        b.toggle("Center Small Floors", () -> config.mapCenterSmallFloors, v -> config.mapCenterSmallFloors = v)
+                .desc("Centers the map on F1-F3, which are smaller");
+        b.toggle("Hypixel Map Fallback", () -> config.mapHypixelFallback, v -> config.mapHypixelFallback = v)
+                .desc("Draws Hypixel's own map data as the map");
         b.toggle("  Use Room Colors (Typed)", () -> config.mapFallbackTyped, v -> config.mapFallbackTyped = v).fresh();
-        b.toggle("Starred Mob Radar", () -> config.starMobRadar, v -> config.starMobRadar = v).fresh().legit();
+        b.toggle("Starred Mob Radar", () -> config.starMobRadar, v -> config.starMobRadar = v).fresh().legit()
+                .desc("Radar on the map for starred mobs");
         b.slider("  Radar Size", 0.5f, 2.5f, () -> config.starMobRadarSize, v -> config.starMobRadarSize = v).fresh();
         b.toggle("  Mob Heads", () -> config.starMobRadarHeads, v -> config.starMobRadarHeads = v).fresh();
         b.toggle("  Radar Border", () -> config.starMobRadarBorder, v -> config.starMobRadarBorder = v).fresh();
         b.toggle("  Miniboss Colors", () -> config.starMobRadarMinibossColors, v -> config.starMobRadarMinibossColors = v).fresh();
         b.color("  Radar Dot Color", () -> config.colorStarMobRadar, v -> config.colorStarMobRadar = v).fresh();
         b.color("  Radar Border Color", () -> config.colorStarMobRadarBorder, v -> config.colorStarMobRadarBorder = v).fresh();
-        b.toggle("Show Mimic Status", () -> config.showMimicStatus, v -> config.showMimicStatus = v);
+        b.toggle("Show Mimic Status", () -> config.showMimicStatus, v -> config.showMimicStatus = v)
+                .desc("Mimic found/killed line under the map");
         b.toggle("Show Prince Icon", () -> config.showPrinceIcon, v -> config.showPrinceIcon = v);
         b.toggle("Show Prince Status", () -> config.showPrinceStatus, v -> config.showPrinceStatus = v);
         b.toggle("Prince ESP (structure)", () -> config.princeESP, v -> config.princeESP = v);
         b.color("  Prince ESP Color", () -> config.colorPrinceESP, v -> config.colorPrinceESP = v);
         b.toggle("Show Dungeon Score", () -> config.showDungeonScore, v -> config.showDungeonScore = v);
         b.toggle("  Blaze Done From Party Chat", () -> config.mapBlazeDoneFromChat, v -> config.mapBlazeDoneFromChat = v).fresh()
-                .desc("A party member's \"Blaze Done\" marks the Blaze puzzle solved on map and score");
+                .desc("Party \"Blaze Done\" marks Blaze solved on map and score");
         b.toggle("  Needed Secrets: Assume Max Bonus", () -> config.scoreSecretsMaxBonus, v -> config.scoreSecretsMaxBonus = v).fresh()
-                .desc("Needed secrets count 5 crypts, the Mimic (F6/F7) and the Prince as if already done");
+                .desc("Counts 5 crypts, Mimic (F6/F7) and Prince as already done");
         b.toggle("  Needed Secrets: Show Total Instead Of Missing", () -> config.scoreSecretsShowNeeded, v -> config.scoreSecretsShowNeeded = v).fresh()
-                .desc("Secrets line reads found/needed/total instead of found/still missing/total");
+                .desc("Shows found/needed/total instead of found/missing/total");
         b.toggle("  Total Secrets From Tab Until Scanned", () -> config.scoreSecretsTabTotal, v -> config.scoreSecretsTabTotal = v).fresh()
-                .desc("Estimates the total from found secrets and the tab % until every room is scanned");
+                .desc("Estimates total from tab % until every room is scanned");
         b.channel("  Bat Killed Announce", () -> config.batKilledChannel, v -> config.batKilledChannel = v).fresh();
         b.toggle("Chat Info After Scan", () -> config.mapScanChatInfo, v -> config.mapScanChatInfo = v).fresh()
-                .desc("Puzzles, trap, wither doors, crypts, secrets and minimum secrets once the dungeon is scanned");
+                .desc("Prints puzzles, doors, crypts and secrets once scanned");
         b.label("Style").fresh();
         b.buttonRow(new String[]{"Doc Style", "Leg Style", "Default Style"},
                 new Runnable[]{com.teslamaps.map.MapStyle::applyDoc, com.teslamaps.map.MapStyle::applyLeg,
@@ -55,7 +60,7 @@ public final class MapCategory {
         b.dropdown("Text Shadow", new String[]{"Drop", "None", "Outline"},
                 () -> config.mapTextShadow, v -> config.mapTextShadow = v).fresh();
         b.toggle("  Caxton / ModernUI Outline Fix", () -> config.outlinedTextCompat, v -> config.outlinedTextCompat = v).fresh()
-                .desc("Draws Outline text through Caxton's outline renderer, or offset for ModernUI's text engine. Only does anything with one of those mods installed.")
+                .desc("Outline text fix; only does something with Caxton/ModernUI")
                 .tags("caxton", "modernui", "font", "outline");
         b.dropdown("Room Name Position", new String[]{"Center L", "Center", "Top Left", "Top Right", "Bottom Left", "Bottom Right"},
                 () -> config.mapNameAlign, v -> config.mapNameAlign = v).fresh();
@@ -80,10 +85,11 @@ public final class MapCategory {
         b.toggle("  Hide When Done", () -> config.hideSecretsWhenDone, v -> config.hideSecretsWhenDone = v);
         b.toggle("Show Crypts", () -> config.showCrypts, v -> config.showCrypts = v);
         b.toggle("  Show Total Crypts", () -> config.showTotalCrypts, v -> config.showTotalCrypts = v);
-        b.toggle("Assume Paul Mayor", () -> config.assumePaulMayor, v -> config.assumePaulMayor = v);
+        b.toggle("Assume Paul Mayor", () -> config.assumePaulMayor, v -> config.assumePaulMayor = v)
+                .desc("Score: adds the +10 bonus from Mayor Paul");
         b.toggle("  Auto-detect Paul (Election API)", () -> config.paulAutoDetect, v -> config.paulAutoDetect = v);
         b.toggle("Assume No Spirit Pet", () -> config.scoreAssumeNoSpirit, v -> config.scoreAssumeNoSpirit = v).fresh()
-                .desc("Score: first death costs 2 instead of 1 (the spirit pet check below still wins when it finds out)");
+                .desc("Score: first death costs 2 instead of 1");
         b.toggle("Check Spirit Pet on First Death", () -> config.spiritPetCheck, v -> config.spiritPetCheck = v);
         b.keybind("Peek Key (all names + secrets)", () -> config.mapPeekKey, v -> config.mapPeekKey = v).fresh();
         b.toggle("  Peek Key Toggles (instead of hold)", () -> config.mapPeekToggle, v -> config.mapPeekToggle = v).fresh();

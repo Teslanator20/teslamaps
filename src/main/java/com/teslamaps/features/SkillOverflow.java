@@ -65,7 +65,7 @@ public class SkillOverflow {
 
         lines.set(0, Component.literal("§a" + skill + " " + lvl.level()));
         lines.set(maxIndex, Component.literal("§7Progress to Level " + (lvl.level() + 1)
-                + ": §e" + String.format("%.1f", pct) + "%"));
+                + ": §e" + String.format(java.util.Locale.ROOT, "%.1f", pct) + "%"));
         lines.set(progressIndex, Component.literal(bar(lvl.current(), lvl.needed())
                 + " §e" + sep(lvl.current()) + "§6/§e" + sep(lvl.needed())));
         lines.add(progressIndex + 1, Component.literal("§b§lOVERFLOW XP:"));
@@ -129,7 +129,7 @@ public class SkillOverflow {
         double avg = sum / SkillTracker.NON_COSMETIC.length;
 
         lines.add(avgIndex + 1, Component.literal(
-                "§b" + String.format("%.2f", avg) + " §3Overflow Skill Avg."));
+                "§b" + String.format(java.util.Locale.ROOT, "%.2f", avg) + " §3Overflow Skill Avg."));
     }
 
     // non-maxed skills still tell us the total xp, which the tracker needs for its ETA
@@ -202,7 +202,7 @@ public class SkillOverflow {
     }
 
     private static String sep(long v) {
-        return String.format("%,d", v);
+        return String.format(java.util.Locale.ROOT, "%,d", v);
     }
 
     private static long parseAmount(String raw) {

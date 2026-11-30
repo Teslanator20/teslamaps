@@ -12,18 +12,21 @@ public final class TorrhusCanyonCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Critter ESP");
-        b.toggle("Critter ESP", () -> config.critterESP, v -> config.critterESP = v);
+        b.toggle("Critter ESP", () -> config.critterESP, v -> config.critterESP = v)
+                .desc("Boxes critters in Torrhus Canyon");
         b.info("Only active in Area: " + com.teslamaps.features.CritterESP.AREA);
         b.toggle("  Filled Boxes", () -> config.critterFilled, v -> config.critterFilled = v);
         b.toggle("  Tracers To All Critters", () -> config.critterTracers, v -> config.critterTracers = v);
         b.label("Tiki (3 stacked heads)");
-        b.toggle("Tiki ESP", () -> config.tikiESP, v -> config.tikiESP = v);
+        b.toggle("Tiki ESP", () -> config.tikiESP, v -> config.tikiESP = v)
+                .desc("Boxes built tikis (3 stacked heads)");
         b.toggle("  Show Name", () -> config.tikiESPName, v -> config.tikiESPName = v);
         b.color("  Tiki Box Color", () -> config.tikiESPColor, v -> config.tikiESPColor = v);
         b.toggle("  Spawn Points", () -> config.tikiSpawnPoints, v -> config.tikiSpawnPoints = v).fresh()
-                .desc("Orange box on all 24 fixed Sneaky / Shrieky / Cheeky Tiki spots, built or not");
+                .desc("Orange box on all 24 fixed tiki spots, built or not");
         b.label("Queen Ant");
-        b.toggle("Queen Ant Warning", () -> config.queenAntWarning, v -> config.queenAntWarning = v);
+        b.toggle("Queen Ant Warning", () -> config.queenAntWarning, v -> config.queenAntWarning = v)
+                .desc("Title when a Queen Ant spawns from an anthill");
         b.info("Title when a Queen Ant spawns from a destroyed anthill");
         b.toggle("  Line To The Queen", () -> config.queenAntLine, v -> config.queenAntLine = v);
         b.soundDropdown("  Sound",

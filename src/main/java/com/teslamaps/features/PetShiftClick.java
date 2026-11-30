@@ -14,7 +14,7 @@ import java.util.regex.Pattern;
 /** Pets menu: plain right-click is swallowed, shift+right-click is sent as the right-click instead. */
 public class PetShiftClick {
 
-    private static final Pattern PETS_TITLE = Pattern.compile("(\\(\\d+/\\d+\\) )?Pets");
+    private static final Pattern PETS_TITLE = Pattern.compile("(?:\\(\\d+/\\d+\\) )?Pets(?:: \".*\")?(?: \\(\\d+/\\d+\\))? ?");
     private static final Pattern PET_NAME = Pattern.compile("\\[Lvl \\d+] .+");
 
     public static boolean handle(AbstractContainerScreen<?> cs, Slot slot, int slotId, int button, ContainerInput type) {

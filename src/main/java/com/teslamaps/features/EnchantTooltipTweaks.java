@@ -14,7 +14,7 @@ public final class EnchantTooltipTweaks {
                 .config("Tooltips & Value", b -> {
                     b.label("Enchant Tooltip Extras");
                     b.toggle("Hide Vanilla Enchant Lines", () -> cfg().hideVanillaEnchants, v -> cfg().hideVanillaEnchants = v)
-                            .desc("On SkyBlock, drops every vanilla enchantment line - Hypixel lists them in the lore already.");
+                            .desc("Drops duplicate vanilla enchantment lines on SkyBlock");
                 });
     }
 }

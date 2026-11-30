@@ -48,7 +48,7 @@ public final class PartyListFormat {
                 .config("Party", b -> {
                     b.label("Party List");
                     b.toggle("Compact /p list With Buttons", () -> cfg().partyListFormat, v -> cfg().partyListFormat = v)
-                            .desc("Rewrites /p list: online dot, rank and name, and as leader click buttons for warp, kick, transfer and more.")
+                            .desc("Online dot, rank and leader buttons in /p list")
                             .tags("party list", "pl");
                 });
     }

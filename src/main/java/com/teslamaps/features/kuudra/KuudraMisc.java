@@ -27,7 +27,7 @@ public final class KuudraMisc {
                     b.toggle("Hide Kuudra Damage Title", () -> c.kuuHideDamageTitle, v -> c.kuuHideDamageTitle = v)
                             .desc("Hides the \"240M/240M\" damage title in Kuudra");
                     b.toggle("Block Useless Kuudra Perks", () -> c.kuuBlockPerks, v -> c.kuuBlockPerks = v)
-                            .desc("Perk Menu: blocks clicks on Steady Hands, Mining Frenzy, Bomberman, Auto Revive, Elle's Lava Rod and Elle's Pickaxe");
+                            .desc("Perk Menu: blocks clicks on perks that are useless here");
                 });
     }
 

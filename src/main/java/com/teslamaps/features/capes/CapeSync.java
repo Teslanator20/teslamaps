@@ -12,6 +12,7 @@ import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import java.math.BigInteger;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -580,29 +581,108 @@ public class CapeSync {
 
     /** Mojang-authed call to any edge function, null when auth fails. */
     public static HttpResponse<String> callAuthed(String function, JsonObject body) throws Exception {
+        return callAuthed(function, body, HttpResponse.BodyHandlers.ofString(), false);
+    }
+
+    /** Same, body as a stream; gzip asked for, so read it through {@link #decoded}. */
+    public static HttpResponse<InputStream> callAuthedStream(String function, JsonObject body) throws Exception {
+        return callAuthed(function, body, HttpResponse.BodyHandlers.ofInputStream(), true);
+    }
+
+    public static InputStream decoded(HttpResponse<InputStream> response) throws java.io.IOException {
+        boolean gzip = response.headers().firstValue("Content-Encoding")
+                .map(v -> v.equalsIgnoreCase("gzip")).orElse(false);
+        return gzip ? new java.util.zip.GZIPInputStream(response.body(), 65536) : response.body();
+    }
+
+    /** function -> session token from X-Session-Token; old backends never send one. */
+    private static final Map<String, String> tokens = new ConcurrentHashMap<>();
+
+    private static String token(String function) {
+        String token = tokens.get(function);
+        if (token == null) return null;
+        String[] parts = token.split("\\.");
+        try {
+            if (parts.length == 3 && Long.parseLong(parts[1]) * 1000 - System.currentTimeMillis() > 60_000) return token;
+        } catch (NumberFormatException ignored) {
+        }
+        tokens.remove(function, token);
+        return null;
+    }
+
+    private static void keepToken(String function, HttpResponse<?> response) {
+        response.headers().firstValue("X-Session-Token").ifPresent(t -> tokens.put(function, t));
+    }
+
+    private static void discard(HttpResponse<?> response) {
+        if (response.body() instanceof AutoCloseable c) {
+            try {
+                c.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static <T> HttpResponse<T> callAuthed(String function, JsonObject body,
+                                                 HttpResponse.BodyHandler<T> handler, boolean gzip) throws Exception {
+        String token = token(function);
+        if (token != null) {
+            body.addProperty("token", token);
+            HttpResponse<T> response = send(function, body, handler, gzip);
+            body.remove("token");
+            if (response.statusCode() != 401) {
+                keepToken(function, response);
+                return response;
+            }
+            tokens.remove(function, token);
+            discard(response);
+        }
         String[] auth = auth();
         if (auth == null) return null;
         body.addProperty("username", auth[0]);
         body.addProperty("serverId", auth[1]);
-        HttpResponse<String> response = send(function, body);
-        if (response.statusCode() != 401) return response;
+        HttpResponse<T> response = send(function, body, handler, gzip);
+        if (response.statusCode() != 401) {
+            keepToken(function, response);
+            return response;
+        }
+        discard(response);
         synchronized (CapeSync.class) { authServerId = null; }
         auth = auth();
         if (auth == null) return null;
         body.addProperty("username", auth[0]);
         body.addProperty("serverId", auth[1]);
-        return send(function, body);
+        response = send(function, body, handler, gzip);
+        keepToken(function, response);
+        return response;
     }
 
     private static HttpResponse<String> send(String function, JsonObject body) throws Exception {
-        return HTTP.send(
-                HttpRequest.newBuilder(URI.create(baseUrl() + "/functions/v1/" + function))
-                        .timeout(Duration.ofSeconds(30))
-                        .header("Content-Type", "application/json")
-                        .header("apikey", anonKey())
-                        .header("Authorization", "Bearer " + anonKey())
-                        .POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(),
-                HttpResponse.BodyHandlers.ofString());
+        return send(function, body, HttpResponse.BodyHandlers.ofString(), false);
+    }
+
+    private static <T> HttpResponse<T> send(String function, JsonObject body,
+                                            HttpResponse.BodyHandler<T> handler, boolean gzip) throws Exception {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl() + "/functions/v1/" + function))
+                .timeout(Duration.ofSeconds(30))
+                .header("Content-Type", "application/json")
+                .header("apikey", anonKey())
+                .header("Authorization", "Bearer " + anonKey());
+        if (gzip) request.header("Accept-Encoding", "gzip");
+        return HTTP.send(request.POST(HttpRequest.BodyPublishers.ofString(body.toString())).build(), handler);
+    }
+
+    private static long lastJoin;
+
+    /**
+     * Mojang keeps only the newest joinServer per account, so two handshakes within the
+     * server-side check window (ours and PvApi's) knock each other out. Space them out.
+     */
+    public static synchronized void mojangJoin(Minecraft mc, String serverId) throws Exception {
+        long wait = lastJoin + 2000 - System.currentTimeMillis();
+        if (wait > 0) Thread.sleep(wait);
+        mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
+        lastJoin = System.currentTimeMillis();
     }
 
     /**
@@ -686,8 +766,7 @@ public class CapeSync {
             byte[] random = new byte[16];
             new SecureRandom().nextBytes(random);
             String serverId = new BigInteger(MessageDigest.getInstance("SHA-1").digest(random)).toString(16);
-            UUID uuid = mc.getUser().getProfileId();
-            mc.services().sessionService().joinServer(uuid, mc.getUser().getAccessToken(), serverId);
+            mojangJoin(mc, serverId);
             Thread.sleep(250);   // let Mojang propagate the session
             authServerId = serverId;
             authTime = now;

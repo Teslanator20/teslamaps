@@ -34,7 +34,7 @@ public final class KuudraStunWaypoint {
     public static void config(com.teslamaps.screen.config.ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("  Stun Waypoint", () -> c.kuudraStunWaypoint, v -> c.kuudraStunWaypoint = v)
-                .desc("After buying the Human Cannonball: box on the belly block to break, offset to you before the launch, fixed inside Kuudra");
+                .desc("Human Cannonball: box on the Kuudra belly block to break");
         b.dropdown("    Stun Marker", MARKERS, () -> c.kuudraStunMarker, v -> c.kuudraStunMarker = v);
         b.espStyle("  Stun Waypoint", () -> c.kuudraStunStyle);
     }

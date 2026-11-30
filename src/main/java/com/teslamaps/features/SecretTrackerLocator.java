@@ -42,7 +42,7 @@ public class SecretTrackerLocator {
                 .world(SecretTrackerLocator::render)
                 .config("Secrets & Waypoints", b -> b.toggle("Secret Tracker Locator",
                         () -> cfg().secretTrackerLocator, v -> cfg().secretTrackerLocator = v)
-                        .desc("Marks where the Secret Tracker points, from its particles and the distance in chat"));
+                        .desc("Marks the spot the Secret Tracker points to"));
     }
 
     private static void tick() {

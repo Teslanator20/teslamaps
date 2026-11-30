@@ -2,6 +2,7 @@ package com.teslamaps.features;
 
 // Ported from Skyblocker's BazaarOrderTracker
 import com.teslamaps.config.TeslaMapsConfig;
+import com.teslamaps.features.bazaar.BazaarOrderTracker;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.utils.ItemUtil;
 import com.teslamaps.utils.StringUtil;
@@ -24,9 +25,6 @@ import java.util.regex.Pattern;
 /** "N of them are yours" under each price level of the Create Buy Order / Sell Offer tooltip. */
 public final class BazaarOrderTooltip {
 
-    private static final Pattern NAME = Pattern.compile("^(BUY|SELL) (.+)$");
-    private static final Pattern AMOUNT = Pattern.compile("^(?:Order|Offer) amount: ([\\d,]+)x");
-    private static final Pattern PRICE = Pattern.compile("^Price per unit: ([\\d,.]+) coins");
     private static final Pattern BOOK = Pattern.compile("^- ([\\d,.]+) coins? each \\| ([\\d,]+)x (?:in|from) ([\\d,]+) (?:order|offer)s?");
 
     private record Order(String item, double unit, int amount, boolean sell) {}
@@ -71,7 +69,7 @@ public final class BazaarOrderTooltip {
             if (slot.container instanceof Inventory) continue;
             ItemStack stack = slot.getItem();
             if (stack.isEmpty()) continue;
-            Matcher n = NAME.matcher(StringUtil.stripTrim(stack.getHoverName().getString()));
+            Matcher n = BazaarOrderTracker.HEADER.matcher(BazaarOrderTracker.clean(stack.getHoverName().getString()));
             if (!n.matches()) continue;
             any = true;
             Double unit = null;
@@ -79,9 +77,9 @@ public final class BazaarOrderTooltip {
             boolean mine = true;
             for (String l : ItemUtil.loreLines(stack)) {
                 Matcher m;
-                if (unit == null && (m = PRICE.matcher(l)).find()) unit = parse(m.group(1));
-                else if (amount == null && (m = AMOUNT.matcher(l)).find()) amount = (int) (double) parse(m.group(1));
-                else if (l.startsWith("By: ") && !l.contains(me)) mine = false;
+                if (unit == null && (m = BazaarOrderTracker.PRICE.matcher(l)).find()) unit = parse(m.group(1));
+                else if (amount == null && (m = BazaarOrderTracker.AMOUNT.matcher(l)).find()) amount = (int) (double) parse(m.group(1));
+                else if (Boolean.TRUE.equals(BazaarOrderTracker.foreignOwner(l, me))) mine = false;
             }
             if (unit == null || amount == null || !mine) continue;
             found.add(new Order(n.group(2).toLowerCase(Locale.ROOT), unit, amount, n.group(1).equals("SELL")));

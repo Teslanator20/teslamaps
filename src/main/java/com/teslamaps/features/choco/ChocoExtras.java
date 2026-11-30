@@ -68,16 +68,16 @@ public final class ChocoExtras {
                 .config(ChocoData.CATEGORY, b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Time Tower Warnings", () -> c.cfTimeTowerWarning, v -> c.cfTimeTowerWarning = v)
-                            .desc("Chat line and beep when the Time Tower gets a new charge, and every 5 minutes while it is full.");
+                            .desc("Chat line and beep on a new Time Tower charge");
                     b.toggle("Time Tower Expired Reminder", () -> c.cfTimeTowerExpired, v -> c.cfTimeTowerExpired = v)
-                            .desc("Title, chat line and beep when your Time Tower runs out, so you can use the next charge. Survives restarts.");
+                            .desc("Title, chat line and beep when the Time Tower runs out");
                     b.toggle("Barn Full Warning", () -> c.cfBarnWarning, v -> c.cfBarnWarning = v)
-                            .desc("Warns when the barn is (almost) full so new rabbits don't get crushed. Barn slot red in the factory.");
+                            .desc("Warns when the barn is almost full so rabbits aren't crushed");
                     b.slider("  Warn At Free Slots", 0, 20, () -> (float) c.cfBarnThreshold, v -> c.cfBarnThreshold = Math.round(v));
                     b.toggle("Chocolate Shop Price", () -> c.cfShopPrice, v -> c.cfShopPrice = v)
-                            .desc("Panel in the Chocolate Shop with coins per million chocolate for each item. Position in /tmap gui");
+                            .desc("Chocolate Shop panel: coins per million chocolate per item");
                     b.toggle("Rabbit Hitman Info", () -> c.cfHitman, v -> c.cfHitman = v)
-                            .desc("Eggs / slots on the Hitman slot in the factory, and bought / remaining slots with their coin cost in the Hitman menu.");
+                            .desc("Hitman eggs, slots bought and remaining, with coin cost");
                 });
     }
 

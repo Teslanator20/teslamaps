@@ -74,7 +74,6 @@ public class PetIcons {
         return stack.isEmpty() ? com.teslamaps.profileviewer.ui.Kit.icon("name_tag") : stack;
     }
 
-    private static final String[] RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
     private static final Map<String, String> HELD_NAMES = Map.ofEntries(
             Map.entry("TIER_BOOST", "Tier Boost"), Map.entry("TEXTBOOK", "Textbook"),
             Map.entry("QUICK_CLAW", "Quick Claw"), Map.entry("SHARPENED_CLAWS", "Sharpened Claws"),
@@ -89,7 +88,9 @@ public class PetIcons {
     public static String heldItemName(String id) {
         String key = id.startsWith("PET_ITEM_") ? id.substring("PET_ITEM_".length()) : id;
         String rarity = null;
-        for (String r : RARITIES) {
+        String[] order = com.teslamaps.features.pets.PetRarity.ORDER;
+        for (int i = order.length - 1; i >= 0; i--) {
+            String r = order[i];
             if (key.endsWith("_" + r)) {
                 rarity = r;
                 key = key.substring(0, key.length() - r.length() - 1);
@@ -102,15 +103,7 @@ public class PetIcons {
                     ? prettify(key.substring(0, key.length() - "_SKILL_BOOST".length())) + " Exp Boost"
                     : prettify(key);
         }
-        String code = rarity == null ? "§f" : switch (rarity) {
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            default -> "§f";
-        };
-        return code + name;
+        return (rarity == null ? "§f" : com.teslamaps.features.pets.PetRarity.code(rarity)) + name;
     }
 
     private static String prettify(String key) {

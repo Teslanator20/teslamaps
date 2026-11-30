@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
 public final class PestKillTracker {
 
     public static final String[] PESTS = {"Beetle", "Cricket", "Earthworm", "Field Mouse", "Fly", "Locust", "Mite",
-            "Mosquito", "Moth", "Rat", "Slug", "Firefly", "Dragonfly", "Praying Mantis"};
+            "Mosquito", "Moth", "Lunar Moth", "Rat", "Slug", "Firefly", "Dragonfly", "Praying Mantis"};
     private static final String[] SPRAYS = {"Compost", "Plant Matter", "Dung", "Honey Jar", "Tasty Cheese", "Jelly", "Moondew"};
 
     private static final Pattern KILL = Pattern.compile("^You received ([\\d,]+)x (.+) for killing an? (.+)!$");

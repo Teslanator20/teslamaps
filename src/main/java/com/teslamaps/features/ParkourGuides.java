@@ -19,7 +19,7 @@ import java.util.List;
 
 public final class ParkourGuides {
 
-    private static final String REPO = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/%s.json";
+    private static final String REPO = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/%s.json";
 
     private static ParkourHelper upsideDown, lavaMaze;
     private static final ParkourHelper[] helpers = new ParkourHelper[3];
@@ -38,7 +38,7 @@ public final class ParkourGuides {
                     TeslaMapsConfig c = b.config();
                     b.label("Parkour Guides");
                     b.toggle("Rift Parkour Guides", () -> c.parkourGuides, v -> c.parkourGuides = v)
-                            .desc("Mirrorverse Upside Down, Lava Maze and Tubulator: next platforms, shortcuts, rainbow line. Walk onto the first platform to start.");
+                            .desc("Next platforms and shortcuts in 3 Rift parkours");
                     b.slider("  Look Ahead", 1f, 10f, () -> (float) c.parkourLookAhead, v -> c.parkourLookAhead = Math.round(v));
                     b.toggle("  Rainbow Colors", () -> c.parkourRainbow, v -> c.parkourRainbow = v);
                     b.color("  Single Color", () -> c.parkourColor, v -> c.parkourColor = v);

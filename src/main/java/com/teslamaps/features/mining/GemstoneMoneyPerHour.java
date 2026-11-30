@@ -61,7 +61,7 @@ public final class GemstoneMoneyPerHour {
                     TeslaMapsConfig c = b.config();
                     b.label("Gemstone Money Per Hour");
                     b.toggle("Gemstone Money Per Hour", () -> c.gemstoneMoney, v -> c.gemstoneMoney = v)
-                            .desc("Coins/h while gemstone mining: Pristine procs plus rough gems into the sacks, converted to the tier you sell. /tmap gemstonemoney reset. Position in /tmap gui.")
+                            .desc("Coins per hour from gemstone mining")
                             .tags("gemstone", "gem", "money", "coins per hour", "pristine", "profit");
                     b.dropdown("  Sell As", TIERS, () -> c.gemstoneMoneyTier, v -> { c.gemstoneMoneyTier = v; rebuild(); });
                     b.toggle("  Use NPC Price", () -> c.gemstoneMoneyNpc, v -> c.gemstoneMoneyNpc = v)

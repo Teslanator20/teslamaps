@@ -49,7 +49,17 @@ public final class AbilityCooldowns {
 
     private static boolean on() {
         TeslaMapsConfig c = cfg();
-        return (c.abilityCooldownHud || c.abilityCooldownShade) && c.section("Inventory");
+        return (c.abilityCooldownHud || c.abilityCooldownShade) && c.section("Inventory")
+                || c.m4MapMode;
+    }
+
+    private static final java.util.Set<String> USED = new java.util.HashSet<>();
+
+    /** ms left on that item's ability, 0 = ready again, -1 = not used since launch. */
+    public static long leftMs(String itemId) {
+        Entry e = BY_ID.get(itemId);
+        if (e != null) return Math.max(0, e.left(System.currentTimeMillis()));
+        return USED.contains(itemId) ? 0 : -1;
     }
 
     public static void register() {
@@ -64,12 +74,12 @@ public final class AbilityCooldowns {
                     TeslaMapsConfig c = cfg();
                     b.label("Ability Cooldowns");
                     b.toggle("Ability Cooldown HUD", () -> c.abilityCooldownHud, v -> c.abilityCooldownHud = v)
-                            .desc("Countdown for every item ability. Name and cooldown come from the item lore, started by the mana line in the action bar (or the click for abilities without mana cost). Position in /tmap gui.")
+                            .desc("Countdown for every item ability you use")
                             .tags("cooldown", "ability", "lore");
                     b.toggle("  Notify When Ready", () -> c.abilityCooldownNotify, v -> c.abilityCooldownNotify = v)
                             .desc("Chat line once an ability is off cooldown");
                     b.toggle("Shade Item Icon on Cooldown", () -> c.abilityCooldownShade, v -> c.abilityCooldownShade = v)
-                            .desc("Vanilla cooldown shading on the item that used the ability (Spirit Leap, Shadow Fury, Giant's Sword, ...), cooldown read from the lore")
+                            .desc("Vanilla cooldown shading on the item that used the ability")
                             .tags("cooldown", "spirit leap", "shadow fury", "giants sword", "item cooldowns");
                     SbItemCooldowns.config(b);
                 });
@@ -186,7 +196,10 @@ public final class AbilityCooldowns {
         if (old != null && old.left(now) > 0) return;
         Entry e = new Entry(name, itemId, now, ms);
         ACTIVE.put(name, e);
-        if (!itemId.isEmpty()) BY_ID.put(itemId, e);
+        if (!itemId.isEmpty()) {
+            BY_ID.put(itemId, e);
+            USED.add(itemId);
+        }
     }
 
     /** Hotbar/inventory icon shading, per drawn item. */

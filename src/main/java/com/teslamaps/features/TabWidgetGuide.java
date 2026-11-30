@@ -28,16 +28,13 @@ public final class TabWidgetGuide {
 
     public static void register() {
         com.teslamaps.registry.Feature.of("TabWidgetGuide")
-                .when(() -> TeslaMapsConfig.get().tabWidgetGuide)
+                .when(() -> TeslaMapsConfig.get().tabWidgetHint)
                 .tick(TabWidgetGuide::tick);
     }
 
-    /** Label and command button, added under the Missing Tab Widget Hint toggle. */
+    /** Command button, added under the Tab Widget Help toggle. */
     public static void config(com.teslamaps.screen.config.ConfigBuilder b, TeslaMapsConfig c) {
-        b.toggle("  Setup Guide In /tab", () -> c.tabWidgetGuide, v -> c.tabWidgetGuide = v)
-                .desc("While a HUD waits for a widget (Pet, Bestiary, Pickaxe Ability), /tab marks the area and the widget to click and lists what is still missing.")
-                .tags("tab", "widget", "tutorial", "setup");
-        b.button("    Open /tab", () -> {
+        b.button("  Open /tab", () -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.getConnection() == null) return;
             mc.gui.setScreen(null);
@@ -62,7 +59,7 @@ public final class TabWidgetGuide {
             return;
         }
         if (++ticks % 5 != 0) return;
-        String title = StringUtil.strip(cs.getTitle().getString()).trim();
+        String title = StringUtil.menuName(StringUtil.strip(cs.getTitle().getString()).trim());
         boolean main = title.equals("Tablist Widgets");
         String region = regionName(title);
         if ((!main && region == null) || missing.isEmpty()) {
@@ -119,7 +116,7 @@ public final class TabWidgetGuide {
 
     /** From ContainerOverlays. */
     public static void render(GuiGraphicsExtractor ctx) {
-        if (panel.isEmpty() || !TeslaMapsConfig.get().tabWidgetGuide) return;
+        if (panel.isEmpty() || !TeslaMapsConfig.get().tabWidgetHint) return;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return;
         HandledScreenAccessor acc = (HandledScreenAccessor) cs;

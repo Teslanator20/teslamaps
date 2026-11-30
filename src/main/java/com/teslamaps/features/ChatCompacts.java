@@ -56,11 +56,11 @@ public final class ChatCompacts {
                     TeslaMapsConfig c = cfg();
                     b.label("Compact Messages");
                     b.toggle("Compact Splash Potion Messages", () -> c.compactPotionMessages, v -> c.compactPotionMessages = v)
-                            .desc("\"BUFF! You were splashed by X with Y! Press TAB...\" becomes \"Potion Effect! Y by X\"")
+                            .desc("Splash message becomes \"Potion Effect! Y by X\"")
                             .tags("potion", "splash", "buff", "compact");
                     b.toggle("  Click Opens /effects", () -> c.compactPotionClickable, v -> c.compactPotionClickable = v);
                     b.toggle("Compact Bestiary Level-Ups", () -> c.compactBestiary, v -> c.compactBestiary = v)
-                            .desc("The BESTIARY block becomes one line, details on hover. Milestones get their own line.")
+                            .desc("Bestiary block becomes one line, details on hover")
                             .tags("bestiary", "compact");
                 });
     }

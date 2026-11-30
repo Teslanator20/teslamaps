@@ -42,7 +42,7 @@ public final class Trajectories {
                     TeslaMapsConfig c = b.config();
                     b.label("Projectile Trajectories");
                     b.toggle("Projectile Trajectories", () -> c.trajectories, v -> c.trajectories = v)
-                            .desc("Shows where your arrow or ender pearl will fly and land.");
+                            .desc("Shows where your arrow or ender pearl will fly and land");
                     b.toggle("  Bows", () -> c.trajBows, v -> c.trajBows = v);
                     b.toggle("  Terminator 3 Arrows", () -> c.trajTerminator, v -> c.trajTerminator = v);
                     b.toggle("  Ender Pearls", () -> c.trajPearls, v -> c.trajPearls = v);

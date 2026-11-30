@@ -40,7 +40,7 @@ public final class AshfangHider {
                 .config("Crimson Isle", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Ashfang Hider", () -> c.ashfangHider, v -> c.ashfangHider = v)
-                            .desc("During the Ashfang fight: hide particles, glowstone armor stands and damage splashes")
+                            .desc("Hides particles, glowstone stands and damage splashes")
                             .tags("ashfang", "particles", "damage splash", "glowstone");
                     b.toggle("  Hide Particles + Glowstone", () -> c.ashfangHideParticles, v -> c.ashfangHideParticles = v);
                     b.toggle("  Hide Damage Splashes", () -> c.ashfangHideSplashes, v -> c.ashfangHideSplashes = v);

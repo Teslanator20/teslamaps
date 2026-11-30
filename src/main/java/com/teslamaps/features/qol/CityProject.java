@@ -49,11 +49,11 @@ public class CityProject {
                 .config("Timers", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("City Project Reminder", () -> c.cityProjectReminder, v -> c.cityProjectReminder = v)
-                            .desc("Reminds you every 30s once you can contribute to the City Project again, click to warp to Elizabeth. Open the project menu once to read the time.");
+                            .desc("Reminder when you can contribute again, click warps to Elizabeth");
                     b.toggle("  Materials Panel", () -> c.cityProjectMaterials, v -> c.cityProjectMaterials = v)
-                            .desc("Materials still needed for the open components, with prices, next to the project menu.");
+                            .desc("Needed materials with prices next to the project menu");
                     b.toggle("  Highlight Contributable", () -> c.cityProjectHighlight, v -> c.cityProjectHighlight = v)
-                            .desc("Yellow frame on components you can contribute to right now.");
+                            .desc("Yellow frame on components you can contribute to right now");
                 });
     }
 

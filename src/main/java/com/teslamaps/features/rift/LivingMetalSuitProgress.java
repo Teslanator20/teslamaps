@@ -47,7 +47,7 @@ public final class LivingMetalSuitProgress {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Living Metal Suit Progress", () -> c.riftLivingMetalHud, v -> c.riftLivingMetalHud = v)
-                            .desc("HUD with the evolution progress of every worn Living Metal piece. Move it in /tmap gui.")
+                            .desc("Evolution progress of each worn Living Metal piece")
                             .tags("rift", "living metal", "armor", "evolution");
                     b.toggle("  Compact When Maxed", () -> c.riftLivingMetalCompact, v -> c.riftLivingMetalCompact = v);
                 });

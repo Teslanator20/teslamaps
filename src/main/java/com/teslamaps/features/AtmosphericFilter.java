@@ -41,7 +41,7 @@ public final class AtmosphericFilter {
                     TeslaMapsConfig c = b.config();
                     b.label("Atmospheric Filter");
                     b.toggle("Atmospheric Filter HUD", () -> c.atmosphericFilterHud, v -> c.atmosphericFilterHud = v)
-                            .desc("Current SkyBlock season and the Atmospheric Filter perk it gives. Position in /tmap gui.");
+                            .desc("Current season and the perk it gives");
                     b.toggle("  Only Show Perk", () -> c.atmosphericFilterOnlyBuff, v -> c.atmosphericFilterOnlyBuff = v);
                     b.toggle("  Short Season", () -> c.atmosphericFilterShortSeason, v -> c.atmosphericFilterShortSeason = v);
                     b.toggle("  Short Perk", () -> c.atmosphericFilterShortPerk, v -> c.atmosphericFilterShortPerk = v);

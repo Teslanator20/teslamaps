@@ -38,7 +38,7 @@ public final class SulphurSkitterBox {
                 .config("Fishing", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Sulphur Skitter Box", () -> c.sulphurSkitterBox, v -> c.sulphurSkitterBox = v)
-                            .desc("Crimson Isle: 9x9x9 box around the closest sponge, the area Sulphur Skitter bites in")
+                            .desc("Crimson Isle: box around the closest sponge")
                             .tags("sulphur", "skitter", "sponge", "trophy", "crimson");
                     b.dropdown("  Style", new String[] {"Filled", "Wireframe"},
                             () -> c.sulphurSkitterBoxType, v -> c.sulphurSkitterBoxType = v);

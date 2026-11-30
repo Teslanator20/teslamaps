@@ -50,6 +50,7 @@ public final class ProfitTracker {
 
     private static final Map<String, Preset> PRESETS = new LinkedHashMap<>();
     private static final Map<String, Tracker> TRACKERS = new HashMap<>();
+    private static int picked;
     private static HudEditElement hud;
     private static Preset active;
     private static Tracker shown;
@@ -87,14 +88,14 @@ public final class ProfitTracker {
             if ("fishing".equals(p.key)) {
                 t.extra(v -> {
                     long n = t.count(CATCHES, v);
-                    return n > 0 ? List.of("§eper Catch: §6" + ItemPrice.format(t.profit(v) / n)) : List.of();
+                    return n > 0 ? List.of("§eper Catch	" + ItemPrice.signed(t.profit(v) / n)) : List.of();
                 });
             }
             if (BOSSES.equals(p.action)) {
                 t.extra(v -> {
                     long n = t.count(BOSSES, v);
                     List<String> out = new ArrayList<>(3);
-                    if (n > 0) out.add("§eper Boss: §6" + ItemPrice.format(t.profit(v) / n));
+                    if (n > 0) out.add("§eper Boss	" + ItemPrice.signed(t.profit(v) / n));
                     if (cfg().profitTrackerSlayerRng) rngLines(p.key, out);
                     return out;
                 });
@@ -117,27 +118,29 @@ public final class ProfitTracker {
                     TeslaMapsConfig c = cfg();
                     b.label("Profit Tracker");
                     b.toggle("Profit Tracker", () -> c.profitTracker, v -> c.profitTracker = v)
-                            .desc("Drops, coins and profit/h for Slayer, Fishing, Foraging and Mining, one tracker each (/tmap gui).");
+                            .desc("Drops and profit/h for Slayer, Fishing, Foraging and Mining");
                     b.dropdown("  Activity", CHOICES, () -> c.profitTrackerPreset, v -> c.profitTrackerPreset = v)
                             .desc("Auto = slayer quest, fishing rod out or the island you are on");
                     b.toggle("  Only Known Drops", () -> c.profitTrackerPresetOnly, v -> c.profitTrackerPresetOnly = v)
-                            .desc("Count only the drop list of the activity instead of every item you pick up");
+                            .desc("Count only the activity's drop list");
                     b.toggle("  Sacks", () -> c.profitTrackerSacks, v -> c.profitTrackerSacks = v);
                     b.toggle("  Coins", () -> c.profitTrackerCoins, v -> c.profitTrackerCoins = v);
                     b.toggle("  Subtract Slayer Quest Cost", () -> c.profitTrackerSlayerCost, v -> c.profitTrackerSlayerCost = v);
                     b.toggle("  Slayer: Bosses Since RNG + Recent Kills", () -> c.profitTrackerSlayerRng, v -> c.profitTrackerSlayerRng = v)
-                            .desc("Bosses and time since the last RNG drop per slayer, plus the last kill times. /tmap undolastslayer takes back a miscounted boss.")
+                            .desc("Bosses and time since the last RNG drop, recent kill times")
                             .tags("rng", "slayer", "since", "undo");
                     b.toggle("  Fishing: Times Fished + Profit/Catch", () -> c.profitTrackerFishingCatches, v -> c.profitTrackerFishingCatches = v)
-                            .desc("Counts your catches (reel right after the catch sound) and shows profit per catch on the Fishing tracker")
+                            .desc("Counts catches and shows profit per catch")
                             .tags("fishing", "catch", "times fished");
                     b.priceSource("  Price Source", () -> c.profitTrackerPriceSource, v -> c.profitTrackerPriceSource = v);
                     b.slider("  Pause After (s)", 10f, 600f, () -> (float) c.profitTrackerIdle, v -> c.profitTrackerIdle = Math.round(v), 0);
-                    for (Preset p : PRESETS.values()) {
-                        Tracker t = TRACKERS.get(p.name);
-                        b.buttonRow(new String[]{"Reset " + p.name, "Session/Total"},
-                                new Runnable[]{t::resetSession, t::toggleView});
-                    }
+                    String[] names = PRESETS.keySet().toArray(new String[0]);
+                    if (names.length > 0) b.dropdown("  Tracker", names, () -> names[Math.min(picked, names.length - 1)], v -> {
+                        for (int i = 0; i < names.length; i++) if (names[i].equals(v)) picked = i;
+                    }).desc("Which tracker the buttons below act on");
+                    if (names.length > 0) b.buttonRow(new String[]{"Reset Session", "Reset Total", "Session / Total"}, new Runnable[]{
+                            () -> TRACKERS.get(names[picked]).resetSession(), () -> TRACKERS.get(names[picked]).resetTotal(),
+                            () -> TRACKERS.get(names[picked]).toggleView()});
                 });
     }
 
@@ -324,7 +327,7 @@ public final class ProfitTracker {
                 if (i == 8) continue;
                 ItemStack st = inv.getItem(i);
                 if (st.isEmpty()) continue;
-                String id = ItemUtil.skyblockId(st);
+                String id = ItemUtil.priceId(st);
                 if (id.isEmpty()) continue;
                 next.merge(id, (long) st.getCount(), Long::sum);
             }
@@ -396,8 +399,8 @@ public final class ProfitTracker {
 
     private static String subArea() {
         for (String line : ScoreboardUtils.getScoreboardLines()) {
-            String t = ScoreboardUtils.cleanLine(line);
-            if (t.startsWith("⏣") || t.startsWith("ф")) return t.substring(1).trim();
+            String t = com.teslamaps.utils.ScoreboardUtils.areaName(line);
+            if (t != null) return t;
         }
         return "";
     }

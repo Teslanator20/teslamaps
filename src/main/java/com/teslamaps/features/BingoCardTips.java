@@ -29,7 +29,7 @@ import java.util.Map;
 /** Bingo Card: goals tinted by difficulty, tooltip gets the difficulty, a guide and "Found by". */
 public final class BingoCardTips {
 
-    private static final String URL = "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/Bingo.json";
+    private static final String URL = "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/Bingo.json";
 
     private record Tip(String difficulty, List<String> guide, String found) {}
     private record Goal(Tip tip, boolean community) {}

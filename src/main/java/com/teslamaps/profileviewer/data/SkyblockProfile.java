@@ -90,11 +90,29 @@ public class SkyblockProfile {
         return switch (apiKey) {
             case "farming" -> 50 + farmingCapPerks();
             case "taming" -> 50 + petTypesSacrificed();
-            case "foraging" -> 57;
+            case "foraging" -> 50 + foragingCapPerks();
             case "fishing", "alchemy", "carpentry", "hunting" -> 50;
             case "runecrafting", "social" -> 25;
             default -> 60;
         };
+    }
+
+    private int foragingCapPerks() {
+        int increase = 2;
+        for (String id : new String[]{"FIG_LOG", "MANGROVE_LOG", "HELIX_LOG"}) {
+            long amount = collections.getOrDefault(id, 0L);
+            for (CollectionRepo.Category cat : CollectionRepo.categories()) {
+                for (CollectionRepo.Entry e : cat.items()) {
+                    if (e.id().equals(id) && CollectionRepo.tier(e, amount) >= 9) increase++;
+                }
+            }
+        }
+        try {
+            if (memberData.getAsJsonObject("skill_tree").getAsJsonObject("experience")
+                    .get("foraging").getAsDouble() >= 37000) increase += 2;
+        } catch (Exception ignored) {
+        }
+        return increase;
     }
 
     private int farmingCapPerks() {

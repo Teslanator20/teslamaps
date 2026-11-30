@@ -64,15 +64,15 @@ public final class HiddenJerry {
                     TeslaMapsConfig c = b.config();
                     b.label("Mayor Jerry");
                     b.toggle("Hidden Jerry Alert", () -> c.hiddenJerryAlert, v -> c.hiddenJerryAlert = v)
-                            .desc("Jerrypocalypse: reacts to the \"Green / Blue / Purple / Golden Jerry\" line")
+                            .desc("Alert when a hidden Jerry is announced")
                             .tags("jerry", "jerrypocalypse", "mayor", "hidden jerry", "jerry box");
                     b.toggle("  Title", () -> c.hiddenJerryTitle, v -> c.hiddenJerryTitle = v);
                     b.toggle("  Sound", () -> c.hiddenJerrySound, v -> c.hiddenJerrySound = v)
                             .desc("Also plays when the next Jerry can spawn (6 minutes later)");
                     b.toggle("  Cooldown Timer HUD", () -> c.hiddenJerryTimer, v -> c.hiddenJerryTimer = v)
-                            .desc("Time since the last Jerry, green \"Ready!\" after 6 minutes. Move it in /tmap gui.");
+                            .desc("Time since the last Jerry, Ready! after 6 min");
                     b.toggle("  Jerry Tracker", () -> c.hiddenJerryTracker, v -> c.hiddenJerryTracker = v)
-                            .desc("Found Jerrys per color and what the Jerry Boxes gave. Move it in /tmap gui.");
+                            .desc("Found Jerrys per color and Jerry Box drops");
                     b.trackerButtons(tracker);
                 });
     }

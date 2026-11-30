@@ -18,13 +18,19 @@ public class ThornStunTimer {
     private static final int STUN_DURATION = 82; // ~4.1s, Thorn's stun length
 
     private static int stunTicks = -1; // -1 = not stunned, >0 = ticks left
+    private static long stunEnd = -1; // server tick the stun ends on
 
     public static void tick() {
         if (!isInThornArena()) {
             stunTicks = -1;
+            stunEnd = -1;
             return;
         }
-        if (stunTicks > -1) stunTicks--;
+        if (stunEnd >= 0) {
+            long left = stunEnd - com.teslamaps.utils.ServerTickTimer.now();
+            if (left < 0) { stunEnd = -1; stunTicks = -1; }
+            else stunTicks = (int) left;
+        }
     }
 
     // called from ClientPlayNetworkHandlerMixin on every hurt animation
@@ -36,6 +42,7 @@ public class ThornStunTimer {
         Entity entity = mc.level.getEntity(entityId);
         if (entity instanceof Ghast) {
             stunTicks = STUN_DURATION;
+            stunEnd = com.teslamaps.utils.ServerTickTimer.now() + STUN_DURATION;
         }
     }
 
@@ -49,7 +56,7 @@ public class ThornStunTimer {
         if (TeslaMapsConfig.get().thornStunHealerOnly && !isHealer()) return;
 
         String text = stunTicks >= 0
-            ? String.format("§5Thorn Stun: §5%.2fs", stunTicks / 20f)
+            ? String.format(java.util.Locale.ROOT, "§5Thorn Stun: §5%.2fs", stunTicks / 20f)
             : "§5Thorn Stun: §cNot Stunned";
 
         TeslaMapsConfig config = TeslaMapsConfig.get();

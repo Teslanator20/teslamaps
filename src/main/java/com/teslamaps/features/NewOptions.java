@@ -26,7 +26,7 @@ public final class NewOptions {
                 .tick(NewOptions::tick)
                 .config("Interface", b ->
                         b.toggle("Tell Me About New Options", () -> cfg().newOptionsNotify, v -> cfg().newOptionsNotify = v)
-                                .desc("After an update, one chat line lists how many toggles are new. Click it (or /tmap newfeatures) to see them and turn them on per category.")
+                                .desc("Chat line after an update: how many toggles are new")
                                 .tags("update", "new", "features", "changelog"));
     }
 

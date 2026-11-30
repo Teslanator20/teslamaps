@@ -63,7 +63,7 @@ public class BossBarHealth {
         if (c.watcherBossbarKills && name.equals("The Watcher") && !DungeonManager.isInBossArea()) {
             float f = ((LerpingBossEventAccessor) event).teslamaps$getTargetPercent();
             DungeonFloor fl = DungeonManager.getCurrentFloor();
-            int total = 12 + (fl != null ? fl.getLevel() : 0);
+            int total = 8 + (fl != null ? fl.getLevel() : 0);
             return originalName.copy().append(Component.literal(" §8- §d" + Math.round(f * total) + "/" + total));
         }
         if (!c.bossbarHealth) return originalName;
@@ -95,7 +95,7 @@ public class BossBarHealth {
         DungeonFloor floor = DungeonManager.getCurrentFloor();
 
         return switch (name) {
-            case "The Watcher" -> 12f + (floor != null ? floor.getLevel() : 0);
+            case "The Watcher" -> 8f + (floor != null ? floor.getLevel() : 0);
             case "Thorn" -> master ? 6f : 4f;
             case "Maxor" -> master ? 800_000_000f : 100_000_000f;
             case "Storm" -> master ? 1_000_000_000f : 400_000_000f;
@@ -111,8 +111,8 @@ public class BossBarHealth {
             if (h % 1.0f == 0f) return (int) h + "B";
             return String.format(Locale.US, "%.1fB", h);
         }
-        if (health >= 1_000_000f) return (int) (health / 1_000_000f) + "M";
-        if (health >= 1000f) return (int) (health / 1000f) + "k";
+        if (health >= 1_000_000f) return com.teslamaps.utils.ItemPrice.format(health);
+        if (health >= 1000f) return com.teslamaps.utils.ItemPrice.format(health);
         return String.valueOf((int) health);
     }
 }

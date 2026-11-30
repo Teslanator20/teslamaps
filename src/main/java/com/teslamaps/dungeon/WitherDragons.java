@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.player.PlayerTracker;
 import com.teslamaps.render.ESPRenderer;
+import com.teslamaps.utils.ServerTickTimer;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,6 +50,7 @@ public class WitherDragons {
 
         public State state = State.DEAD;
         public int timeToSpawn = 100;
+        public long spawnTick = 0;
         public int timesSpawned = 0;
         public UUID entityUUID = null;
         public boolean isSprayed = false;
@@ -71,7 +73,7 @@ public class WitherDragons {
 
             timesSpawned++;
             aliveCount++;
-            spawnedTime = currentTick;
+            spawnedTime = ServerTickTimer.now();
             isSprayed = false;
         }
 
@@ -85,7 +87,7 @@ public class WitherDragons {
 
             TeslaMapsConfig config = TeslaMapsConfig.get();
             if (config.witherDragonSendTime && config.witherDragons && realTime)
-                personalBest(dispName, (currentTick - spawnedTime) / 20f, "s§7!",
+                personalBest(dispName, (ServerTickTimer.now() - spawnedTime) / 20f, "s§7!",
                         "§" + colorCode + dispName + " §7was alive for §6");
         }
 
@@ -100,7 +102,6 @@ public class WitherDragons {
     public static Dragon priorityDragon = null;
     public static final List<Dragon> spawnOrder = new ArrayList<>();
     public static int aliveCount = 0;
-    public static long currentTick = 0;
 
     /** Blessing of Power / Time levels, read off the tab footer (Odin reads the same lines). */
     public static int blessingPower = 0;
@@ -125,7 +126,7 @@ public class WitherDragons {
     }
 
     public static void onParticlePacket(ClientboundLevelParticlesPacket packet) {
-        if (!active()) return;
+        if (!Minecraft.getInstance().isSameThread() || !active()) return;
         // Devonian M7Events: flames at y 27 = the dragon spawns high
         boolean high = packet.y() == 27.0 && (TeslaMapsConfig.get().witherDragonShowHigh || TeslaMapsConfig.get().dragonStackAimer);
         if (packet.count() != 20 || (packet.y() != 19.0 && !high) || packet.particle().getType() != ParticleTypes.FLAME
@@ -144,6 +145,7 @@ public class WitherDragons {
             if (dragon.state != State.DEAD) continue;
 
             dragon.state = State.SPAWNING;
+            dragon.spawnTick = ServerTickTimer.now() + 100;
             dragon.timeToSpawn = 100;
             dragon.high = high;
             spawnOrder.add(dragon);
@@ -170,17 +172,17 @@ public class WitherDragons {
     }
 
     public static void onAddEntity(net.minecraft.network.protocol.game.ClientboundAddEntityPacket packet) {
-        if (!active()) return;
+        if (!Minecraft.getInstance().isSameThread() || !active()) return;
         DragonCheck.dragonSpawn(packet);
     }
 
     public static void onSetEntityData(net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket packet) {
-        if (!active()) return;
+        if (!Minecraft.getInstance().isSameThread() || !active()) return;
         DragonCheck.dragonUpdate(packet);
     }
 
     public static void onSetEquipment(net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket packet) {
-        if (!active()) return;
+        if (!Minecraft.getInstance().isSameThread() || !active()) return;
         DragonCheck.dragonSprayed(packet);
     }
 
@@ -202,11 +204,11 @@ public class WitherDragons {
         }
         if (!TeslaMapsConfig.get().witherDragons) return;
 
+        long now = ServerTickTimer.now();
         for (Dragon dragon : Dragon.values()) {
-            if (dragon.timeToSpawn > 0) dragon.timeToSpawn--;
-            else if (dragon.state == State.SPAWNING) dragon.setAlive(null);
+            dragon.timeToSpawn = (int) Math.max(0, dragon.spawnTick - now);
+            if (dragon.state == State.SPAWNING && now > dragon.spawnTick) dragon.setAlive(null);
         }
-        currentTick++;
     }
 
     public static void onChatMessage(String message) {
@@ -263,8 +265,18 @@ public class WitherDragons {
         Dragon dragon = priorityDragon;
         if (dragon == null || dragon.timeToSpawn <= 0) return;
 
-        drawHud(context, mc, config.witherDragonHudX, config.witherDragonHudY, config.witherDragonHudScale,
-                "§" + dragon.colorCode + dragon.dispName.charAt(0) + ": " + getDragonTimer(dragon.timeToSpawn));
+        String text = "§" + dragon.colorCode + dragon.dispName.charAt(0) + ": " + getDragonTimer(dragon.timeToSpawn);
+        if (config.witherDragonCenterTimer) {
+            int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
+            var pose = context.pose();
+            pose.pushMatrix();
+            pose.translate(w / 2f, h * 0.4f);
+            pose.scale(3f, 3f);
+            context.text(mc.font, text, -mc.font.width(text) / 2, 0, 0xFFFFFFFF);
+            pose.popMatrix();
+            return;
+        }
+        drawHud(context, mc, config.witherDragonHudX, config.witherDragonHudY, config.witherDragonHudScale, text);
     }
 
     public static void drawHud(GuiGraphicsExtractor context, Minecraft mc, int x, int y, float scale, String text) {
@@ -284,7 +296,7 @@ public class WitherDragons {
         String color = spawnTime <= 20 ? "§c" : spawnTime <= 60 ? "§e" : "§a";
         return color + switch (TeslaMapsConfig.get().witherDragonTimerStyle) {
             case 0 -> (spawnTime * 50) + "ms";
-            case 1 -> String.format("%.1f", spawnTime / 20f) + "s";
+            case 1 -> String.format(java.util.Locale.ROOT, "%.1f", spawnTime / 20f) + "s";
             default -> spawnTime + "t";
         };
     }
@@ -341,6 +353,7 @@ public class WitherDragons {
 
         for (Dragon dragon : Dragon.values()) {
             dragon.timeToSpawn = 0;
+            dragon.spawnTick = 0;
             dragon.timesSpawned = 0;
             dragon.state = State.DEAD;
             dragon.entityUUID = null;

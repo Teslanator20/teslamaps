@@ -32,6 +32,7 @@ public final class NumberUtil {
     }
 
     public static String formatSuffixed(double number) {
+        if (number < 0) return "-" + formatSuffixed(-number);
         if (number >= 1_000_000_000d) return String.format(Locale.ROOT, "%.1fb", number / 1_000_000_000d);
         if (number >= 1_000_000d) return String.format(Locale.ROOT, "%.1fm", number / 1_000_000d);
         if (number >= 1_000d) return String.format(Locale.ROOT, "%.1fk", number / 1_000d);

@@ -55,12 +55,12 @@ public final class DrillFuelDisplay {
                     TeslaMapsConfig c = b.config();
                     b.label("Drill Fuel");
                     b.toggle("Drill Fuel Display", () -> c.drillFuelDisplay, v -> c.drillFuelDisplay = v)
-                            .desc("Shows drill fuel and Pickonimbus durability, which stay hidden otherwise (especially with Hide Drill Fuel on).")
+                            .desc("Drill fuel and Pickonimbus durability")
                             .tags("drill", "fuel", "pickonimbus", "durability", "bar");
                     b.toggle("  Durability Bars", () -> c.drillFuelBars, v -> c.drillFuelBars = v)
                             .desc("Red-to-green bar under the item icon, like vanilla durability");
                     b.toggle("  Fuel HUD", () -> c.drillFuelHud, v -> c.drillFuelHud = v)
-                            .desc("Fuel bar while holding a drill. Move it in /tmap gui.");
+                            .desc("Fuel bar while holding a drill. Move it in /tmap gui");
                 });
     }
 

@@ -67,10 +67,10 @@ public final class MiningEvents {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mining Events Display", () -> c.miningEvents, v -> c.miningEvents = v)
-                            .desc("Mining events running in this lobby (2x Powder, Goblin Raid, Raffle, Gourmand, ...) with time left, read from the boss bar and chat. Move it in /tmap gui.")
+                            .desc("Running mining events in this lobby with time left")
                             .tags("event", "2x powder", "goblin raid", "raffle", "gourmand", "better together", "wind", "star cult");
                     b.toggle("  Star Cult Countdown", () -> c.miningEventsStarCult, v -> c.miningEventsStarCult = v)
-                            .desc("Cult of the Fallen Star: 7th, 14th, 21st and 28th of every SkyBlock month");
+                            .desc("Fallen Star Cult days: 7th, 14th, 21st, 28th");
                     b.toggle("  Event Ending Warning", () -> c.miningEventsWarn, v -> c.miningEventsWarn = v)
                             .desc("Title while Raffle or Mithril Gourmand is about to end");
                     b.slider("    Warn At (seconds)", 5, 60, () -> (float) c.miningEventsWarnSeconds, v -> c.miningEventsWarnSeconds = Math.round(v), 0);
@@ -133,17 +133,23 @@ public final class MiningEvents {
     }
 
     private static String starCult() {
-        long sec = System.currentTimeMillis() / 1000L - SB_EPOCH;
-        long day = sec / 1200;
-        long inDay = sec % 1200;
-        for (int d = 0; d < 32; d++) {
-            long dom = (day + d) % 31 + 1;
-            if (dom % 7 != 0) continue;
-            if (d == 0 && inDay < 300) return "§bStar Cult §aACTIVE §f" + clock((300 - inDay) * 1000);
-            if (d == 0) continue;
-            return "§bStar Cult §7in " + span(((day + d) * 1200 - sec) * 1000);
+        long now = System.currentTimeMillis();
+        long[] w = starCultWindow(now);
+        if (w[0] <= now) return "§bStar Cult §aACTIVE §f" + clock(w[1] - now);
+        return "§bStar Cult §7in " + span(w[0] - now);
+    }
+
+    /** Running or next Cult of the Fallen Star (days 7/14/21/28, 6 SkyBlock hours): {start, end} in ms. */
+    public static long[] starCultWindow(long now) {
+        long epoch = SB_EPOCH * 1000L, day = 1_200_000L, month = 31 * day, len = 300_000L;
+        long monthStart = epoch + Math.floorDiv(now - epoch, month) * month;
+        for (int m = 0; m < 2; m++) {
+            for (int d = 7; d <= 28; d += 7) {
+                long s = monthStart + m * month + (d - 1) * day;
+                if (s + len > now) return new long[]{s, s + len};
+            }
         }
-        return "§bStar Cult §7?";
+        return new long[]{now, now};
     }
 
     private static String name(String ev) {

@@ -85,7 +85,7 @@ public class StatIcons {
                 .config("Tooltips & Value", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Stat Icons In Tooltips", () -> c.statIcons, v -> c.statIcons = v)
-                            .desc("Adds the coloured stat symbol behind each stat value, like Strength: +100❁.");
+                            .desc("Colored stat symbol behind each stat, like +100❁");
                     b.toggle("  Icon Replaces % and s", () -> c.statIconsReplace, v -> {
                         c.statIconsReplace = v;
                         lastStack = null;

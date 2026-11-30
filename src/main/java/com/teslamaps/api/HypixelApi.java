@@ -6,13 +6,23 @@ import com.google.gson.JsonParser;
 import com.teslamaps.TeslaMaps;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.capes.CapeSync;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.AbstractClientPlayer;
 
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -26,7 +36,9 @@ public class HypixelApi {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
-    private static final ExecutorService executor = Executors.newFixedThreadPool(2);
+    // virtual threads are always daemon; the old pool of 2 queued the viewer behind party-finder lookups
+    private static final ExecutorService executor = Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("teslamaps-hypixel-api-", 0).factory());
 
     private static final Map<String, CacheEntry> cache = new ConcurrentHashMap<>();
 
@@ -57,34 +69,139 @@ public class HypixelApi {
         return key.replace("-", "").length() == 32 ? key : null;
     }
 
-    private record Reply(int status, String body) {}
+    /** json is only parsed for a 200, straight from the (gzip) stream - no multi-MB String in between. */
+    private record Reply(int status, JsonObject json) {}
 
     /** Own key straight to Hypixel, otherwise the teslamaps proxy. null = neither available. */
     private static Reply hypixel(String path) throws Exception {
+        long start = System.nanoTime();
         String apiKey = configuredKey();
+        HttpResponse<InputStream> response;
         if (apiKey != null) {
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(HYPIXEL_API + path))
                     .timeout(Duration.ofSeconds(15))
                     .header("API-Key", apiKey)
+                    .header("Accept-Encoding", "gzip")
                     .GET()
                     .build();
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            return new Reply(response.statusCode(), response.body());
+            response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
+        } else {
+            if (!CapeSync.serverConfigured()) return null;
+            JsonObject body = new JsonObject();
+            body.addProperty("path", path);
+            response = CapeSync.callAuthedStream("hypixel", body);
+            if (response == null) return null;
         }
-        if (!CapeSync.serverConfigured()) return null;
-        JsonObject body = new JsonObject();
-        body.addProperty("path", path);
-        HttpResponse<String> response = CapeSync.callAuthed("hypixel", body);
-        return response == null ? null : new Reply(response.statusCode(), response.body());
+        long headers = System.nanoTime();
+        JsonObject json = null;
+        try (InputStream in = CapeSync.decoded(response)) {
+            if (response.statusCode() == 200) {
+                json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            } else if (response.statusCode() == 429) {
+                try {
+                    json = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                } catch (RuntimeException ignored) {
+                }
+            }
+        }
+        TeslaMaps.debug("[PV] {} {} via {}{}: wait {} ms, download+parse {} ms", path, response.statusCode(),
+                apiKey != null ? "own key" : "proxy",
+                response.headers().firstValue("X-Cache").map(c -> " (" + c + ")").orElse(""),
+                (headers - start) / 1_000_000, (System.nanoTime() - headers) / 1_000_000);
+        return new Reply(response.statusCode(), json);
+    }
+
+    private static final Path UUID_FILE = FabricLoader.getInstance().getConfigDir().resolve("teslamaps/uuid_cache.json");
+    private static final long UUID_TTL_MS = 3L * 24 * 3600 * 1000;
+    private static JsonObject uuidFile;
+
+    /** name -> uuid kept across restarts; names change at most every 30 days. */
+    private static synchronized String storedUuid(String lower) {
+        if (uuidFile == null) {
+            uuidFile = new JsonObject();
+            try {
+                if (Files.exists(UUID_FILE)) uuidFile = JsonParser.parseString(Files.readString(UUID_FILE)).getAsJsonObject();
+            } catch (Exception e) {
+                TeslaMaps.LOGGER.warn("uuid cache unreadable: {}", e.toString());
+            }
+        }
+        if (!uuidFile.has(lower) || !uuidFile.get(lower).isJsonObject()) return null;
+        JsonObject entry = uuidFile.getAsJsonObject(lower);
+        if (!entry.has("id") || !entry.has("t") || System.currentTimeMillis() - entry.get("t").getAsLong() > UUID_TTL_MS) return null;
+        return entry.get("id").getAsString();
+    }
+
+    private static void remember(String lower, String id) {
+        JsonObject entry = new JsonObject();
+        entry.addProperty("id", id);
+        cache.put("uuid:" + lower, new CacheEntry(entry, 3600000));
+        executor.execute(() -> storeUuid(lower, id));
+    }
+
+    private static synchronized void storeUuid(String lower, String id) {
+        if (id.equals(storedUuid(lower))) return;
+        JsonObject entry = new JsonObject();
+        entry.addProperty("id", id);
+        entry.addProperty("t", System.currentTimeMillis());
+        uuidFile.add(lower, entry);
+        long now = System.currentTimeMillis();
+        uuidFile.entrySet().removeIf(e -> !e.getValue().isJsonObject() || !e.getValue().getAsJsonObject().has("t")
+                || now - e.getValue().getAsJsonObject().get("t").getAsLong() > UUID_TTL_MS);
+        while (uuidFile.size() > 500) uuidFile.remove(uuidFile.keySet().iterator().next());
+        try {
+            Files.createDirectories(UUID_FILE.getParent());
+            Files.writeString(UUID_FILE, uuidFile.toString());
+        } catch (Exception e) {
+            TeslaMaps.LOGGER.warn("uuid cache not saved: {}", e.toString());
+        }
+    }
+
+    private static String plain(UUID id) {
+        return id.toString().replace("-", "");
+    }
+
+    /** Players the client already knows (tab list, world, self); main thread only. NPCs carry v2 uuids. */
+    private static String knownUuid(String name) {
+        Minecraft mc = Minecraft.getInstance();
+        if (!mc.isSameThread()) return null;
+        if (mc.getUser() != null && name.equalsIgnoreCase(mc.getUser().getName())) return plain(mc.getUser().getProfileId());
+        if (mc.getConnection() != null) {
+            PlayerInfo info = mc.getConnection().getPlayerInfoIgnoreCase(name);
+            if (info != null && info.getProfile().id().version() == 4) return plain(info.getProfile().id());
+        }
+        if (mc.level != null) {
+            for (AbstractClientPlayer player : mc.level.players()) {
+                UUID id = player.getGameProfile().id();
+                if (id.version() == 4 && player.getGameProfile().name().equalsIgnoreCase(name)) return plain(id);
+            }
+        }
+        return null;
     }
 
     public static CompletableFuture<String> nameToUuid(String playerName) {
+        String lower = playerName.toLowerCase();
+        CacheEntry hot = cache.get("uuid:" + lower);
+        if (hot != null && !hot.isExpired()) return CompletableFuture.completedFuture(hot.data.get("id").getAsString());
+        try {
+            String known = knownUuid(playerName);
+            if (known != null) {
+                remember(lower, known);
+                return CompletableFuture.completedFuture(known);
+            }
+        } catch (Exception e) {
+            TeslaMaps.LOGGER.debug("local uuid lookup failed: {}", e.toString());
+        }
         return CompletableFuture.supplyAsync(() -> {
-            String cacheKey = "uuid:" + playerName.toLowerCase();
+            String cacheKey = "uuid:" + lower;
             CacheEntry cached = cache.get(cacheKey);
             if (cached != null && !cached.isExpired()) {
                 return cached.data.get("id").getAsString();
+            }
+            String stored = storedUuid(lower);
+            if (stored != null) {
+                remember(lower, stored);
+                return stored;
             }
 
             try {
@@ -104,10 +221,9 @@ public class HypixelApi {
                 }
 
                 JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
-
-                cache.put(cacheKey, new CacheEntry(json, 3600000));
-
-                return json.get("id").getAsString();
+                String id = json.get("id").getAsString();
+                remember(lower, id);
+                return id;
             } catch (Exception e) {
                 TeslaMaps.LOGGER.error("Failed to get UUID for {}", playerName, e);
                 return viaPlayerDb(playerName, cacheKey);
@@ -131,9 +247,7 @@ public class HypixelApi {
             String id = json.getAsJsonObject("data").getAsJsonObject("player")
                     .get("raw_id").getAsString();
 
-            JsonObject cached = new JsonObject();
-            cached.addProperty("id", id);
-            cache.put(cacheKey, new CacheEntry(cached, 3600000));
+            remember(cacheKey.substring("uuid:".length()), id);
             return id;
         } catch (Exception e) {
             TeslaMaps.LOGGER.warn("playerdb lookup for {} failed: {}", playerName, e.toString());
@@ -164,13 +278,17 @@ public class HypixelApi {
                     TeslaMaps.LOGGER.warn("Hypixel rejected the API key, falling back to the PV API");
                     return profilesViaPv(uuid, cacheKey, "Hypixel rejected the key");
                 }
-                if (response.status() == 429) return error("Rate limited - try again later");
+                if (response.status() == 429) {
+                    JsonObject why = response.json();
+                    return error(why != null && why.has("cause") && why.get("cause").isJsonPrimitive()
+                            ? why.get("cause").getAsString() : "Rate limited - try again later");
+                }
                 if (response.status() != 200) {
                     TeslaMaps.LOGGER.warn("Hypixel API returned {}", response.status());
                     return profilesViaPv(uuid, cacheKey, "Hypixel API returned " + response.status());
                 }
 
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                JsonObject json = response.json();
 
                 if (!json.has("success") || !json.get("success").getAsBoolean()) {
                     return profilesViaPv(uuid, cacheKey, "Hypixel API said no");
@@ -179,7 +297,9 @@ public class HypixelApi {
                     return error("Player has no Skyblock profiles");
                 }
 
+                long start = System.nanoTime();
                 JsonObject transformed = transform(json, uuid);
+                TeslaMaps.debug("[PV] transform {} ms", (System.nanoTime() - start) / 1_000_000);
                 cache.put(cacheKey, new CacheEntry(transformed, TeslaMapsConfig.get().pvCacheDurationSeconds * 1000));
                 return transformed;
             } catch (Exception e) {
@@ -296,7 +416,7 @@ public class HypixelApi {
                 Reply response = hypixel(path);
                 if (response == null || response.status() != 200) return extraViaPv(pvPath, kind, cacheKey);
 
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                JsonObject json = response.json();
                 if (json.has("success") && json.get("success").getAsBoolean()) {
                     cache.put(cacheKey, new CacheEntry(json, 300000));
                     return json;
@@ -320,7 +440,7 @@ public class HypixelApi {
                 Reply response = hypixel("/player?uuid=" + uuid);
                 if (response == null || response.status() != 200) return new JsonObject();
 
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                JsonObject json = response.json();
                 if (!json.has("player") || !json.get("player").isJsonObject()) return new JsonObject();
 
                 JsonObject player = json.getAsJsonObject("player");
@@ -377,7 +497,7 @@ public class HypixelApi {
                 Reply response = hypixel("/guild?player=" + uuid);
                 if (response == null || response.status() != 200) return null;
 
-                JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                JsonObject json = response.json();
                 JsonObject result = new JsonObject();
                 if (json.has("guild") && json.get("guild").isJsonObject()) {
                     JsonObject guild = json.getAsJsonObject("guild");
@@ -402,7 +522,7 @@ public class HypixelApi {
             try {
                 Reply response = hypixel("/guild?player=" + uuid.replace("-", ""));
                 if (response != null && response.status() == 200) {
-                    JsonObject json = JsonParser.parseString(response.body()).getAsJsonObject();
+                    JsonObject json = response.json();
                     if (json.has("guild") && json.get("guild").isJsonObject()) guild = json.getAsJsonObject("guild");
                     else guild = new JsonObject();
                 }

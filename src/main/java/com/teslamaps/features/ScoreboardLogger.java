@@ -45,7 +45,7 @@ public final class ScoreboardLogger {
                     b.toggle("Scoreboard Change Logger", () -> cfg().scoreboardLogger, v -> {
                         cfg().scoreboardLogger = v;
                         if (!v) reset();
-                    }).desc("Continuous /tmap debug dumptab: every scoreboard change goes into config/teslamaps/logs, one file per world")
+                    }).desc("Logs every scoreboard change to config/teslamaps/logs")
                             .tags("debug", "dump", "sidebar");
                     b.toggle("  Full Snapshot", () -> cfg().scoreboardLoggerFull, v -> cfg().scoreboardLoggerFull = v)
                             .desc("Off = only the changed lines");

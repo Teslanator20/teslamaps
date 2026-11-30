@@ -95,8 +95,8 @@ public final class CustomEspRules {
                 .config("ESP", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Custom ESP Rules");
-                    b.toggle("Custom ESP Rules", () -> c.customEspRules, v -> c.customEspRules = v).cheat()
-                            .desc("Highlight mobs by type, name, armor, held item, island, invisibility or health.");
+                    b.toggle("Custom ESP Rules", () -> c.customEspRules, v -> c.customEspRules = v).legit()
+                            .desc("Highlight mobs by your own rules");
                     b.button("  Edit Rules", () -> Minecraft.getInstance()
                             .gui.setScreen(new com.teslamaps.screen.EspRuleScreen(Minecraft.getInstance().gui.screen())));
                     b.toggle("  Labels + Distance", () -> c.customEspRuleLabels, v -> c.customEspRuleLabels = v);

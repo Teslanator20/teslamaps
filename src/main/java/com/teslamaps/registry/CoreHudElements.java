@@ -51,7 +51,7 @@ final class CoreHudElements {
         HudEditElement.of("bloodCamp", "Blood Camp").ctx(HudCtx.DUNGEON).section("Blood Camp")
                 .size(() -> maxWidth(BLOOD_SAMPLE), () -> BLOOD_SAMPLE.length * 10)
                 .scaleRange(0.5f, 3.0f).preview(CoreHudElements::drawBloodCamp);
-        HudEditElement.of("itemValue", "Item Value").section("Tooltips & Value").enabled(() -> cfg().itemValueGui && cfg().itemValueFixedPos)
+        HudEditElement.of("itemValue", "Item Value").enabled(() -> cfg().itemValueGui && cfg().itemValueFixedPos)
                 .size(() -> com.teslamaps.features.ItemValueOverlay.previewSize(font())[0],
                         () -> com.teslamaps.features.ItemValueOverlay.previewSize(font())[1])
                 .scaleRange(0.5f, 2.0f).dragColor(0xFF55FF55)
@@ -68,7 +68,7 @@ final class CoreHudElements {
         HudEditElement.of("thornStun", "Thorn Stun").ctx(HudCtx.DUNGEON).section(PUZZLES).enabled(() -> cfg().thornStunTimer)
                 .size(() -> font().width(com.teslamaps.features.ThornStunTimer.SAMPLE_TEXT), () -> font().lineHeight)
                 .scaleRange(0.5f, 5.0f).dragColor(0xFFAA55FF).preview(com.teslamaps.features.ThornStunTimer::draw);
-        HudEditElement.of("witherDragonHud", "Dragon Timer").ctx(HudCtx.DUNGEON).section("F7 / M7")
+        HudEditElement.of("witherDragonHud", "Dragon Timer").ctx(HudCtx.DUNGEON)
                 .enabled(() -> cfg().witherDragons && cfg().witherDragonHud)
                 .size(() -> font().width(com.teslamaps.dungeon.WitherDragons.hudSample()), () -> font().lineHeight)
                 .scaleRange(0.5f, 5.0f).dragColor(0xFFAA55FF)
@@ -90,7 +90,7 @@ final class CoreHudElements {
                 .scaledSize(s -> com.teslamaps.features.SkillExpDisplay.width(mc(), s),
                         com.teslamaps.features.SkillExpDisplay::height)
                 .dragColor(0xFF30D158).preview(com.teslamaps.features.SkillExpDisplay::drawPreview);
-        HudEditElement.of("petOverlay", "Pet").section("Skills").enabled(() -> cfg().petOverlay && !cfg().petLevelTracker)
+        HudEditElement.of("petOverlay", "Pet").section("Skills").enabled(() -> cfg().petOverlay)
                 .size(() -> com.teslamaps.features.pets.PetOverlay.previewSize(mc())[0],
                         () -> com.teslamaps.features.pets.PetOverlay.previewSize(mc())[1])
                 .boxOffset(4).dragColor(0xFF30D158).preview(com.teslamaps.features.pets.PetOverlay::drawPreview);
@@ -151,10 +151,6 @@ final class CoreHudElements {
                 .size(() -> com.teslamaps.features.theend.ProtectorLootHud.previewSize(font())[0],
                         () -> com.teslamaps.features.theend.ProtectorLootHud.previewSize(font())[1])
                 .preview(com.teslamaps.features.theend.ProtectorLootHud::draw);
-        HudEditElement.of("contestTimer", "Contest Timers").section("Contest Timers").enabled(() -> cfg().contestTimer)
-                .size(() -> com.teslamaps.features.ContestTimers.previewSize(font())[0],
-                        () -> com.teslamaps.features.ContestTimers.previewSize(font())[1])
-                .dragColor(0xFFFFAA00).preview(com.teslamaps.features.ContestTimers::draw);
         HudEditElement.of("bobberTimer", "Bobber Timer").section("Fishing").enabled(() -> cfg().bobberTimer)
                 .size(() -> font().width(com.teslamaps.features.FishingBobberTimer.SAMPLE_TEXT), () -> font().lineHeight)
                 .preview(com.teslamaps.features.FishingBobberTimer::draw);
@@ -174,7 +170,7 @@ final class CoreHudElements {
         HudEditElement.of("kickedWarn", "Kick Warning").section("Timers").enabled(() -> cfg().kickedTimer && cfg().kickedCenterWarning)
                 .size(() -> font().width(com.teslamaps.features.KickedTimer.SAMPLE_TEXT), () -> font().lineHeight)
                 .scaleRange(0.5f, 5.0f).preview(com.teslamaps.features.KickedTimer::draw);
-        HudEditElement.of("perfHud", "Performance").section("Interface").enabled(() -> cfg().perfHud)
+        HudEditElement.of("perfHud", "Performance").enabled(() -> cfg().perfHud)
                 .size(() -> com.teslamaps.features.PerformanceHud.width(mc()), () -> com.teslamaps.features.PerformanceHud.height(mc()))
                 .scaleRange(0.5f, 5.0f).preview(com.teslamaps.features.PerformanceHud::draw);
     }

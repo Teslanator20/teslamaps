@@ -12,11 +12,12 @@ public final class SkillsCategory {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Skill Tracker");
-        b.toggle("Tracker HUD (XP/h and skill rates)", () -> config.skillTracker, v -> config.skillTracker = v);
+        b.toggle("Tracker HUD (XP/h and skill rates)", () -> config.skillTracker, v -> config.skillTracker = v)
+                .desc("Session XP, XP/h and rates for the skill you train");
         b.toggle("  Only While Inventory Open", () -> config.skillTrackerHidden, v -> config.skillTrackerHidden = v);
         b.toggle("  Show in Dungeon", () -> config.skillTrackerInDungeon, v -> config.skillTrackerInDungeon = v);
         b.toggle("  Slayer Stats (avg kill/spawn, slayer XP/h)", () -> config.skillTrackerSlayerStats, v -> config.skillTrackerSlayerStats = v).fresh()
-                .desc("Combat panel: average kill and spawn time and slayer XP/h (Aatrox buff included). Resets when the slayer type changes");
+                .desc("Combat panel: avg kill/spawn time and slayer XP/h");
         String[] pinOptions = new String[com.teslamaps.features.SkillTracker.skills().length + 1];
         pinOptions[0] = "Auto";
         System.arraycopy(com.teslamaps.features.SkillTracker.skills(), 0, pinOptions, 1, pinOptions.length - 1);
@@ -24,8 +25,15 @@ public final class SkillsCategory {
                 () -> config.skillTrackerPin == null || config.skillTrackerPin.isEmpty() ? "Auto" : config.skillTrackerPin,
                 v -> config.skillTrackerPin = "Auto".equals(v) ? "" : v);
         b.info("Auto follows the XP, a skill keeps the panel on it");
+        b.label("  Tracker Lines");
+        for (String line : com.teslamaps.features.SkillTracker.LINES) {
+            b.toggle("    Show " + line, () -> !config.skillTrackerHiddenLines.contains(line), v -> {
+                if (v) config.skillTrackerHiddenLines.remove(line); else config.skillTrackerHiddenLines.add(line);
+                com.teslamaps.features.SkillTracker.invalidate();
+            });
+        }
         b.toggle("  Pause Threshold per Skill", () -> config.skillTrackerPauseCustom, v -> config.skillTrackerPauseCustom = v).fresh()
-                .desc("Idle time before the session clock stops, per skill. Shows (PAUSED) while idle and a level-cap hint");
+                .desc("Idle seconds before the session clock pauses, per skill");
         String[] pauseSkills = com.teslamaps.features.SkillTracker.skills();
         String[] pauseSel = {pauseSkills[0]};
         b.dropdown("    Threshold Skill", pauseSkills, () -> pauseSel[0], v -> pauseSel[0] = v).fresh();
@@ -33,7 +41,8 @@ public final class SkillsCategory {
                 () -> (float) (com.teslamaps.features.SkillTracker.idleCapMs(pauseSel[0]) / 1000L),
                 v -> config.skillTrackerPauseSec.put(pauseSel[0], Math.round(v)), 0).fresh();
         b.label("Flare Mode");
-        b.toggle("Flare Mode HUD", () -> config.flareMode, v -> config.flareMode = v);
+        b.toggle("Flare Mode HUD", () -> config.flareMode, v -> config.flareMode = v)
+                .desc("Hunting + Combat panel with flare kill counts");
         b.info("Hunting and Combat at once, plus the flare bestiary count");
         b.info("3x check reads the Book of Stats kill counter on the held weapon");
         b.info("Open the Bestiary menu once for the absolute kill total");
@@ -44,7 +53,8 @@ public final class SkillsCategory {
         b.info("/tmap flare on|off · pause · reset · mob <name>");
         b.info("[Pause]/[Reset] sit on the panel while the inventory is open");
         b.label("Pet");
-        b.toggle("Pet HUD", () -> config.petOverlay, v -> config.petOverlay = v);
+        b.toggle("Pet HUD", () -> config.petOverlay, v -> config.petOverlay = v)
+                .desc("Equipped pet with level and XP progress");
         b.info("Equipped pet with level, XP progress and held item");
         b.info("Needs the Pet tab widget (/widget). Move it in /tmap gui");
         b.info("Open /pets once: rarity, skin and exact XP are then remembered per profile");
@@ -54,8 +64,15 @@ public final class SkillsCategory {
         b.toggle("  Time to Next / Max Level", () -> config.petOverlayEta, v -> config.petOverlayEta = v);
         b.toggle("  Show Last Pet", () -> config.petOverlayLastPet, v -> config.petOverlayLastPet = v);
         b.toggle("  Exp Share Pets", () -> config.petOverlayExpShare, v -> config.petOverlayExpShare = v).fresh()
-                .desc("Small icons and lines for your Exp Share pets, dimmed when the slot is off. Open the Exp Sharing menu once");
+                .desc("Small icons and lines for your Exp Share pets");
         b.toggle("  Animate XP Ring", () -> config.petOverlayAnimate, v -> config.petOverlayAnimate = v).fresh();
+        b.toggle("  Session Leveling", () -> config.petOverlaySession, v -> config.petOverlaySession = v)
+                .desc("Levels gained, levels/h and time to max. Reset: /tmap petlevel reset")
+                .tags("pet", "golden dragon", "gdrag", "exp share", "level", "tracker", "pet leveling");
+        b.toggle("    Progress Bars", () -> config.petLevelTrackerBars, v -> config.petLevelTrackerBars = v)
+                .desc("Level progress bar under each pet whose xp is known");
+        b.toggle("  Level 100 / Max Alert", () -> config.petLevelMilestone, v -> config.petLevelMilestone = v)
+                .desc("Title + sound when a pet hits level 100 or max");
         b.lineOrder("  Lines (drag to sort, click to hide)", com.teslamaps.features.pets.PetOverlay.LINES_ID).fresh();
         b.info("Pet XP estimate counts Diana, Beastmaster Crest, Battle Experience and Exp Share").fresh();
         b.toggle("  Pet Panel In Inventory", () -> config.petInventoryPanel, v -> config.petInventoryPanel = v).fresh()
@@ -63,29 +80,30 @@ public final class SkillsCategory {
         b.toggle("  Kat: Level After Upgrade", () -> config.petKatLevel, v -> config.petKatLevel = v).fresh()
                 .desc("Kat's menu: the pet's level at the next rarity, next to the menu");
         b.toggle("  Pet Swap Title", () -> config.petSwapTitle, v -> config.petSwapTitle = v).fresh()
-                .desc("Big title with the new pet when Autopet swaps it. Move it in /tmap gui")
+                .desc("Big title with the new pet when Autopet swaps")
                 .tags("autopet", "title");
         b.toggle("    Also On Summon", () -> config.petSwapTitleSummon, v -> config.petSwapTitleSummon = v).fresh();
         b.toggle("    Only In Dungeons", () -> config.petSwapTitleDungeonOnly, v -> config.petSwapTitleDungeonOnly = v).fresh();
         b.toggle("    Sound", () -> config.petSwapTitleSound, v -> config.petSwapTitleSound = v).fresh();
         b.slider("    Duration (s)", 0.5f, 5f, () -> config.petSwapTitleSeconds, v -> config.petSwapTitleSeconds = v, 1).fresh();
         b.toggle("  Pet Maxed Title", () -> config.petMaxedTitle, v -> config.petMaxedTitle = v).fresh()
-                .desc("\"Pet is Maxed!\" title and a sound when a pet reaches level 100 (200 for dragons)");
+                .desc("\"Pet is Maxed!\" title and sound at max level");
         b.toggle("Pet Level On Slots", () -> config.petSlotLevel, v -> config.petSlotLevel = v).fresh()
-                .desc("Level in the corner of every pet item, also in Autopet's Choose Pet menu");
+                .desc("Level in the corner of every pet item");
         b.toggle("  Hide At Max Level", () -> config.petSlotLevelHideMax, v -> config.petSlotLevelHideMax = v).fresh();
         b.toggle("  Level Progress %", () -> config.petSlotLevelPercent, v -> config.petSlotLevelPercent = v).fresh();
         b.toggle("Pet XP Tooltip", () -> config.petExpTooltip, v -> config.petExpTooltip = v).fresh()
-                .desc("Pet tooltips: progress to max level with a bar and the total pet XP. Hold Shift");
+                .desc("Pet tooltip: progress to max level and total XP (Shift)");
         b.toggle("  Without Shift", () -> config.petExpTooltipAlways, v -> config.petExpTooltipAlways = v).fresh();
         b.toggle("  Level XP Numbers", () -> config.petExpTooltipLevelXp, v -> config.petExpTooltipLevelXp = v).fresh()
-                .desc("An \"EXP: 2,345/10,000\" line under the level bar, no Shift needed.");
+                .desc("EXP: 2,345/10,000 line under the level bar");
         b.toggle("Favorite Pets", () -> config.petFavorites, v -> config.petFavorites = v).fresh()
-                .desc("Pets menu: press the key over a pet to mark it, marked pets get a colored background");
+                .desc("Key over a pet in the menu marks it with a color");
         b.keybind("  Favorite Key", () -> config.petFavoriteKey, v -> config.petFavoriteKey = v).fresh();
         b.color("  Favorite Color", () -> config.petFavoriteColor, v -> config.petFavoriteColor = v).fresh();
         b.label("Skill XP Display");
-        b.toggle("Skill XP Display", () -> config.skillExpDisplay, v -> config.skillExpDisplay = v);
+        b.toggle("Skill XP Display", () -> config.skillExpDisplay, v -> config.skillExpDisplay = v)
+                .desc("Skill XP gain as its own HUD element");
         b.info("Cuts the +XP out of the action bar into its own HUD element");
         b.toggle("  Skill Icon", () -> config.skillExpIcon, v -> config.skillExpIcon = v);
         b.toggle("  Level Prefix", () -> config.skillExpLevel, v -> config.skillExpLevel = v);
@@ -100,18 +118,20 @@ public final class SkillsCategory {
         b.info("Level, Percent <-> XP and Actions Left need the Skills tab widget");
         b.info("Move it in /tmap gui");
         b.info("Keeps tracking either way — [Hide]/[Show] in the panel does the same");
-        b.toggle("Overflow Levels (menu + chat)", () -> config.skillOverflow, v -> config.skillOverflow = v);
+        b.toggle("Overflow Levels (menu + chat)", () -> config.skillOverflow, v -> config.skillOverflow = v)
+                .desc("Skill levels past the cap in menus and chat");
         b.toggle("  Crop Milestones Too", () -> config.cropMilestoneOverflow, v -> config.cropMilestoneOverflow = v).fresh()
-                .desc("Crop Milestones menu: overflow tier past 46 with progress bar and tier as stack size, "
-                        + "plus a chat message on every overflow milestone. Open the menu once to load your crops.")
+                .desc("Crop milestone tiers past 46 in the menu and chat")
                 .tags("garden", "milestone", "farming");
         b.toggle("    Average Crop Milestone", () -> config.cropMilestoneAverage, v -> config.cropMilestoneAverage = v).fresh();
         b.toggle("  Tier On Crop / Composter Upgrades", () -> config.gardenUpgradeStackTier, v -> config.gardenUpgradeStackTier = v).fresh()
                 .tags("garden", "composter");
-        b.toggle("Overflow Skill Avg. (menu tooltip)", () -> config.skillAvgOverflow, v -> config.skillAvgOverflow = v);
-        b.toggle("Level as Stack Size (skills menu)", () -> config.skillLevelStackSize, v -> config.skillLevelStackSize = v);
+        b.toggle("Overflow Skill Avg. (menu tooltip)", () -> config.skillAvgOverflow, v -> config.skillAvgOverflow = v)
+                .desc("Skill average counts overflow levels");
+        b.toggle("Level as Stack Size (skills menu)", () -> config.skillLevelStackSize, v -> config.skillLevelStackSize = v)
+                .desc("Skill level as the item count in the skills menu");
         b.toggle("  Also Dungeon Menus (Cata/Class/SB Level)", () -> config.dungeonLevelSlotText, v -> config.dungeonLevelSlotText = v).fresh()
-                .desc("Dungeoneering, Dungeon Classes, Ready Up (party class levels) and the SkyBlock Menu profile head");
+                .desc("Levels on Dungeoneering, Classes, Ready Up, Profile head");
         b.info("Combat adds kills/bosses/cocoons, Fishing double hooks, Foraging gifts and whispers");
         String[] catchSources = {"Auto", "Sea Creatures", "Every Catch"};
         b.dropdown("Fishing Counts", catchSources,
@@ -120,14 +140,16 @@ public final class SkillsCategory {
                     case "Sea Creatures" -> 1;
                     case "Every Catch" -> 2;
                     default -> 0;
-                });
+                })
+                .desc("What the fishing tracker counts as a catch");
         b.info("Sea Creatures = chat lines only, Every Catch = counts by Fishing XP");
         b.info("Auto counts creatures while they keep coming in, otherwise every catch");
         b.info("The panel shows the session time and a Reset button in the inventory");
         b.info("Open the Skills menu once so the tracker knows your total XP");
         b.label("Deployables");
         b.toggle("Deployable Overlay",
-                () -> config.deployableOverlay, v -> config.deployableOverlay = v);
+                () -> config.deployableOverlay, v -> config.deployableOverlay = v)
+                .desc("Time left on nearby orbs, lanterns and flares");
         b.info("Time left on power orbs, lanterns, Umberella");
         b.toggle("  Only Highest Tier",
                 () -> config.deployableHighestTierOnly, v -> config.deployableHighestTierOnly = v);
@@ -135,7 +157,7 @@ public final class SkillsCategory {
                 () -> config.deployableIconMode, v -> config.deployableIconMode = v);
         b.toggle("    Spinning 3D Orb",
                 () -> config.deployableOrb3d, v -> config.deployableOrb3d = v).fresh()
-                .desc("Renders the orb/lantern itself, rotating, instead of the flat head icon.");
+                .desc("Rotating 3D orb/lantern instead of a flat icon");
         b.toggle("  Power Orbs",
                 () -> config.deployableFlux, v -> config.deployableFlux = v);
         b.toggle("  Lanterns",
@@ -147,7 +169,7 @@ public final class SkillsCategory {
         b.toggle("  Flares",
                 () -> config.deployableFlare, v -> config.deployableFlare = v);
         b.toggle("    Flare Extras", () -> config.deployableFlareExtras, v -> config.deployableFlareExtras = v).fresh()
-                .desc("40 block flare range, timer text at the flare, expiry warning, flame hide")
+                .desc("Flare range, timer at the flare, expiry warning")
                 .tags("flare", "sos", "alert", "warning", "range", "mana");
         b.dropdown("      Range Display", com.teslamaps.features.FlareExtras.RANGE_MODES,
                 () -> config.deployableFlareRange, v -> config.deployableFlareRange = v).fresh();
@@ -166,7 +188,7 @@ public final class SkillsCategory {
                 () -> config.deployableOthers, v -> config.deployableOthers = v);
         b.toggle("  Reminder: Nothing Placed",
                 () -> config.deployableReminder, v -> config.deployableReminder = v).fresh()
-                .desc("Big title + error sound when no matching deployable is up: power orb in a slayer boss fight, lantern in a Glacite Mineshaft, Umberella while trophy fishing")
+                .desc("Title + sound when no orb/lantern/Umberella is up")
                 .tags("power orb", "lantern", "umberella", "reminder", "forgot");
         b.toggle("    Power Orb in Slayer Boss",
                 () -> config.deployableReminderSlayer, v -> config.deployableReminderSlayer = v).fresh();
@@ -178,7 +200,7 @@ public final class SkillsCategory {
                 () -> config.deployableReminderDelay, v -> config.deployableReminderDelay = v, 0).fresh();
         b.toggle("  Totem of Corruption",
                 () -> config.deployableTotem, v -> config.deployableTotem = v).fresh()
-                .desc("Time left and owner of your own or the nearest Totem of Corruption, plus its 16 block range")
+                .desc("Time left and owner of the nearest Totem of Corruption")
                 .tags("totem", "corruption", "fishing");
         b.toggle("    Only Own Totem",
                 () -> config.deployableTotemOwnOnly, v -> config.deployableTotemOwnOnly = v).fresh();
@@ -192,7 +214,7 @@ public final class SkillsCategory {
                 () -> config.deployableTotemHideParticles, v -> config.deployableTotemHideParticles = v).fresh();
         b.toggle("  Soulflow Display",
                 () -> config.soulflowDisplay, v -> config.soulflowDisplay = v).fresh()
-                .desc("Internalized soulflow from your Soulflow Pile / Battery / Supercell. Position in /tmap gui");
+                .desc("Internalized soulflow amount on screen");
         b.toggle("  Low Soulflow Warning",
                 () -> config.lowSoulflowWarning, v -> config.lowSoulflowWarning = v).fresh()
                 .desc("\"Low Soulflow\" title once it drops to the threshold");
@@ -200,10 +222,12 @@ public final class SkillsCategory {
                 v -> config.lowSoulflowThreshold = Math.round(v), 0).fresh();
         b.info("Position and scale in /tmap gui");
         b.toggle("Hide Deployable Particles",
-                () -> config.deployableHideParticles, v -> config.deployableHideParticles = v);
+                () -> config.deployableHideParticles, v -> config.deployableHideParticles = v)
+                .desc("Hides orb and lantern particles");
         b.label("Fixes");
         b.toggle("Fix Item Double Clicks",
-                () -> config.fixDoubleClicks, v -> config.fixDoubleClicks = v);
+                () -> config.fixDoubleClicks, v -> config.fixDoubleClicks = v)
+                .desc("Blocks the duplicate click on daggers and rods");
         b.info("Hypixel fires blaze daggers and autopet rods twice on blocks");
     }
 }

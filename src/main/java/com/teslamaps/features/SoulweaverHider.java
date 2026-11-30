@@ -148,6 +148,11 @@ public class SoulweaverHider {
             }
         }
 
+        if (cfg.hideHealerFairy) {
+            ItemStack hand = stand.getItemBySlot(EquipmentSlot.MAINHAND);
+            if (!hand.isEmpty() && isHealerFairy(hand)) return true;
+        }
+
         ItemStack head = stand.getItemBySlot(EquipmentSlot.HEAD);
         if (head.isEmpty()) return false;
         HeadInfo info = HEAD_INFO.get(stand);

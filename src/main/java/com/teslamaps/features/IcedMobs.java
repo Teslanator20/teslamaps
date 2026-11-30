@@ -50,7 +50,7 @@ public final class IcedMobs {
                 .config("Mob Visuals", b -> {
                     b.label("Ice Spray");
                     b.toggle("Highlight Ice Sprayed Mobs", () -> cfg().icedMobs, v -> cfg().icedMobs = v)
-                            .desc("Mobs in front of an Ice Spray user count as frozen for 5s and get a box. Client-side guess, affected by lag.");
+                            .desc("Boxes mobs frozen by Ice Spray (5s, client-side guess)");
                     b.color("  Outline Color", () -> cfg().icedMobsOutline, v -> cfg().icedMobsOutline = v);
                     b.color("  Fill Color", () -> cfg().icedMobsFill, v -> cfg().icedMobsFill = v);
                     b.slider("  Line Width", 1f, 8f, () -> cfg().icedMobsLineWidth, v -> cfg().icedMobsLineWidth = v);

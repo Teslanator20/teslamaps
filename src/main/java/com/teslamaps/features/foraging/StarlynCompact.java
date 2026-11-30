@@ -40,7 +40,7 @@ public final class StarlynCompact {
             TeslaMapsConfig c = b.config();
             b.label("Starlyn Sisters");
             b.toggle("Compact Starlyn Contest", () -> c.starlynCompact, v -> c.starlynCompact = v)
-                    .desc("One line per contest result and per collection PB, with hover and click to /starlynsisterlevels.")
+                    .desc("One chat line per contest result and collection PB")
                     .tags("starlyn", "agatha", "contest", "personal best", "sweep");
             b.toggle("  Contest Results", () -> c.starlynCompactResults, v -> c.starlynCompactResults = v);
             b.toggle("  Collection Personal Bests", () -> c.starlynCompactPb, v -> c.starlynCompactPb = v);

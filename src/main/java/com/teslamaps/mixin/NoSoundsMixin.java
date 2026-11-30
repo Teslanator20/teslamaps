@@ -19,19 +19,27 @@ public class NoSoundsMixin {
 
     @Inject(method = "handleSoundEvent", at = @At("HEAD"), cancellable = true)
     private void teslamaps$muteSounds(ClientboundSoundPacket packet, CallbackInfo ci) {
-        if (com.teslamaps.features.F7BossSounds.onSound(packet.getSound(), packet.getSource(), packet.getVolume(), packet.getPitch(),
-                packet.getX(), packet.getY(), packet.getZ(), -1)) { ci.cancel(); return; }
-        process(packet.getSound().value(), packet.getVolume(), packet.getPitch(), ci);
-        com.teslamaps.features.SecretClickHighlight.onSound(packet.getSound().value(), packet.getVolume(), packet.getX(), packet.getY(), packet.getZ());
-        if (TeslaMapsConfig.get().dragonHitCounter) com.teslamaps.dungeon.DragonHitCount.onSound(packet.getSound().value(), packet.getSource(), packet.getVolume());
-        com.teslamaps.features.RagnarockAlerts.onSound(packet);
+        try {
+            if (com.teslamaps.features.F7BossSounds.onSound(packet.getSound(), packet.getSource(), packet.getVolume(), packet.getPitch(),
+                    packet.getX(), packet.getY(), packet.getZ(), -1)) { ci.cancel(); return; }
+            process(packet.getSound().value(), packet.getVolume(), packet.getPitch(), ci);
+            com.teslamaps.features.SecretClickHighlight.onSound(packet.getSound().value(), packet.getVolume(), packet.getX(), packet.getY(), packet.getZ());
+            if (TeslaMapsConfig.get().dragonHitCounter) com.teslamaps.dungeon.DragonHitCount.onSound(packet.getSound().value(), packet.getSource(), packet.getVolume());
+            com.teslamaps.features.RagnarockAlerts.onSound(packet);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("packet.sound", t);
+        }
     }
 
     @Inject(method = "handleSoundEntityEvent", at = @At("HEAD"), cancellable = true)
     private void teslamaps$muteEntitySounds(ClientboundSoundEntityPacket packet, CallbackInfo ci) {
-        if (com.teslamaps.features.F7BossSounds.onSound(packet.getSound(), packet.getSource(), packet.getVolume(), packet.getPitch(),
-                0, 0, 0, packet.getId())) { ci.cancel(); return; }
-        process(packet.getSound().value(), packet.getVolume(), packet.getPitch(), ci);
+        try {
+            if (com.teslamaps.features.F7BossSounds.onSound(packet.getSound(), packet.getSource(), packet.getVolume(), packet.getPitch(),
+                    0, 0, 0, packet.getId())) { ci.cancel(); return; }
+            process(packet.getSound().value(), packet.getVolume(), packet.getPitch(), ci);
+        } catch (Throwable t) {
+            com.teslamaps.features.ErrorManager.caught("packet.entitySound", t);
+        }
     }
 
     private static void process(SoundEvent sound, float vol, float pitch, CallbackInfo ci) {
@@ -39,7 +47,6 @@ public class NoSoundsMixin {
 
         com.teslamaps.features.CombatTimers.onSound(sound, vol, pitch);
         com.teslamaps.features.FatalTempo.onSound(sound);
-        com.teslamaps.features.SpringBootsHelper.onSound(sound);
         com.teslamaps.features.hud.SpringBootsHeight.onSound(sound, pitch);
         if (com.teslamaps.features.SadanFeatures.muteSound(sound, vol, pitch)) { ci.cancel(); return; }
         if (com.teslamaps.features.DungeonCleanEnd.muteSound(sound)) { ci.cancel(); return; }

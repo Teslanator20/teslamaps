@@ -25,7 +25,7 @@ public final class MinesRecolor {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Red Carpets (Dwarven Mines)", () -> c.miningRedCarpets, v -> c.miningRedCarpets = v)
-                            .desc("Draws the grey, light grey and light blue carpets of the Dwarven Mines red, so Titanium is easier to spot.")
+                            .desc("Dwarven Mines carpets turn red to spot Titanium")
                             .tags("carpet", "titanium", "dwarven", "recolor");
                 });
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {

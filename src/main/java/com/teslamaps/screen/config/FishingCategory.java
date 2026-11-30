@@ -13,7 +13,7 @@ public final class FishingCategory {
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Rare Sea Creatures");
         b.toggle("Rare Catch Warning",
-                () -> config.rareCatchAlert, v -> config.rareCatchAlert = v);
+                () -> config.rareCatchAlert, v -> config.rareCatchAlert = v).desc("Title and sound when you catch a rare creature");
         b.info("Title and sound when you catch a rare one");
         b.dropdown("  Counts As Rare",
                 new String[] { "Rare Flag", "Epic+", "Rare+" },
@@ -27,16 +27,16 @@ public final class FishingCategory {
                 () -> config.rareCatchVolume, v -> config.rareCatchVolume = v, 2);
         b.toggle("  Other Players' Catches",
                 () -> config.rareCatchAlertOthers, v -> config.rareCatchAlertOthers = v).fresh()
-                .desc("\"<Name> NEARBY!\" once when someone else's rare sea creature first shows up near you")
+                .desc("\"<Name> NEARBY!\" when someone else's rare shows up")
                 .tags("nearby", "other", "jawbus", "thunder", "lobby");
         b.toggle("Announce Rare Catch",
-                () -> config.rareCatchAnnounce, v -> config.rareCatchAnnounce = v);
+                () -> config.rareCatchAnnounce, v -> config.rareCatchAnnounce = v).desc("Posts your rare catch in party chat");
         b.info("Sends /pc I caught a <creature>! (double hook noted)");
         b.button("  Per Sea Creature...",
-                () -> Minecraft.getInstance().gui.setScreen(new SeaCreatureScreen(Minecraft.getInstance().gui.screen())));
+                () -> Minecraft.getInstance().gui.setScreen(new SeaCreatureScreen(Minecraft.getInstance().gui.screen()))).desc("Set alert and announce per sea creature");
         b.info("Pick alert and announce per creature, overrides Counts As Rare");
         b.toggle("Misclick Guard",
-                () -> config.rareCatchKeySwap, v -> config.rareCatchKeySwap = v);
+                () -> config.rareCatchKeySwap, v -> config.rareCatchKeySwap = v).desc("Swaps attack and use keys briefly after a catch");
         b.info("After a Drowned Captain / Magma Pillar catch, Attack = O and Use = I briefly - mouse does nothing");
         b.slider("  Guard Duration (s)", 0f, 5f,
                 () -> config.rareCatchKeySwapSeconds, v -> config.rareCatchKeySwapSeconds = v, 2);
@@ -45,13 +45,13 @@ public final class FishingCategory {
 
         b.label("Hook Timer");
         b.toggle("Hook Countdown",
-                () -> config.hookDisplay, v -> config.hookDisplay = v);
+                () -> config.hookDisplay, v -> config.hookDisplay = v).desc("Big hook countdown on screen");
         b.info("Hypixel's 3.0 / 2.0 / !!! over the bobber, big");
         b.toggle("  Hide Hypixel's Label",
                 () -> config.hookHideArmorStand, v -> config.hookHideArmorStand = v);
         b.slider("  World Label Scale", 1f, 4f,
                 () -> config.hookWorldLabelScale, v -> config.hookWorldLabelScale = v, 1).fresh()
-                .desc("Enlarges Hypixel's countdown over your own bobber. 1 = vanilla size, other bobbers stay as they are")
+                .desc("Enlarges the countdown over your bobber, 1 = vanilla")
                 .tags("hook", "bobber", "label", "scale", "countdown");
         b.soundDropdown("  Alert Sound",
                 com.teslamaps.utils.SoundOptions.keys(),
@@ -65,7 +65,7 @@ public final class FishingCategory {
 
         b.label("Hotspot Radar");
         b.toggle("Guess Hotspot",
-                () -> config.hotspotRadar, v -> config.hotspotRadar = v);
+                () -> config.hotspotRadar, v -> config.hotspotRadar = v).desc("Guesses the hotspot from the radar's particles");
         b.info("Reads the radar's particle trail, shows the target");
         b.toggle("  Line To Hotspot",
                 () -> config.hotspotLine, v -> config.hotspotLine = v);
@@ -79,7 +79,7 @@ public final class FishingCategory {
 
         b.label("Hotspot Sharing");
         b.toggle("Share Hotspots To Party",
-                () -> config.hotspotShare, v -> config.hotspotShare = v);
+                () -> config.hotspotShare, v -> config.hotspotShare = v).desc("Posts hotspots you find to party chat");
         b.info("Crimson Isle / Backwater Bayou, needs a rod in hand");
         b.channel("  Channel",
                 () -> config.hotspotShareChannel, v -> config.hotspotShareChannel = v);
@@ -91,14 +91,14 @@ public final class FishingCategory {
         b.info("x: 1, y: 2, z: 3 | <perk>, other mods read it too");
         b.toggle("  Share Safari Hunting Hotspot",
                 () -> config.safariHotspotPost, v -> config.safariHotspotPost = v).fresh()
-                .desc("Critter Safari: posts \"My hotspot: <biome>\" when Hypixel tells you your Hunting Hotspot");
+                .desc("Posts \"My hotspot: <biome>\" for your Hunting Hotspot");
         b.channel("    Safari Channel",
                 () -> config.safariHotspotPostChannel, v -> config.safariHotspotPostChannel = v).fresh();
         b.toggle("All Fishing Islands",
-                () -> config.hotspotShareAllIslands, v -> config.hotspotShareAllIslands = v);
+                () -> config.hotspotShareAllIslands, v -> config.hotspotShareAllIslands = v).desc("Hotspot features work on every fishing island");
         b.info("Sharing, found alert and waypoints outside the two islands");
         b.toggle("Only Selected Perks",
-                () -> config.hotspotShareFilter, v -> config.hotspotShareFilter = v);
+                () -> config.hotspotShareFilter, v -> config.hotspotShareFilter = v).desc("Only share and alert for the perks ticked below");
         b.info("Filters sharing and the found alert");
         b.toggle("  Sea Creature Chance",
                 () -> config.hotspotPerkSeaCreature, v -> config.hotspotPerkSeaCreature = v);
@@ -113,14 +113,14 @@ public final class FishingCategory {
         b.toggle("  Shard Chance",
                 () -> config.hotspotPerkShard, v -> config.hotspotPerkShard = v);
         b.toggle("Hotspot Found Alert",
-                () -> config.hotspotFoundAlert, v -> config.hotspotFoundAlert = v);
+                () -> config.hotspotFoundAlert, v -> config.hotspotFoundAlert = v).desc("Title, sound and waypoint for a new hotspot");
         b.info("Title, sound and a 30s waypoint when a new hotspot shows up");
         b.toggle("Waypoints For Shared Hotspots",
-                () -> config.hotspotShareWaypoints, v -> config.hotspotShareWaypoints = v);
+                () -> config.hotspotShareWaypoints, v -> config.hotspotShareWaypoints = v).desc("Waypoints for hotspots others share");
         b.toggle("  Tracer To Hotspot Waypoints",
                 () -> config.hotspotShareTracer, v -> config.hotspotShareTracer = v);
         b.toggle("Hotspot Closed Title",
-                () -> config.hotspotClosedTitle, v -> config.hotspotClosedTitle = v);
+                () -> config.hotspotClosedTitle, v -> config.hotspotClosedTitle = v).desc("Title when a hotspot closes");
         b.toggle("Hotspot Circle",
                 () -> config.hotspotCircle, v -> config.hotspotCircle = v).fresh()
                 .desc("Exact hotspot radius as a circle on the water/lava, colored by perk")
@@ -137,7 +137,7 @@ public final class FishingCategory {
 
         b.label("Exploding Frog");
         b.toggle("Exploding Frog ESP",
-                () -> config.explodingFrogESP, v -> config.explodingFrogESP = v);
+                () -> config.explodingFrogESP, v -> config.explodingFrogESP = v).desc("Boxes the lily pad the frog leaves behind");
         b.info("Boxes the lily pad the frog leaves behind");
         b.toggle("  Tracer",
                 () -> config.explodingFrogTracer, v -> config.explodingFrogTracer = v);
@@ -148,7 +148,7 @@ public final class FishingCategory {
 
         b.label("Bobber Timer");
         b.toggle("Bobber Timer",
-                () -> config.bobberTimer, v -> config.bobberTimer = v);
+                () -> config.bobberTimer, v -> config.bobberTimer = v).desc("Shows how long your bobber has been out");
         b.toggle("  Start on Liquid Touch",
                 () -> config.bobberTimerOnLiquid, v -> config.bobberTimerOnLiquid = v);
         b.info("Off = the timer starts when you cast");
@@ -169,7 +169,7 @@ public final class FishingCategory {
         b.info("Position and scale in /tmap gui");
         b.label("Umberella");
         b.toggle("Umberella Expiry Warning",
-                () -> config.umbrellaWarning, v -> config.umbrellaWarning = v);
+                () -> config.umbrellaWarning, v -> config.umbrellaWarning = v).desc("Warns before your Umberella runs out");
         b.slider("  Warn Seconds Before", 0f, 120f,
                 () -> (float) config.umbrellaWarnBefore, v -> config.umbrellaWarnBefore = v.intValue());
         b.toggle("  Show Title",
@@ -181,12 +181,12 @@ public final class FishingCategory {
                 () -> config.umbrellaWarningVolume, v -> config.umbrellaWarningVolume = v, 2);
         b.label("Liquids");
         b.toggle("Translucent Lava",
-                () -> config.translucentLava, v -> config.translucentLava = v);
+                () -> config.translucentLava, v -> config.translucentLava = v).desc("Makes lava see-through, tintable");
         b.color("  Lava Tint",
                 () -> config.colorTranslucentLava, v -> config.colorTranslucentLava = v);
         b.toggle("  Crimson Isle Only",
                 () -> config.translucentLavaCrimsonOnly, v -> config.translucentLavaCrimsonOnly = v).fresh()
-                .desc("Lava stays normal everywhere else (Dungeons, Kuudra). /tmap lava toggles the feature")
+                .desc("Lava stays normal elsewhere, /tmap lava toggles it")
                 .tags("lava", "crimson", "area", "command");
     }
 }

@@ -153,7 +153,7 @@ public final class MovableVanillaHud {
             TeslaMapsConfig c = cfg();
             b.label("Movable Vanilla HUD");
             b.toggle("Movable Vanilla HUD", () -> c.moveVanillaHud, v -> c.moveVanillaHud = v)
-                    .desc("Move and scale vanilla HUD parts. Each one shows up in /tmap gui once switched on.")
+                    .desc("Move and scale vanilla HUD parts in /tmap gui")
                     .tags("hotbar", "xp bar", "action bar", "item name", "tab list", "move");
             b.toggle("  Hotbar", () -> c.moveHotbar, v -> c.moveHotbar = v);
             b.toggle("  XP Bar", () -> c.moveXpBar, v -> c.moveXpBar = v).desc("Bar and level number");

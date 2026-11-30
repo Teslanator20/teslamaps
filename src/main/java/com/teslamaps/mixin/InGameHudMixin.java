@@ -38,6 +38,7 @@ public class InGameHudMixin {
         com.teslamaps.features.hud.PlayerStats.onActionBar(message.getString());
         com.teslamaps.features.AbilityCooldowns.onActionBar(message);
         com.teslamaps.features.GyroWandRange.onActionBar(message);
+        com.teslamaps.features.M4MapMode.onActionBar(message.getString());
         com.teslamaps.features.ChickenRace.onActionBar(message);
         com.teslamaps.features.mining.MetalDetectorSolver.onActionBar(message);
         com.teslamaps.features.mining.DrillFuelDisplay.onActionBar(message);

@@ -18,7 +18,6 @@ import java.util.regex.Pattern;
 
 public final class SlayerBossHud {
 
-    private static final Pattern HP = Pattern.compile("(\\d{1,3}(?:,\\d{3})*(?:\\.\\d+)?[kKmMbB]?)❤");
     private static final Pattern TIME = Pattern.compile("^\\d{1,2}:\\d{2}$");
 
     private static final int[] REV = {500, 20_000, 400_000, 1_500_000, 10_000_000};
@@ -28,9 +27,9 @@ public final class SlayerBossHud {
     private static final int[] BLAZE = {2_500_000, 10_000_000, 45_000_000, 150_000_000};
     private static final int[] VAMP = {625, 1_100, 1_800, 2_400, 3_000};
 
-    private static final Component S_NAME = Component.literal("§c☠ §bVoidgloom Seraph IV §e64.2M§c❤");
+    private static final Component S_NAME = Component.literal("§c☠ §bVoidgloom Seraph IV §e64.2M§f/§a210M§c❤");
     private static final String S_TIME = "§c02:59";
-    private static final String S_OWNER = "§eSpawned by: §bPlayer";
+    private static final String S_OWNER = "§bPlayer's §4SLAYER BOSS";
 
     private static Component name;
     private static String time;
@@ -60,10 +59,10 @@ public final class SlayerBossHud {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Slayer Boss HUD", () -> c.slayerBossHud, v -> c.slayerBossHud = v)
-                            .desc("Movable HUD with the tracked slayer boss: name + HP, quest timer and \"Spawned by\". Move it in /tmap gui.")
+                            .desc("Tracked slayer boss with HP, quest timer and owner")
                             .tags("slayer", "boss", "hp", "bossbar", "timer");
                     b.toggle("  HP Bar", () -> c.slayerBossHudBar, v -> c.slayerBossHudBar = v)
-                            .desc("Bar = current HP / max HP of that tier; red while no HP is readable (hit phase)");
+                            .desc("HP bar, red while HP is not readable");
                 });
     }
 
@@ -90,11 +89,12 @@ public final class SlayerBossHud {
             lastTag = tag;
             maxHp = 0;
         }
-        Matcher m = HP.matcher(raw);
+        Matcher m = SlayerHUD.HP.matcher(raw);
         hasHp = m.find();
         if (hasHp) {
             double hp = parse(m.group(1));
-            if (maxHp <= 0) maxHp = Math.max(tableMax(raw, SlayerHUD.tagTier(raw)), hp);
+            if (m.group(2) != null) maxHp = parse(m.group(2));
+            else if (maxHp <= 0) maxHp = Math.max(tableMax(raw, SlayerHUD.tagTier(raw)), hp);
             if (hp > maxHp) maxHp = hp;
             progress = maxHp <= 0 ? 1f : (float) Math.max(0, Math.min(1, hp / maxHp));
         } else progress = 1f;
@@ -105,7 +105,7 @@ public final class SlayerBossHud {
             String sn = s.getName().getString();
             String clean = StringUtil.stripTrim(sn);
             if (t == null && TIME.matcher(clean).matches()) t = sn;
-            else if (o == null && clean.startsWith("Spawned by")) o = sn;
+            else if (o == null && SlayerHUD.ownerLine(clean) != null) o = sn;
         }
         time = t;
         owner = o;

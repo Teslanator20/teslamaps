@@ -54,8 +54,8 @@ public final class ZealotSpawns {
                 .config("The End", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Zealot / Bruiser Spawn Points", () -> c.zealotSpawnPoints, v -> c.zealotSpawnPoints = v)
-                            .desc("Dragon's Nest and the Zealot Bruiser Hideout: the fixed spawn points with a timer, "
-                                    + "8 s after a new Zealot / Bruiser showed up, then \"Ready\".")
+                            .desc("Nest/Hideout spawn points with a timer. "
+                                    + "Ready 8 s after a spawn")
                             .tags("zealot", "bruiser", "spawn", "timer", "grind");
                     b.toggle("  Spawn Boxes", () -> c.zealotSpawnBoxes, v -> c.zealotSpawnBoxes = v);
                     b.color("  Box Color", () -> c.zealotSpawnColor, v -> c.zealotSpawnColor = v);

@@ -37,7 +37,7 @@ public final class MonoAudio {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.label("Mono Audio");
                     b.toggle("Mono Audio", () -> c.monoAudio, v -> c.monoAudio = v)
-                            .desc("Plays every sound centred in front of you. Distance still makes sounds quieter. For one-sided hearing or a single earbud.");
+                            .desc("Plays every sound centred, for one-sided hearing or one earbud");
                 });
     }
 }

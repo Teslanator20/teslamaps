@@ -47,7 +47,7 @@ public final class DailyTimers {
                     TeslaMapsConfig c = cfg();
                     b.label("Daily Timers");
                     b.toggle("Daily Timers", () -> c.dailyTimers, v -> { c.dailyTimers = v; timer = 19; })
-                            .desc("Todo HUD: daily tasks that reset. Read from chat. Cookie / God Potion: Effect Timers, cakes: Century Cake Timer. Position in /tmap gui.");
+                            .desc("Todo HUD for daily tasks that reset");
                     b.dropdown("  Show", SHOW, () -> c.dailyTimersShow, v -> c.dailyTimersShow = v);
                     b.toggle("  Puzzler", () -> c.dailyTimersPuzzler, v -> c.dailyTimersPuzzler = v);
                     b.toggle("  Fetchur", () -> c.dailyTimersFetchur, v -> c.dailyTimersFetchur = v);

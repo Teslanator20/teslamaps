@@ -18,6 +18,9 @@ void main() {
     float distanceToEdge = roundedBoxSdf(localPos, halfSize, radius);
     float aa = max(fwidth(distanceToEdge) * 1.5, 0.75);
     float alpha = 1.0 - smoothstep(0.0, aa, distanceToEdge);
+    if (shapeParams.w > 0.0) {
+        alpha *= smoothstep(0.0, aa, distanceToEdge + shapeParams.w);
+    }
     if (alpha <= 0.001) {
         discard;
     }

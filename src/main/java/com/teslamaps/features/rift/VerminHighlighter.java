@@ -43,7 +43,7 @@ public final class VerminHighlighter {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Vermin Highlighter", () -> c.riftVerminHighlight, v -> c.riftVerminHighlight = v)
-                            .desc("Highlights Flies, Spiders and Silverfish in West Village and the Infested House while the Turbomax Vacuum is in hand")
+                            .desc("Highlights vermin while the Turbomax Vacuum is in hand")
                             .tags("vermin", "vacuum", "turbomax", "west village", "silverfish", "fly", "spider", "esp").legit();
                     b.espStyle("Vermin", () -> c.riftVerminEsp);
                 });

@@ -35,7 +35,7 @@ public final class ProfileInfo {
                     TeslaMapsConfig c = cfg();
                     b.label("SkyBlock Level");
                     b.toggle("SkyBlock Level XP Bar", () -> c.sbLevelXpBar, v -> c.sbLevelXpBar = v)
-                            .desc("The vanilla XP bar shows your SkyBlock level and x/100 XP instead. Not in the Rift or dungeons.");
+                            .desc("XP bar shows SkyBlock level and XP, not in Rift or dungeons");
                 });
         HudElementRegistry.replaceElement(VanillaHudElements.INFO_BAR, ProfileInfo::wrap);
         HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, ProfileInfo::wrap);
@@ -63,7 +63,7 @@ public final class ProfileInfo {
 
     private static boolean xpBarActive() {
         TeslaMapsConfig c = cfg();
-        return c.sbLevelXpBar && level >= 0 && c.section("Interface") && !ignoredArea;
+        return c.sbLevelXpBar && level >= 0 &&!ignoredArea;
     }
 
     private static void tick() {

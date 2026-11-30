@@ -44,10 +44,25 @@ public class EnchantColors {
     private static final Pattern ENCHANT_PATTERN =
             Pattern.compile("(?<enchant>[A-Za-z][A-Za-z '\\-]+?) (?<level>[IVXLCDM]+|\\d+)(?<stack> [\\d,.]+[kKmMbB]?)?(?=,\\s*|\\)|$)");
 
-    private static void loadData() {
-        enchants = new HashMap<>();
-        try (var in = EnchantColors.class.getResourceAsStream("/assets/teslamaps/enchants.json")) {
-            JsonObject root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+    private static JsonObject loadedFrom;
+
+    // SbRepo's live SkyHanni Enchants.json, bundled copy until it arrives
+    private static void ensureData() {
+        JsonObject live = com.teslamaps.utils.SbRepo.enchantsJson();
+        if (enchants != null && (live == null || live == loadedFrom)) return;
+        if (live == null) com.teslamaps.utils.SbRepo.load();
+        loadData(live);
+    }
+
+    private static void loadData(JsonObject live) {
+        Map<String, Enchant> out = new HashMap<>();
+        try {
+            JsonObject root = live;
+            if (root == null) {
+                try (var in = EnchantColors.class.getResourceAsStream("/assets/teslamaps/enchants.json")) {
+                    root = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+                }
+            }
             for (Map.Entry<String, JsonElement> type : root.entrySet()) {
                 for (Map.Entry<String, JsonElement> e : type.getValue().getAsJsonObject().entrySet()) {
                     JsonObject o = e.getValue().getAsJsonObject();
@@ -59,16 +74,23 @@ public class EnchantColors {
                         Arrays.sort(levels);
                     }
                     String label = o.has("statLabel") ? splitCamel(o.get("statLabel").getAsString()) : null;
-                    enchants.put(e.getKey(), new Enchant(
+                    out.put(e.getKey(), new Enchant(
                             o.get("loreName").getAsString(), type.getKey(),
                             o.get("goodLevel").getAsInt(), o.get("maxLevel").getAsInt(),
                             o.has("nbtNum") ? o.get("nbtNum").getAsString() : null, levels, label));
                 }
             }
-            TeslaMaps.LOGGER.info("[EnchantColors] Loaded {} enchants", enchants.size());
+            TeslaMaps.LOGGER.info("[EnchantColors] Loaded {} enchants ({})", out.size(), live != null ? "repo" : "bundled");
         } catch (Exception ex) {
-            TeslaMaps.LOGGER.error("[EnchantColors] Failed to load enchants.json", ex);
+            TeslaMaps.LOGGER.error("[EnchantColors] Failed to load enchants", ex);
+            if (live != null) {
+                if (enchants == null) loadData(null);
+                loadedFrom = live;
+                return;
+            }
         }
+        enchants = out;
+        loadedFrom = live;
     }
 
     private static String splitCamel(String s) {
@@ -188,7 +210,7 @@ public class EnchantColors {
         if (!c.enchantColors && !restructure && !c.enchantStackingProgress) return;
         if (lore.size() < 2) return;
         if (ItemUtil.skyblockId(stack).isEmpty()) return;
-        if (enchants == null) loadData();
+        ensureData();
 
         int stamp = stamp(c);
         if (stack == cacheStack && stamp == cacheStamp && sameLore(lore, cacheBefore)) {
@@ -444,7 +466,7 @@ public class EnchantColors {
     public record StackProgress(String name, int tier, long progress, long next) {}
 
     public static StackProgress stackingProgress(ItemStack stack) {
-        if (enchants == null) loadData();
+        ensureData();
         CompoundTag tag = customData(stack);
         if (tag == null) return null;
         for (Enchant e : enchants.values()) {

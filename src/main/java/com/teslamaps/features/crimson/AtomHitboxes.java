@@ -64,7 +64,7 @@ public final class AtomHitboxes {
                 .config("Crimson Isle", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Atom Hitboxes", () -> c.atomHitboxes, v -> c.atomHitboxes = v)
-                            .desc("Coloured hitbox and name on Crimson Atoms within 50 blocks: Exe green, Wai orange, Zee magenta")
+                            .desc("Colored hitbox and name on Crimson Atoms within 50 blocks")
                             .tags("atom", "exe", "wai", "zee", "bestiary", "crimson");
                     b.toggle("  Exe", () -> c.atomExe, v -> c.atomExe = v);
                     b.toggle("  Wai", () -> c.atomWai, v -> c.atomWai = v);

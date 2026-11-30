@@ -53,7 +53,7 @@ public final class MuseumDonations {
                 .config("Tooltips & Value", b -> {
                     b.label("Museum");
                     b.toggle("Museum Donation Tooltip", () -> cfg().museumTooltip, v -> cfg().museumTooltip = v)
-                            .desc("Tooltip line: Museum (category): Donated / Not Donated, from the museum API");
+                            .desc("Tooltip line: Donated / Not Donated to the museum");
                     b.toggle("  Mark Undonated Items In Menus", () -> cfg().museumSlotMarker, v -> cfg().museumSlotMarker = v);
                     b.color("  Marker Color", () -> cfg().colorMuseumMissing, v -> cfg().colorMuseumMissing = v);
                     b.info("Refreshes on profile change, every 10 min and after leaving the museum");

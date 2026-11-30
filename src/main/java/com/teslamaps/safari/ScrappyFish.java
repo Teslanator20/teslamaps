@@ -34,8 +34,8 @@ public final class ScrappyFish {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = cfg();
                     b.label("Scrappy Food");
-                    b.toggle("Scrappy Food Decoder", () -> c.safariScrappyFood, v -> c.safariScrappyFood = v).cheat()
-                            .desc("Which food each Scrappy wants (Wheat / Fish / Lily Pad), read from the order the three spawned in")
+                    b.toggle("Scrappy Food Decoder", () -> c.safariScrappyFood, v -> c.safariScrappyFood = v).legit()
+                            .desc("Shows which food each Scrappy wants")
                             .tags("scrappy", "food", "wheat", "fish", "lily");
                     b.color("  Wheat Color", () -> c.safariScrappyWheatColor, v -> c.safariScrappyWheatColor = v);
                     b.color("  Fish Color", () -> c.safariScrappyFishColor, v -> c.safariScrappyFishColor = v);

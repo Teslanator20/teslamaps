@@ -53,14 +53,14 @@ public final class BazaarHelpers {
                     TeslaMapsConfig c = b.config();
                     b.label("Bazaar Helpers");
                     b.toggle("Bazaar Helpers", () -> c.bazaarHelpers, v -> c.bazaarHelpers = v)
-                            .desc("Small panel left of the bazaar: sell difference, max items with your purse, daily trade limit.")
+                            .desc("Info panel next to the bazaar")
                             .tags("bazaar", "purse", "limit", "sell offer", "instant sell");
                     b.toggle("  Sell Difference", () -> c.bazaarBestSell, v -> c.bazaarBestSell = v)
-                            .desc("Product page: coins you lose selling your inventory amount instantly instead of with a sell offer.");
+                            .desc("Coins lost selling instantly instead of with an offer");
                     b.toggle("  Max Items With Purse", () -> c.bazaarMaxPurse, v -> c.bazaarMaxPurse = v)
-                            .desc("Product page: how many you can afford with a buy order (+0.1) or an instant buy.");
+                            .desc("How many you can afford with your purse");
                     b.toggle("  Daily Trade Limit", () -> c.bazaarDailyLimit, v -> c.bazaarDailyLimit = v)
-                            .desc("Coins traded today (UTC) against the 15B daily limit, counted from your bazaar chat messages.");
+                            .desc("Coins traded today against the 15B daily limit");
                 });
     }
 

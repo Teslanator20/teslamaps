@@ -63,14 +63,14 @@ public final class FarmToolOverlays {
                     TeslaMapsConfig c = b.config();
                     b.label("Farming Tool Overlays");
                     b.toggle("Farming Tool Overlays", () -> c.farmToolOverlays, v -> c.farmToolOverlays = v)
-                            .desc("Garden / Private Island: boxes on the blocks a farming tool ability would hit.");
+                            .desc("Boxes on the blocks a farming tool ability would hit");
                     b.toggle("  Hoe Of Tilling", () -> c.farmToolHoe, v -> c.farmToolHoe = v);
                     b.toggle("  Sam's / Garden Scythe", () -> c.farmToolScythe, v -> c.farmToolScythe = v);
                     b.toggle("  InfiniDirt Wand", () -> c.farmToolDirtWand, v -> c.farmToolDirtWand = v);
                     b.toggle("  Prismapump Water Flow", () -> c.farmToolPrismapump, v -> c.farmToolPrismapump = v)
-                            .desc("Water bucket next to a Prismapump: where the pumped water runs.");
+                            .desc("Water bucket next to a Prismapump: where the pumped water runs");
                     b.toggle("  Minion Crystal Radius", () -> c.minionCrystalRadius, v -> c.minionCrystalRadius = v)
-                            .desc("Ring around placed minion crystals while you hold a crystal (10s after).");
+                            .desc("Ring around minion crystals while you hold one");
                     b.toggle("    Always Show Crystal Radius", () -> c.minionCrystalAlways, v -> c.minionCrystalAlways = v);
                     b.color("  Overlay Color", () -> c.farmToolColor, v -> c.farmToolColor = v);
                 });

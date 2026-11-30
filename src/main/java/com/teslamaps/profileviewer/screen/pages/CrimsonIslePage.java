@@ -1,5 +1,6 @@
 package com.teslamaps.profileviewer.screen.pages;
 
+import com.teslamaps.utils.ItemPrice;
 import com.google.gson.JsonObject;
 import com.teslamaps.profileviewer.data.SkyblockProfile;
 import com.teslamaps.profileviewer.screen.NeuStyle;
@@ -100,12 +101,12 @@ public class CrimsonIslePage extends ProfileViewerPage {
                 new Kit.TileData("Mages Rep", Kit.compact(mages) + " " + repTitle(mages), MAGE_COLOR),
                 new Kit.TileData("Barbarian Rep", Kit.compact(barbarians) + " " + repTitle(barbarians), BARBARIAN_COLOR),
                 new Kit.TileData("Belt", belt(totalDojoPoints(nether)), NeuStyle.TEXT_GOLD),
-                new Kit.TileData("Dojo Points", String.valueOf(totalDojoPoints(nether)), NeuStyle.TEXT_AQUA)));
+                new Kit.TileData("Dojo Points", ItemPrice.full(totalDojoPoints(nether)), NeuStyle.TEXT_AQUA)));
 
         JsonObject matriarch = object(nether, "matriarch");
         long lastAttempt = asLong(get(matriarch, "last_attempt"));
         if (lastAttempt > 0) {
-            tiles.add(new Kit.TileData("Heavy Pearls", String.valueOf(asInt(get(matriarch, "pearls_collected"))), NeuStyle.TEXT_AQUA));
+            tiles.add(new Kit.TileData("Heavy Pearls", ItemPrice.full(asInt(get(matriarch, "pearls_collected"))), NeuStyle.TEXT_AQUA));
             tiles.add(new Kit.TileData("Last Matriarch", matriarchDate(lastAttempt), NeuStyle.TEXT));
         }
 
@@ -153,20 +154,20 @@ public class CrimsonIslePage extends ProfileViewerPage {
                     new Ui.Icon(kuudraIcon(i), 16, false, null),
                     Ui.col(1,
                             new Ui.Label(KUUDRA_NAMES.get(i), NeuStyle.TEXT_GRAY, Ui.SMALL),
-                            new Ui.Label(String.valueOf(runs), color),
+                            new Ui.Label(ItemPrice.full(runs), color),
                             new Ui.Label(wave > 0 ? "Wave " + wave : "-", NeuStyle.TEXT_GRAY, Ui.SMALL)));
             Ui card = new Ui.Frame(cardWidth, content.height() + 8,
                     Ui.row(0, Ui.V.CENTER, new Ui.Spacer(4, 0), content),
                     NeuStyle::slimBox, Ui.H.START, Ui.V.CENTER);
             cards.add(new Ui.Tip(card, List.of(
                     "§f" + KUUDRA_NAMES.get(i),
-                    "§7Completions: §f" + runs,
+                    "§7Completions: §f" + ItemPrice.full(runs),
                     "§7Highest wave: §f" + (wave > 0 ? wave : "-"))));
         }
         int height = cards.getFirst().height();
         Ui totalContent = Ui.col(1,
                 new Ui.Label("Total", NeuStyle.TEXT_GRAY, Ui.SMALL),
-                new Ui.Label(String.valueOf(total), NeuStyle.TEXT));
+                new Ui.Label(ItemPrice.full(total), NeuStyle.TEXT));
         cards.add(new Ui.Frame(cardWidth, height, Ui.row(0, Ui.V.CENTER, new Ui.Spacer(5, 0), totalContent),
                 NeuStyle::slimBox, Ui.H.START, Ui.V.CENTER));
 

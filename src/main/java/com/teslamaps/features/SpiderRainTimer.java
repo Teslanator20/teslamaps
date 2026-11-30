@@ -43,7 +43,7 @@ public final class SpiderRainTimer {
                     TeslaMapsConfig c = b.config();
                     b.label("Spider's Den");
                     b.toggle("Spider's Den Rain Timer", () -> c.spiderRainTimer, v -> c.spiderRainTimer = v)
-                            .desc("Spider's Den only: rain time left from the tab list / scoreboard, or how long it has been raining. Position in /tmap gui")
+                            .desc("Spider's Den only: rain time left or time since it started")
                             .tags("rain", "spider", "den", "tarantula", "broodmother", "timer");
                 });
     }

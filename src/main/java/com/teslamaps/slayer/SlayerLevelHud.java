@@ -69,8 +69,7 @@ public final class SlayerLevelHud {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Slayer Level HUD", () -> c.slayerLevelHud, v -> c.slayerLevelHud = v)
-                            .desc("During a quest: slayer level, XP to the next level and bosses left until level up (Aura / Diaz buffs included). "
-                                    + "Learns the numbers from the \"Next LVL in\" line after a kill, per profile. Position in /tmap gui")
+                            .desc("Slayer level, XP to next level and bosses left")
                             .tags("slayer", "level", "xp", "bosses");
                     b.toggle("  Show Kill Times", () -> c.slayerLevelHudKillTimes, v -> c.slayerLevelHudKillTimes = v);
                 });

@@ -21,7 +21,7 @@ public final class ItemAnimations {
                     TeslaMapsConfig c = cfg();
                     b.label("Held Item");
                     b.toggle("Item Animations", () -> c.itemAnimations, v -> c.itemAnimations = v)
-                            .desc("Moves, rotates and scales the item in your hand and changes the swing.");
+                            .desc("Move, rotate and scale the held item, change the swing");
                     b.slider("  X Offset", -1f, 1f, () -> c.itemAnimX, v -> c.itemAnimX = v, 2);
                     b.slider("  Y Offset", -1f, 1f, () -> c.itemAnimY, v -> c.itemAnimY = v, 2);
                     b.slider("  Z Offset", -1f, 1f, () -> c.itemAnimZ, v -> c.itemAnimZ = v, 2);
@@ -29,18 +29,18 @@ public final class ItemAnimations {
                     b.slider("  Pitch", -180f, 180f, () -> c.itemAnimPitch, v -> c.itemAnimPitch = (float) Math.round(v), 0);
                     b.slider("  Roll", -180f, 180f, () -> c.itemAnimRoll, v -> c.itemAnimRoll = (float) Math.round(v), 0);
                     b.slider("  Size", -2f, 2f, () -> c.itemAnimScale, v -> c.itemAnimScale = v, 2)
-                            .desc("0 = normal, 1 = double, -1 = half.");
+                            .desc("0 = normal, 1 = double, -1 = half");
                     b.slider("  Swing Speed", -2f, 2f, () -> c.itemAnimSwingSpeed, v -> c.itemAnimSwingSpeed = v, 2)
-                            .desc("0 = normal, 1 = twice as fast, -1 = half as fast.");
+                            .desc("0 = normal, 1 = twice as fast, -1 = half as fast");
                     b.toggle("  Change Empty Hand", () -> c.itemAnimEmptyHand, v -> c.itemAnimEmptyHand = v);
                     b.toggle("  Ignore Haste / Fatigue", () -> c.itemAnimIgnoreEffects, v -> c.itemAnimIgnoreEffects = v)
-                            .desc("Swing speed ignores Haste and Mining Fatigue.");
+                            .desc("Swing speed ignores Haste and Mining Fatigue");
                     b.toggle("  In-Place Swing", () -> c.itemAnimInPlaceSwing, v -> c.itemAnimInPlaceSwing = v)
-                            .desc("The swing only rotates the item instead of moving it.");
+                            .desc("The swing only rotates the item instead of moving it");
                     b.toggle("  No Swing", () -> c.itemAnimNoSwing, v -> c.itemAnimNoSwing = v);
                     b.toggle("  No Terminator Swing", () -> c.itemAnimNoSwingTerm, v -> c.itemAnimNoSwingTerm = v);
                     b.toggle("  No Hand Sway", () -> c.itemAnimNoSway, v -> c.itemAnimNoSway = v)
-                            .desc("The item no longer lags behind when you turn.");
+                            .desc("The item no longer lags behind when you turn");
                     b.button("  Reset Values", () -> {
                         c.itemAnimX = c.itemAnimY = c.itemAnimZ = 0f;
                         c.itemAnimYaw = c.itemAnimPitch = c.itemAnimRoll = 0f;

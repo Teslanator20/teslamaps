@@ -12,10 +12,10 @@ public final class F4M4Category {
 
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Highlight (F4/M4)");
-        b.toggle("Enable Highlight", () -> config.m4Highlight, v -> config.m4Highlight = v);
+        b.toggle("Mob Highlight", () -> config.m4Highlight, v -> config.m4Highlight = v).desc("Highlights Thorn and the arena animals");
         b.dropdown("Highlight Style", new String[]{"Filled", "Outline", "Filled Outline"},
-                () -> config.m4HighlightStyle, v -> config.m4HighlightStyle = v);
-        b.toggle("Hide Nametags", () -> config.m4HideNametags, v -> config.m4HideNametags = v);
+                () -> config.m4HighlightStyle, v -> config.m4HighlightStyle = v).desc("Box style for the highlights");
+        b.toggle("Hide Nametags", () -> config.m4HideNametags, v -> config.m4HideNametags = v).desc("Hides nametags of the highlighted mobs");
         b.toggle("Thorn", () -> config.m4HlThorn, v -> config.m4HlThorn = v);
         b.toggle("  Thorn Damage Flash", () -> config.m4ThornDmgFlash, v -> config.m4ThornDmgFlash = v);
         b.toggle("Bear", () -> config.m4HlBear, v -> config.m4HlBear = v);
@@ -39,21 +39,21 @@ public final class F4M4Category {
         b.color("Rabbit", () -> config.m4ColorRabbit, v -> config.m4ColorRabbit = v);
         b.color("Spirit Bow", () -> config.m4ColorSpiritBow, v -> config.m4ColorSpiritBow = v).fresh();
         b.label("Decoy & Trajectories");
-        b.toggle("Best Decoy Spot", () -> config.m4Decoy, v -> config.m4Decoy = v);
-        b.toggle("Trajectories", () -> config.m4Trajectories, v -> config.m4Trajectories = v);
+        b.toggle("Best Decoy Spot", () -> config.m4Decoy, v -> config.m4Decoy = v).desc("Marks the best spot to place your decoy");
+        b.toggle("Trajectories", () -> config.m4Trajectories, v -> config.m4Trajectories = v).desc("Shows where launched animals will land");
         b.toggle("  Trajectory: Cows", () -> config.m4TrajCow, v -> config.m4TrajCow = v);
         b.toggle("  Trajectory: Sheep", () -> config.m4TrajSheep, v -> config.m4TrajSheep = v);
         b.toggle("  Trajectory: Chickens", () -> config.m4TrajChicken, v -> config.m4TrajChicken = v);
         b.label("Boss Timers");
-        b.toggle("Spirit Bear Timer", () -> config.spiritBearTimer, v -> config.spiritBearTimer = v);
-        b.toggle("Thorn Stun Timer", () -> config.thornStunTimer, v -> config.thornStunTimer = v);
+        b.toggle("Spirit Bear Timer", () -> config.spiritBearTimer, v -> config.spiritBearTimer = v).desc("Countdown while the Spirit Bear spawns");
+        b.toggle("Thorn Stun Timer", () -> config.thornStunTimer, v -> config.thornStunTimer = v).desc("Time left on Thorn's stun");
         b.toggle("  Only As Healer", () -> config.thornStunHealerOnly, v -> config.thornStunHealerOnly = v);
-        b.toggle("Overkill Counter", () -> config.overkillCounter, v -> config.overkillCounter = v);
+        b.toggle("Overkill Counter", () -> config.overkillCounter, v -> config.overkillCounter = v).desc("Counts animal kills after the lantern ring is full");
         b.toggle("  Hide When Zero", () -> config.overkillHideZero, v -> config.overkillHideZero = v);
         b.label("Titles");
-        b.toggle("Bow Missed Title", () -> config.titleBowMiss, v -> config.titleBowMiss = v);
-        b.toggle("Bow Pickup Title", () -> config.titleBowPickup, v -> config.titleBowPickup = v);
-        b.toggle("Bear Event Titles", () -> config.titleBearEvents, v -> config.titleBearEvents = v);
-        b.toggle("Hide Default Titles (boss)", () -> config.hideDefaultTitles, v -> config.hideDefaultTitles = v);
+        b.toggle("Bow Missed Title", () -> config.titleBowMiss, v -> config.titleBowMiss = v).desc("Title when a Spirit Bow shot misses");
+        b.toggle("Bow Pickup Title", () -> config.titleBowPickup, v -> config.titleBowPickup = v).desc("Title when the Spirit Bow is picked up");
+        b.toggle("Bear Event Titles", () -> config.titleBearEvents, v -> config.titleBearEvents = v).desc("STOP KILLING / Resume Killing and Bear Spawned titles");
+        b.toggle("Hide Default Titles (boss)", () -> config.hideDefaultTitles, v -> config.hideDefaultTitles = v).desc("Hides Hypixel's own bow and bear titles in the boss");
     }
 }

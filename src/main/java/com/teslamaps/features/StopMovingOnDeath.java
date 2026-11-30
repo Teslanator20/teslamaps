@@ -20,7 +20,7 @@ public final class StopMovingOnDeath {
                 .serverChat(StopMovingOnDeath::onChat)
                 .tick(StopMovingOnDeath::tick);
         f.config("Combat", b -> b.toggle("Stop Moving On Death", () -> cfg().stopMovingOnDeath, v -> cfg().stopMovingOnDeath = v)
-                .desc("Releases every held key when you die, so you do not walk on after respawning."));
+                .desc("Releases held keys on death, so you do not walk on"));
     }
 
     private static void onChat(String raw) {

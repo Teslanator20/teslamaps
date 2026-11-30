@@ -78,11 +78,11 @@ public final class HunterTrades {
                     TeslaMapsConfig c = cfg();
                     b.label("Hunter Trades");
                     b.toggle("Hunter Trade Tracker", () -> c.hunterTrades, v -> c.hunterTrades = v)
-                            .desc("Reads the Hunter NPCs' shard-for-item offers: HUD list (/tmap gui), waypoint box, party sharing");
+                            .desc("Hunter NPC shard offers as HUD list, waypoint box, party share");
                     b.toggle("  Chat Line Per Offer", () -> c.hunterTradesChat, v -> c.hunterTradesChat = v);
                     b.channel("  Post Offers To", () -> c.hunterTradesChannel, v -> c.hunterTradesChannel = v);
                     b.toggle("  Take Offers From Party Chat", () -> c.hunterTradesAcceptShared, v -> c.hunterTradesAcceptShared = v)
-                            .desc("Offers other players post in the same format land in your list too (critterMod compatible)");
+                            .desc("Adds offers other players post in party chat");
                     b.toggle("  Waypoint Boxes", () -> c.hunterTradesWaypoints, v -> c.hunterTradesWaypoints = v);
                 });
     }

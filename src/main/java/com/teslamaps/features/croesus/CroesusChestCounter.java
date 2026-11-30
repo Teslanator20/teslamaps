@@ -53,7 +53,7 @@ public final class CroesusChestCounter {
                 .config("Croesus", b -> {
                     b.label("Croesus Chest Counter");
                     b.toggle("Unclaimed Chest Counter (n/60)", () -> cfg().croesusChestCounter, v -> cfg().croesusChestCounter = v)
-                            .desc("HUD in the Dungeon Hub and in runs; count comes from the tab, +1 per finished run");
+                            .desc("Unclaimed Croesus chests in the hub and in runs");
                     b.toggle("  Warn Near Limit", () -> cfg().croesusChestWarn, v -> cfg().croesusChestWarn = v);
                     b.slider("    Warn At", 30f, 60f, () -> (float) cfg().croesusChestWarnAt,
                             v -> cfg().croesusChestWarnAt = Math.round(v), 0);

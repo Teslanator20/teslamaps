@@ -17,7 +17,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public class PbOnJoin {
-    private static final Pattern JOIN = Pattern.compile("^Party Finder > (\\w{1,16}) joined the (?:dungeon )?group!");
+    private static final Pattern JOIN = Pattern.compile("^Party Finder > (?:\\[[^\\]]+\\] )?(\\w{1,16}) joined the (?:dungeon )?group!");
     private static final Pattern JOIN_CLASS = Pattern.compile("\\((\\w+) Level (\\d+)\\)\\s*$");
     private static final String[] WEAPONS = {"HYPERION", "ASTRAEA", "SCYLLA", "VALKYRIE", "TERMINATOR", "DARK_CLAYMORE",
             "GIANTS_SWORD", "SOUL_WHIP", "AXE_OF_THE_SHREDDED", "FLOWER_OF_TRUTH", "LAST_BREATH", "JUJU_SHORTBOW",

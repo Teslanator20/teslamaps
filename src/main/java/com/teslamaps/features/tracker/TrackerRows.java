@@ -25,9 +25,7 @@ public final class TrackerRows {
                     TeslaMapsConfig c = cfg();
                     b.label("Trackers");
                     b.toggle("Interactive Tracker Rows", () -> c.trackerInteractive, v -> c.trackerInteractive = v)
-                            .desc("With a menu open, click a tracker row to hide it (also from the profit), Ctrl+Click to remove it, "
-                                    + "click the profit line to copy it. Fresh drops show green. "
-                                    + "/tmap tracker <id> edit <item> <amount> fixes a count.");
+                            .desc("In a menu: click a row to hide, Ctrl+Click to remove");
                 });
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (!(screen instanceof AbstractContainerScreen<?>)) return;
@@ -84,7 +82,7 @@ public final class TrackerRows {
                     return 0;
                 }
                 t.edit(item, amount);
-                msg = (amount > 0 ? "added " : "removed ") + Math.abs(amount) + "x " + item;
+                msg = (amount > 0 ? "added " : "removed ") + com.teslamaps.utils.ItemPrice.full(Math.abs(amount)) + "x " + item;
             }
             case "hide" -> {
                 String item = key(t, StringArgumentType.getString(c, "item"));

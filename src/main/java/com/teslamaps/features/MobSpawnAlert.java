@@ -39,7 +39,7 @@ public final class MobSpawnAlert {
     public static void config(ConfigBuilder b) {
         TeslaMapsConfig c = b.config();
         b.toggle("  Spawn Alert", () -> c.mobSpawnAlert, v -> c.mobSpawnAlert = v)
-                .desc("Alert when a mob whose name contains a Custom ESP entry shows up (works in Legit Mode too)");
+                .desc("Alert when a mob matching a Custom ESP entry appears");
         b.dropdown("    Alert Style", MODES, () -> c.mobSpawnAlertMode, v -> c.mobSpawnAlertMode = v);
         b.soundDropdown("    Sound", SoundOptions.keys(), () -> c.mobSpawnAlertSound, v -> c.mobSpawnAlertSound = v);
         b.slider("    Cooldown (s)", 0f, 60f, () -> c.mobSpawnAlertCooldown, v -> c.mobSpawnAlertCooldown = v, 0);

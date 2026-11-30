@@ -1,96 +1,176 @@
 package com.teslamaps.screen.nia;
 
-import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.render.gui.GuiSounds;
-import com.teslamaps.screen.MapConfigScreen;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 
-// Ported from NiaMod's gui/component/SectionComponent.java
+/** One group card: folding header, then a row per feature with its sub-options underneath. */
 final class NiaSection {
-    private static final int MIN_HEADER_HEIGHT = 38;
-    private static final int FEATURE_HEADER_HEIGHT = 24;
-    private static final int CHEAT_COLOR = 0xFFFF5555;
-    private static final int SETTING_START_X_OFFSET = 6;
-    private static final int CONTENT_TOP_PADDING = 6;
-    private static final int CONTENT_BOTTOM_PADDING = 6;
-    private static final int CHILD_VERTICAL_GAP = 4;
-    private static final int HEADER_TEXT_X = 6;
-    private static final int HEADER_SWITCH_RIGHT_PADDING = 8;
-    private static final int HEADER_SWITCH_TEXT_GAP = 8;
-    private static final int HEADER_TOP_PADDING = 8;
-    private static final int HEADER_TITLE_DESC_GAP = 7;
-    private static final int HEADER_LINE_GAP = 2;
-    private static final int HEADER_BOTTOM_PADDING = 6;
-    private static final int INDENT_STEP = 8;
+    private static final int HEADER_H = 26;
+    private static final int PAD_X = 14;
+    private static final int BOTTOM_PAD = 4;
+    private static final int KID_INSET = 12;
+    private static final int KID_GAP = 1;
+    private static final int KID_PAD = 5;
+    private static final int INDENT_STEP = 10;
 
-    /** Cards the user opened, kept for the session. */
-    static final Set<String> EXPANDED = new HashSet<>();
+    /** Groups the user flipped from their default and features whose sub-options are open, kept for the session. */
+    static final Set<String> FOLDED = new HashSet<>();
+    static final Set<String> OPEN = new HashSet<>();
+
+    static final class Feature {
+        final NiaRow main;
+        final List<NiaRow> kids = new ArrayList<>();
+        final String key;
+        boolean open;
+        private final Animation kidsH = new Animation(Animation.Easing.EASE_OUT_EXPO, 220);
+        private final int[] depth = new int[8];
+        private final NiaRow[] parents = new NiaRow[8];
+        private int y, kidsFull;
+
+        /** With a filter, only the sub-options it keeps are shown, opened. */
+        Feature(NiaConfigScreen s, NiaLayout.Item item, String key, Predicate<NiaLayout.Node> keep, String where) {
+            this.key = key;
+            main = NiaRow.of(s, item.main.entry);
+            main.desc = item.main.desc;
+            main.where = where;
+            boolean filter = keep != null;
+            for (NiaLayout.Node n : item.kids) {
+                if (filter && !keep.test(n)) continue;
+                NiaRow r = NiaRow.of(s, n.entry);
+                r.desc = n.desc;
+                r.compact = true;
+                kids.add(r);
+            }
+            main.controlOnly = !kids.isEmpty();
+            open = !kids.isEmpty() && (filter || OPEN.contains(key));
+        }
+
+        private void visibility() {
+            int n = 0;
+            for (NiaRow r : kids) {
+                while (n > 0 && depth[n - 1] >= r.indent) n--;
+                boolean hidden = false;
+                for (int i = 0; i < n; i++) {
+                    if (!((NiaRow.Toggle) parents[i]).t.value()) { hidden = true; break; }
+                }
+                r.visible = !hidden;
+                if (r instanceof NiaRow.Toggle && n < 8) {
+                    depth[n] = r.indent;
+                    parents[n] = r;
+                    n++;
+                }
+            }
+        }
+
+        private int kidIndent(NiaRow r) {
+            return Math.clamp((r.indent - 2) / 2, 0, 4) * INDENT_STEP;
+        }
+
+        int layout(Font font, int w) {
+            main.layout(font, w);
+            kidsFull = 0;
+            if (!kids.isEmpty() && (open || kidsH.getValue() > 0.5)) {
+                visibility();
+                int h = KID_PAD;
+                for (NiaRow r : kids) {
+                    if (!r.visible) continue;
+                    r.layout(font, w - KID_INSET - 4 - kidIndent(r));
+                    h += r.getHeight() + KID_GAP;
+                }
+                kidsFull = h + KID_PAD;
+            }
+            if (open) {
+                kidsH.setDuration(Math.clamp(kidsFull * 2L, 160, 380));
+                kidsH.run(kidsFull);
+            } else {
+                kidsH.run(0);
+            }
+            return height();
+        }
+
+        void snap() {
+            kidsH.setValue(open ? kidsFull : 0);
+        }
+
+        int height() {
+            return main.getHeight() + (int) Math.round(kidsH.getValue());
+        }
+    }
+
+    /** Compact jump row: opens a group somewhere else. */
+    record Link(String text, String count, Runnable action) {}
+
+    private static final int LINK_H = 20;
+    private static final int FOOTER_H = 20;
 
     final NiaConfigScreen s;
     final String key;
     final String title;
-    final String description;
-    final MapConfigScreen.ToggleEntry master;
-    final List<NiaRow> rows = new ArrayList<>();
+    String count;
     final boolean search;
-    /** One feature: its toggle sits in the header, its sub-options are the rows. */
-    final boolean feature;
-    private final NiaRow masterRow;
-    private final Animation opening = new Animation(Animation.Easing.EASE_OUT_EXPO, 200);
-    private final Animation settingOpacity = new Animation(Animation.Easing.LINEAR, 100);
-    private final Animation hover = new Animation(Animation.Easing.LINEAR, 50);
-    private float headerToggleAnim = -1;
-    private boolean expanded;
-    private boolean mouseDown;
+    final List<Feature> items = new ArrayList<>();
+    final List<Link> links = new ArrayList<>();
+    String footer;
+    Runnable footerAction;
+    private int itemsH;
+    private final Animation body = new Animation(Animation.Easing.EASE_OUT_EXPO, 240);
+    private boolean folded;
+    private boolean snapped;
     private int x, y, width;
     private int clipTop = Integer.MIN_VALUE, clipBottom = Integer.MAX_VALUE;
-    private int headerHeight = MIN_HEADER_HEIGHT;
-    private List<FormattedCharSequence> titleLines = List.of(), descLines = List.of();
-    private int linesFor = -1;
-    private final int[] depth = new int[8];
-    private final NiaRow[] parents = new NiaRow[8];
+    private int bodyFull;
 
-    NiaSection(NiaConfigScreen s, String key, String title, String description, MapConfigScreen.ToggleEntry master, boolean search) {
-        this(s, key, title, description, master, search, false);
+    private final boolean openByDefault;
+
+    NiaSection(NiaConfigScreen s, String key, String title, List<NiaLayout.Item> source, boolean search, String query,
+               boolean openByDefault) {
+        this(s, key, title, source, null, null, search, openByDefault);
     }
 
-    NiaSection(NiaConfigScreen s, String key, String title, String description, MapConfigScreen.ToggleEntry master,
-               boolean search, boolean feature) {
+    NiaSection(NiaConfigScreen s, String key, String title, List<NiaLayout.Item> source, List<String> wheres,
+               List<Predicate<NiaLayout.Node>> filters, boolean search, boolean openByDefault) {
+        this.openByDefault = openByDefault;
         this.s = s;
         this.key = key;
-        this.feature = feature;
-        this.title = feature && master != null && master.isCheat() ? "⚠ " + title : title;
-        this.description = description;
-        this.master = master;
-        this.masterRow = feature && master != null ? NiaRow.of(s, master) : null;
+        this.title = title.toUpperCase(Locale.ROOT);
         this.search = search;
-        this.expanded = search || EXPANDED.contains(key);
-        opening.setValue(MIN_HEADER_HEIGHT);
-        settingOpacity.setValue(0);
+        int n = 0;
+        for (int i = 0; i < source.size(); i++) {
+            NiaLayout.Item it = source.get(i);
+            items.add(new Feature(s, it, key + "#" + it.label(), filters == null ? null : filters.get(i),
+                    wheres == null ? null : wheres.get(i)));
+            if (!(it.main.entry instanceof com.teslamaps.screen.MapConfigScreen.InfoEntry)) n++;
+            for (NiaLayout.Node k : it.kids) {
+                if (!(k.entry instanceof com.teslamaps.screen.MapConfigScreen.InfoEntry) && !k.entry.isLabel()) n++;
+            }
+        }
+        this.count = Integer.toString(n);
+        this.folded = !search && (FOLDED.contains(key) == openByDefault);
     }
 
-    boolean isExpanded() { return expanded; }
-
-    void setExpanded(boolean e) {
-        expanded = e;
-        if (search) return;
-        if (e) EXPANDED.add(key);
-        else EXPANDED.remove(key);
+    void setFolded(boolean f) {
+        folded = f;
+        if (!search) {
+            if (folded == openByDefault) FOLDED.add(key);
+            else FOLDED.remove(key);
+        }
     }
 
-    void syncStateImmediately(Font font) {
-        layout(font);
-        opening.setValue(expanded ? expandedHeight() : headerHeight);
-        settingOpacity.setValue(expanded ? 255 : 0);
-        hover.setValue(0);
-        headerToggleAnim = master != null && master.value() ? 1 : 0;
+    List<NiaRow> rows() {
+        List<NiaRow> out = new ArrayList<>();
+        for (Feature f : items) {
+            out.add(f.main);
+            out.addAll(f.kids);
+        }
+        return out;
     }
 
     void setPosition(int x, int y, int width) {
@@ -105,195 +185,194 @@ final class NiaSection {
     }
 
     int getHeight() {
-        return Math.max(headerHeight, (int) Math.round(opening.getValue()));
+        return HEADER_H + (int) Math.round(body.getValue());
     }
 
-    private void updateVisibility() {
-        int n = 0;
-        for (NiaRow r : rows) {
-            if (search) { r.visible = true; continue; }
-            while (n > 0 && depth[n - 1] >= r.indent) n--;
-            boolean hidden = false;
-            for (int i = 0; i < n; i++) {
-                if (!((NiaRow.Toggle) parents[i]).t.value()) { hidden = true; break; }
-            }
-            r.visible = !hidden;
-            if (r instanceof NiaRow.Toggle && n < 8) {
-                depth[n] = r.indent;
-                parents[n] = r;
-                n++;
-            }
-        }
-    }
-
-    private int indentPx(NiaRow r) {
-        return search ? 0 : Math.min(4, r.indent / 2) * INDENT_STEP;
-    }
-
-    private void layout(Font font) {
-        int textW = headerTextWidth();
-        if (textW != linesFor) {
-            titleLines = NiaRender.wrap(font, title, textW);
-            descLines = feature ? List.of() : NiaRender.wrap(font, description, textW);
-            linesFor = textW;
-        }
-        int th = textHeight(font, titleLines.size());
-        int dh = textHeight(font, descLines.size());
-        int gap = th > 0 && dh > 0 ? HEADER_TITLE_DESC_GAP : 0;
-        headerHeight = feature
-                ? Math.max(FEATURE_HEADER_HEIGHT, HEADER_TOP_PADDING + th + HEADER_BOTTOM_PADDING)
-                : Math.max(MIN_HEADER_HEIGHT, HEADER_TOP_PADDING + th + gap + dh + HEADER_BOTTOM_PADDING);
-        updateVisibility();
-        int childW = Math.max(1, width - SETTING_START_X_OFFSET * 2);
-        for (NiaRow r : rows) {
-            if (r.visible) r.layout(font, childW - indentPx(r));
-        }
-    }
-
-    private int textHeight(Font font, int lines) {
-        if (lines <= 0) return 0;
-        return lines * font.lineHeight + (lines - 1) * HEADER_LINE_GAP;
-    }
-
-    private float expandedHeight() {
-        float total = headerHeight + CONTENT_TOP_PADDING + CONTENT_BOTTOM_PADDING;
-        int count = 0;
-        for (NiaRow r : rows) {
-            if (!r.visible) continue;
-            if (count++ > 0) total += CHILD_VERTICAL_GAP;
-            total += r.getHeight();
-        }
-        return count == 0 ? headerHeight : total;
-    }
-
-    /** Layout and animation step without drawing, for cards outside the viewport. */
+    /** Layout and animation step; also for cards outside the viewport. */
     void update(Font font) {
-        layout(font);
-        float eh = expandedHeight();
-        opening.setDuration(Math.min((long) eh * 3, 450));
-        opening.run(expanded ? eh : headerHeight);
-        settingOpacity.setDuration(expanded ? opening.getDuration() / 2 : opening.getDuration() / 3);
-        settingOpacity.run(expanded ? 255 : 0);
+        int w = width - PAD_X * 2;
+        int h = 0;
+        boolean live = !folded || body.getValue() > 0.5;
+        if (live) {
+            for (Feature f : items) {
+                f.y = h;
+                h += f.layout(font, w);
+            }
+            itemsH = h;
+            bodyFull = h + extraH() + BOTTOM_PAD;
+        }
+        if (!snapped) {
+            snapped = true;
+            for (Feature f : items) f.snap();
+            int hh = 0;
+            for (Feature f : items) {
+                f.y = hh;
+                hh += f.height();
+            }
+            itemsH = hh;
+            bodyFull = hh + extraH() + BOTTOM_PAD;
+            body.setValue(folded ? 0 : bodyFull);
+            return;
+        }
+        body.setDuration(Math.clamp(bodyFull, 180L, 420L));
+        body.run(folded ? 0 : bodyFull);
+    }
+
+    private int extraH() {
+        return links.size() * LINK_H + (footer != null ? FOOTER_H : 0);
+    }
+
+    private void renderExtras(GuiGraphicsExtractor g, Font font, int mx, int my, int top, int visTop, int visBottom) {
+        int rx = x + PAD_X, rw = width - PAD_X * 2;
+        int ly = top + itemsH;
+        boolean inView = my >= visTop && my < visBottom && mx >= x && mx <= x + width;
+        for (Link l : links) {
+            boolean hover = inView && my >= ly && my < ly + LINK_H;
+            if (ly != top) g.fill(rx, ly, rx + rw, ly + 1, 0x10FFFFFF);
+            if (hover) NiaRender.roundedRect(g, x + 4, ly + 1, width - 8, LINK_H - 1, 6, 0x0CFFFFFF);
+            int ty = ly + (LINK_H - font.lineHeight) / 2 + 1;
+            int cw = NiaRender.width(font, l.count());
+            NiaRender.text(g, font, NiaRender.ellipsize(font, l.text(), rw - cw - 24), rx, ty, hover ? 0xFFF2F4F7 : 0xFFC4CAD4);
+            NiaRender.text(g, font, l.count(), rx + rw - 14 - cw, ty, 0xFF5E6775);
+            NiaIcons.draw(g, font, "chevron-right", rx + rw - 4, ly + LINK_H / 2f, hover ? 0xFFF2F4F7 : 0xFF6B7482, 0.65f);
+            ly += LINK_H;
+        }
+        if (footer != null) {
+            boolean hover = inView && my >= ly && my < ly + FOOTER_H;
+            if (ly != top) g.fill(rx, ly, rx + rw, ly + 1, 0x10FFFFFF);
+            int fw = NiaRender.width(font, footer);
+            int fx = x + (width - fw) / 2 - 6;
+            NiaRender.text(g, font, footer, fx, ly + (FOOTER_H - font.lineHeight) / 2 + 1, hover ? 0xFFF2F4F7 : 0xFF8B94A3);
+            NiaIcons.draw(g, font, "chevron-down", fx + fw + 8, ly + FOOTER_H / 2f, hover ? 0xFFF2F4F7 : 0xFF8B94A3, 0.65f);
+        }
     }
 
     void render(GuiGraphicsExtractor g, Font font, int mx, int my, NiaTheme theme) {
         update(font);
         int total = getHeight();
-        NiaRender.roundedRect(g, x, y, width, total, 8, theme.overlay());
+        NiaRender.surface(g, x, y, width, total, 10, theme.card(), theme.line());
 
-        boolean headerHovered = mx >= x && mx <= x + width && my >= y && my <= y + headerHeight && my >= clipTop && my < clipBottom;
-        hover.run(headerHovered ? mouseDown ? 35 : 20 : 0);
-        if (hover.getValue() > 0.5) {
-            NiaRender.roundedRect(g, x, y, width, headerHeight, 8, NiaRender.withAlpha(0x000000, (int) hover.getValue()));
-        }
+        boolean inView = my >= clipTop && my < clipBottom;
+        boolean headHover = inView && mx >= x && mx <= x + width && my >= y && my < y + HEADER_H;
+        int head = headHover ? 0xFFF2F4F7 : 0xFFB6BDC9;
+        NiaIcons.draw(g, font, folded ? "chevron-right" : "chevron-down", x + 14, y + HEADER_H / 2f, head, 0.8f);
+        NiaRender.text(g, font, title, x + 24, y + (HEADER_H - font.lineHeight) / 2 + 1, head);
+        NiaRender.text(g, font, count, x + 30 + NiaRender.width(font, title), y + (HEADER_H - font.lineHeight) / 2 + 1, 0xFF5E6775);
 
-        boolean enabled = master == null || master.value();
-        boolean gated = master != null && master.gateReason() != null;
-        if (feature && masterRow != null && headerHovered) s.hoverRow = masterRow;
-        int nameColor = enabled ? (0xFF000000 | (theme.accentColor() & 0x00FFFFFF)) : 0xC8FFFFFF;
-        if (feature && master != null && master.isCheat()) nameColor = enabled ? CHEAT_COLOR : 0xC8FF8888;
-        if (gated) nameColor = 0x80FFFFFF;
-        int ty = y + HEADER_TOP_PADDING;
-        for (FormattedCharSequence line : titleLines) {
-            g.text(font, line, x + HEADER_TEXT_X, ty, nameColor, false);
-            ty += font.lineHeight + HEADER_LINE_GAP;
-        }
-        if (!titleLines.isEmpty() && !descLines.isEmpty()) ty += HEADER_TITLE_DESC_GAP - HEADER_LINE_GAP;
-        for (FormattedCharSequence line : descLines) {
-            g.text(font, line, x + HEADER_TEXT_X, ty, 0x46FFFFFF, false);
-            ty += font.lineHeight + HEADER_LINE_GAP;
-        }
-        if (master != null) {
-            headerToggleAnim = NiaRow.Toggle.animate(headerToggleAnim, enabled);
-            NiaRow.Toggle.renderToggle(g, theme, headerSwitchX(), headerSwitchY(), headerToggleAnim, 255, gated);
-        }
-        if (!search && !rows.isEmpty()) {
-            int ax = master != null ? headerSwitchX() - 14 : x + width - 18;
-            int ay = feature ? y + headerHeight / 2 : y + HEADER_TOP_PADDING + font.lineHeight / 2;
-            int c = 0xB4FFFFFF;
-            for (int i = 0; i < 4; i++) {
-                if (expanded) g.fill(ax - 4 + i, ay - 2 + i, ax + 4 - i, ay - 1 + i, c);
-                else g.fill(ax - 2 + i, ay - 4 + i, ax - 1 + i, ay + 4 - i, c);
-            }
-        }
-
-        if (total <= headerHeight + 1) return;
-        int opacity = (int) settingOpacity.getValue();
-        int top = y + headerHeight, bottom = y + total;
+        if (total <= HEADER_H + 1) return;
+        int top = y + HEADER_H, bottom = y + total;
         NiaRender.pushClip(g, x, top, x + width, bottom);
         int visTop = Math.max(top, clipTop), visBottom = Math.min(bottom, clipBottom);
-        float cy = headerHeight + CONTENT_TOP_PADDING;
-        for (NiaRow r : rows) {
-            if (!r.visible) continue;
-            int rx = x + SETTING_START_X_OFFSET + indentPx(r);
-            int ry = y + Math.round(cy);
-            r.setPosition(rx, ry);
-            if (ry + r.getHeight() > visTop && ry < visBottom) {
-                r.render(g, font, mx, my, theme, opacity);
-                if (my >= visTop && my < visBottom && r.contains(mx, my)) s.hoverRow = r;
+        int rx = x + PAD_X, rw = width - PAD_X * 2;
+        boolean first = true;
+        for (Feature f : items) {
+            int fy = top + f.y;
+            int fh = f.height();
+            if (fy + fh <= visTop || fy >= visBottom) {
+                first = false;
+                continue;
             }
-            cy += r.getHeight() + CHILD_VERTICAL_GAP;
+            NiaRow m = f.main;
+            if (!first) g.fill(rx, fy, rx + rw, fy + 1, theme.line());
+            first = false;
+            m.setPosition(rx, fy);
+            boolean hover = my >= visTop && my < visBottom && mx >= x && mx <= x + width && my >= fy && my < fy + m.getHeight();
+            if (hover && !(m instanceof NiaRow.Info)) {
+                NiaRender.roundedRect(g, x + 4, fy + 1, width - 8, m.getHeight() - 1, 6, 0x08FFFFFF);
+                s.hoverRow = m;
+            }
+            if (!f.kids.isEmpty()) {
+                NiaIcons.draw(g, font, f.open ? "chevron-down" : "chevron-right", x + 7, fy + m.getHeight() / 2f,
+                        hover ? 0xFFDDE2EA : 0xFF6B7482, 0.65f);
+            }
+            m.render(g, font, mx, my, theme, 255);
+
+            int kh = fh - m.getHeight();
+            if (kh <= 1) continue;
+            int ky = fy + m.getHeight();
+            NiaRender.pushClip(g, x, ky, x + width, ky + kh);
+            NiaRender.roundedRect(g, rx, ky, rw, f.kidsFull - 3, 7, theme.inset());
+            int cy = ky + KID_PAD;
+            int kTop = Math.max(visTop, ky), kBottom = Math.min(visBottom, ky + kh);
+            for (NiaRow r : f.kids) {
+                if (!r.visible) continue;
+                int ind = f.kidIndent(r);
+                r.setPosition(rx + KID_INSET + ind, cy);
+                if (cy + r.getHeight() > kTop && cy < kBottom) {
+                    r.render(g, font, mx, my, theme, 255);
+                    if (my >= kTop && my < kBottom && r.contains(mx, my)) s.hoverRow = r;
+                }
+                cy += r.getHeight() + KID_GAP;
+            }
+            NiaRender.popClip(g);
         }
+        if (extraH() > 0) renderExtras(g, font, mx, my, top, visTop, visBottom);
         NiaRender.popClip(g);
     }
 
-    private boolean inClip(double my) {
-        return my >= clipTop && my < clipBottom;
-    }
-
     boolean mouseClicked(double mx, double my, int button) {
-        if (!inClip(my)) return false;
-        if (mx >= x && mx <= x + width && my >= y && my <= y + headerHeight) {
-            mouseDown = true;
-            // a feature card without sub-options toggles anywhere on the header
-            boolean onSwitch = master != null && (NiaRow.Toggle.overSwitch(mx, my, headerSwitchX(), headerSwitchY())
-                    || (feature && rows.isEmpty()));
-            if (NiaRow.left(button) && onSwitch) {
-                if (master.gateReason() != null) return true;
-                boolean v = !master.value();
-                master.writeValue(v);
-                TeslaMapsConfig.save();
-                GuiSounds.toggle(v);
-                s.sectionsDirty = true;
-                return true;
-            }
-            if (NiaRow.left(button) && !rows.isEmpty()) {
-                setExpanded(!expanded);
-                GuiSounds.fold(expanded);
+        if (my < clipTop || my >= clipBottom) return false;
+        if (mx < x || mx > x + width || my < y || my >= y + getHeight()) return false;
+        if (my < y + HEADER_H) {
+            if (NiaRow.left(button)) {
+                folded = !folded;
+                if (!search) {
+                    if (folded == openByDefault) FOLDED.add(key);
+                    else FOLDED.remove(key);
+                }
+                GuiSounds.fold(!folded);
             }
             return true;
         }
-        if (expanded && getHeight() > headerHeight + 1) {
-            for (NiaRow r : rows) {
+        if (folded) return true;
+        int ly = y + HEADER_H + itemsH;
+        if (my >= ly && extraH() > 0) {
+            if (!NiaRow.left(button)) return true;
+            int i = (int) ((my - ly) / LINK_H);
+            if (i < links.size()) {
+                GuiSounds.select();
+                links.get(i).action().run();
+            } else if (footer != null && my < ly + links.size() * LINK_H + FOOTER_H) {
+                GuiSounds.fold(true);
+                footerAction.run();
+            }
+            return true;
+        }
+        for (Feature f : items) {
+            NiaRow m = f.main;
+            if (my >= m.y && my < m.y + m.getHeight()) {
+                if (!f.kids.isEmpty() && NiaRow.left(button) && !(m.contains(mx, my) && m.overControl(mx, my))) {
+                    f.open = !f.open;
+                    if (f.open) OPEN.add(f.key);
+                    else OPEN.remove(f.key);
+                    GuiSounds.fold(f.open);
+                    return true;
+                }
+                m.mouseClicked(mx, my, button);
+                return true;
+            }
+            if (!f.open) continue;
+            for (NiaRow r : f.kids) {
                 if (r.visible && r.mouseClicked(mx, my, button)) return true;
             }
         }
-        return false;
+        return true;
     }
 
     boolean mouseDragged(double mx, double my) {
-        for (NiaRow r : rows) if (r.mouseDragged(mx, my)) return true;
+        for (Feature f : items) {
+            if (f.main.mouseDragged(mx, my)) return true;
+            for (NiaRow r : f.kids) if (r.mouseDragged(mx, my)) return true;
+        }
         return false;
     }
 
     boolean mouseReleased(double mx, double my) {
-        mouseDown = false;
         boolean any = false;
-        for (NiaRow r : rows) any |= r.mouseReleased(mx, my);
+        for (Feature f : items) {
+            any |= f.main.mouseReleased(mx, my);
+            for (NiaRow r : f.kids) any |= r.mouseReleased(mx, my);
+        }
         return any;
-    }
-
-    private int headerTextWidth() {
-        int right = master != null ? headerSwitchX() - HEADER_SWITCH_TEXT_GAP : x + width - HEADER_TEXT_X;
-        if (!search && !rows.isEmpty()) right -= 16;
-        return Math.max(1, right - (x + HEADER_TEXT_X));
-    }
-
-    private int headerSwitchX() {
-        return x + width - NiaRow.Toggle.SWITCH_WIDTH - HEADER_SWITCH_RIGHT_PADDING;
-    }
-
-    private int headerSwitchY() {
-        return y + Math.round(headerHeight / 2f) - NiaRow.Toggle.SWITCH_HEIGHT / 2;
     }
 }

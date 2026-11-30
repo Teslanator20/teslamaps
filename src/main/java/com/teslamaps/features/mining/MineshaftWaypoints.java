@@ -8,7 +8,6 @@ import com.teslamaps.registry.Feature;
 import com.teslamaps.render.ESPRenderer;
 import com.teslamaps.utils.KeyNames;
 import com.teslamaps.utils.PartyTracker;
-import com.teslamaps.utils.ScoreboardUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -64,7 +63,7 @@ public final class MineshaftWaypoints {
         }
         if (builtFor != mc.level) {
             entrance = ladder = null;
-            if (slow && inMineshaft()) {
+            if (slow && Mining.inMineshaft()) {
                 if (spawnLevel == mc.level && spawn != null) {
                     builtFor = mc.level;
                     Direction d = Direction.fromYRot(spawnYaw);
@@ -85,13 +84,6 @@ public final class MineshaftWaypoints {
         boolean down = mc.gui.screen() == null && cfg().mineshaftShareKey != -1 && KeyNames.isDown(cfg().mineshaftShareKey);
         if (down && !keyDown) shareNearest();
         keyDown = down;
-    }
-
-    private static boolean inMineshaft() {
-        for (String line : ScoreboardUtils.getScoreboardLines()) {
-            if (ScoreboardUtils.cleanLine(line).contains("Mineshaft")) return true;
-        }
-        return false;
     }
 
     private static void shareNearest() {

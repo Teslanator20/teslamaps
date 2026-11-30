@@ -29,7 +29,7 @@ public final class VisitorOffer {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Visitor Offer Prices", () -> c.visitorOfferInfo, v -> c.visitorOfferInfo = v)
-                            .desc("Accept Offer tooltip: price of every wanted item and reward, coins paid per copper and per garden xp, copper worth (Green Thumb I / 1500) and the profit or loss of the offer.")
+                            .desc("Offer tooltip with item prices, rewards and profit or loss")
                             .tags("visitor", "copper", "profit", "price");
                     b.toggle("  Coins Per Copper / Garden XP", () -> c.visitorOfferCopperRate, v -> c.visitorOfferCopperRate = v);
                     b.toggle("  Profit Summary", () -> c.visitorOfferProfit, v -> c.visitorOfferProfit = v);
@@ -39,7 +39,7 @@ public final class VisitorOffer {
             if (feature == null || !feature.active()) return;
             Visitors.Visitor v = Visitors.open();
             if (v == null || !v.read) return;
-            if (!StringUtil.stripTrim(stack.getHoverName().getString()).equals("Accept Offer")) return;
+            if (!Visitors.isAcceptOffer(stack)) return;
             enrich(v, lines);
         });
     }

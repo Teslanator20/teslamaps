@@ -68,10 +68,10 @@ public final class DamageIndicator {
                     TeslaMapsConfig c = cfg();
                     b.label("Damage Indicator");
                     b.toggle("Damage Indicator", () -> c.damageIndicator, v -> c.damageIndicator = v)
-                            .desc("Big coloured HP above slayer, dungeon, Diana, sea creature and other bosses, read from their nametag. Slayer bosses are skipped while Clean Slayer Nametag or Slayer Boss HUD is on.")
+                            .desc("Big colored boss HP above slayer, dungeon and event bosses")
                             .tags("boss", "hp", "health", "dps", "ttk");
                     b.toggle("  DPS and Time to Kill", () -> c.damageIndicatorDps, v -> c.damageIndicatorDps = v)
-                            .desc("Damage (or heal) per second over the last 3 s and the time left at that rate");
+                            .desc("Damage per second over 3s and the time left to kill");
                     b.toggle("  Hide Vanilla Nametag", () -> c.damageIndicatorHideTag, v -> c.damageIndicatorHideTag = v);
                     b.slider("  Text Size", 0.5f, 4.0f, () -> c.damageIndicatorScale, v -> c.damageIndicatorScale = v, 1);
                 });
@@ -188,7 +188,7 @@ public final class DamageIndicator {
         if (rate > 0) {
             sb.append(" §7| §e").append(NumberUtil.formatSuffixed(rate)).append("/s");
             double ttk = b.hp / rate;
-            if (ttk < 3600) sb.append(" §7| §b").append(ttk < 10 ? String.format("%.1fs", ttk) : (int) ttk + "s");
+            if (ttk < 3600) sb.append(" §7| §b").append(ttk < 10 ? String.format(java.util.Locale.ROOT, "%.1fs", ttk) : (int) ttk + "s");
         } else if (rate < 0) {
             sb.append(" §7| §a+").append(NumberUtil.formatSuffixed(-rate)).append("/s");
         }

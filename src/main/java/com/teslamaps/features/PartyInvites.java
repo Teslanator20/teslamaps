@@ -28,7 +28,7 @@ public final class PartyInvites {
                     TeslaMapsConfig c = cfg();
                     b.label("Invites");
                     b.toggle("Multi Party Invite Fix", () -> c.multiPartyInviteFix, v -> c.multiPartyInviteFix = v)
-                            .desc("/p name1 name2 name3 is sent as one /p invite per player, avoids Hypixel's ghost party bug");
+                            .desc("/p a b c is sent as one invite per player");
                 });
         ClientSendMessageEvents.ALLOW_COMMAND.register(PartyInvites::allowCommand);
     }

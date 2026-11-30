@@ -59,12 +59,12 @@ public final class HoppityUnclaimedEggs {
                 .config("Events", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Hoppity Unclaimed Eggs", () -> c.hoppityUnclaimedEggs, v -> c.hoppityUnclaimedEggs = v)
-                            .desc("During Hoppity's Hunt: all six meal eggs with the time until they spawn or 'Ready', plus the egg spots found on this island (/tmap gui).");
+                            .desc("Hunt: spawn timers of all six meal eggs (/tmap gui)");
                     b.toggle("  Warn When All Six Are Ready", () -> c.hoppityUnclaimedWarn, v -> c.hoppityUnclaimedWarn = v);
                     b.dropdown("  Warp Destination", WARPS, () -> c.hoppityUnclaimedWarp, v -> c.hoppityUnclaimedWarp = v)
-                            .desc("Target of the clickable /warp in the warning.");
+                            .desc("Target of the clickable /warp in the warning");
                     b.toggle("  Show While Busy", () -> c.hoppityUnclaimedWhileBusy, v -> c.hoppityUnclaimedWhileBusy = v)
-                            .desc("Also in Dungeons, Kuudra, the Rift and outside SkyBlock.");
+                            .desc("Also in Dungeons, Kuudra, the Rift and outside SkyBlock");
                 });
     }
 

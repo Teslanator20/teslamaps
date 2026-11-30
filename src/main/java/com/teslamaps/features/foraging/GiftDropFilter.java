@@ -20,7 +20,7 @@ final class GiftDropFilter {
     enum Cat { UNCOMMON, BOOKS, BOOSTERS, SHARDS, RUNES, MISC, MOBS }
 
     private static final String URL =
-            "https://raw.githubusercontent.com/hannibal002/SkyHanni-REPO/main/constants/foraging/TreeGiftBonusDrops.json";
+            "https://raw.githubusercontent.com/SkyHanniStudios/SkyHanni-REPO/main/constants/foraging/TreeGiftBonusDrops.json";
     private static final Map<Cat, Set<String>> ids = new EnumMap<>(Cat.class);
     private static volatile boolean fetched;
 

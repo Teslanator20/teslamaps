@@ -35,11 +35,10 @@ public final class ExpShareSlots {
                 .config("Skills", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mark Disabled Exp Share Slots", () -> c.expShareDisabledSlots, v -> c.expShareDisabledSlots = v)
-                            .desc("Exp Sharing menu: slots 2 and 3 only work while Diana's \"Sharing is Caring\" perk is active. "
-                                    + "Without it they get a red tint and a tooltip line")
+                            .desc("Red tint on Exp Share slots 2 and 3 without the perk")
                             .tags("exp share", "sharing is caring", "diana", "pet");
                     b.toggle("Highlight Exp-Shared Pets", () -> c.expSharePetHighlight, v -> c.expSharePetHighlight = v)
-                            .desc("Pets menu: the pets in your Exp Share slots get a coloured background. Open the Exp Sharing menu once to read them")
+                            .desc("Colors the pets in your Exp Share slots")
                             .tags("exp share", "pet", "highlight");
                     b.color("  Color", () -> c.expSharePetColor, v -> c.expSharePetColor = v);
                 });

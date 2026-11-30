@@ -28,7 +28,7 @@ public final class AuctionSortWarning {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Auction Sort Warning", () -> c.auctionSortWarning, v -> c.auctionSortWarning = v)
-                            .desc("Warning above the auction browser while it is not sorted by Lowest Price.")
+                            .desc("Warns while the browser is not sorted by Lowest Price")
                             .tags("auction", "sort", "lowest price");
                 });
     }

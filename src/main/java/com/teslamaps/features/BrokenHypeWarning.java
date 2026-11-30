@@ -34,8 +34,7 @@ public final class BrokenHypeWarning {
                     TeslaMapsConfig c = b.config();
                     b.label("Wither Blades");
                     b.toggle("Broken Hype Warning", () -> c.brokenHypeWarning, v -> c.brokenHypeWarning = v)
-                            .desc("Title when your wither blade's kill counter goes up but its Champion XP does not (the kills are not counted). "
-                                    + "Needs Book of Stats and Champion on the blade. Not on your private island.")
+                            .desc("Title when blade kills rise but Champion XP does not")
                             .tags("hype", "hyperion", "champion", "book of stats", "broken");
                     b.toggle("  Anvil Sound", () -> c.brokenHypeSound, v -> c.brokenHypeSound = v);
                 });

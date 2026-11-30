@@ -48,11 +48,11 @@ public final class RiftTimer {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Rift Timer", () -> c.riftTimer, v -> c.riftTimer = v)
-                            .desc("Rift time from the action bar as a HUD, yellow under 5 min, red under 1 min, every gain/loss shows for 4s (/tmap gui).");
+                            .desc("Rift time HUD, yellow under 5 min, red under 1 min");
                     b.toggle("  Show Max Time", () -> c.riftTimerMax, v -> c.riftTimerMax = v);
                     b.toggle("  Show Percentage", () -> c.riftTimerPercent, v -> c.riftTimerPercent = v);
                     b.toggle("  Readable Nametag Time", () -> c.riftTimerNametag, v -> c.riftTimerNametag = v)
-                            .desc("Other players' \"3150 ф\" below their name becomes \"52m 30s ф\".");
+                            .desc("Other players' \"3150 ф\" below their name becomes \"52m 30s ф\"");
                 });
     }
 

@@ -47,7 +47,7 @@ public final class StereoHarmony {
             {"Pray For Me", "VINYL_PRAY_FOR_ME", "Praying Mantis", "Wild Rose"},
     };
     private static final Pattern PEST_LORE = Pattern.compile("^When playing, (.+?) Pests.*");
-    private static final Pattern CONTEST_CROP = Pattern.compile("^ [○☘] (.+) \\S+$");
+    private static final Pattern CONTEST_CROP = Pattern.compile("^ [○☘\\uE051] (.+) \\S+$");
     private static final String NOW_PLAYING = "Now Playing: ";
     private static final int LINE = 10;
     private static final int GREEN = 0x8055FF55, YELLOW = 0x80FFFF55;
@@ -83,13 +83,13 @@ public final class StereoHarmony {
                     TeslaMapsConfig c = b.config();
                     b.label("Stereo Harmony");
                     b.toggle("Stereo Harmony Display", () -> c.stereoHarmonyHud, v -> c.stereoHarmonyHud = v)
-                            .desc("Playing vinyl, the pest it attracts and that pest's crop. Read from the Stereo menu or your vacuum (/tmap gui)")
+                            .desc("Current vinyl, its pest and that pest's crop")
                             .tags("stereo", "vinyl", "pest", "vacuum");
                     b.toggle("  Hide When Nothing Plays", () -> c.stereoHideWhenNone, v -> c.stereoHideWhenNone = v);
                     b.toggle("  Crop Icons In The Stereo Menu", () -> c.stereoMenuIcons, v -> c.stereoMenuIcons = v)
                             .desc("Vinyls show the crop of their pest instead of the disc");
                     b.toggle("  Highlight Vinyl For Jacob's Crop", () -> c.stereoContestHighlight, v -> c.stereoContestHighlight = v)
-                            .desc("During a Jacob's Contest the matching vinyl is green, yellow when it already plays");
+                            .desc("Jacob's contest: matching vinyl green, yellow if playing");
                 });
     }
 

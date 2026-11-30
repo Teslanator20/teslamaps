@@ -53,14 +53,14 @@ public final class SupercraftHelper {
         waste.config("Inventory", b -> {
             b.label("Supercraft");
             b.toggle("Block Wasteful Supercrafts", () -> cfg().supercraftWasteBlock, v -> cfg().supercraftWasteBlock = v)
-                    .desc("Blocks the Supercraft click when instant-selling the materials and instant-buying the result is much cheaper. Hold Ctrl to bypass.")
+                    .desc("Blocks Supercrafts that lose coins, Ctrl bypasses")
                     .tags("supercraft", "waste", "craft loss");
             b.slider("  Loss Limit (M, Cookie)", 1f, 100f, () -> cfg().supercraftWasteThreshold, v -> cfg().supercraftWasteThreshold = v, 0);
             b.slider("  Loss Limit Max Craft (M, Cookie)", 1f, 100f, () -> cfg().supercraftWasteBulkThreshold, v -> cfg().supercraftWasteBulkThreshold = v, 0);
             b.slider("  Loss Limit (M, No Cookie)", 1f, 100f, () -> cfg().supercraftWasteThresholdNoCookie, v -> cfg().supercraftWasteThresholdNoCookie = v, 0);
             b.slider("  Loss Limit Max Craft (M, No Cookie)", 1f, 100f, () -> cfg().supercraftWasteBulkThresholdNoCookie, v -> cfg().supercraftWasteBulkThresholdNoCookie = v, 0);
             b.toggle("Supercraft Amount Presets", () -> cfg().supercraftPresets, v -> cfg().supercraftPresets = v)
-                    .desc("Clickable amounts on the \"Enter amount of crafts\" sign. /tmap supercraftpreset <n> adds or removes one.")
+                    .desc("Clickable amounts on the craft sign, /tmap supercraftpreset")
                     .tags("supercraft", "preset", "sign");
         });
 
@@ -78,7 +78,7 @@ public final class SupercraftHelper {
                 int x = width / 2 - rowW / 2 + col * (bw + gap);
                 int y = 8 + row * (bh + gap);
                 int amount = list.get(i);
-                Screens.getWidgets(screen).add(new TeslaButton(x, y, bw, bh, "§e" + String.format("%,d", amount),
+                Screens.getWidgets(screen).add(new TeslaButton(x, y, bw, bh, "§e" + String.format(java.util.Locale.ROOT, "%,d", amount),
                         () -> setSign(sign, String.valueOf(amount))));
             }
         });
@@ -104,10 +104,10 @@ public final class SupercraftHelper {
 
     private static void togglePreset(int n) {
         List<Integer> list = cfg().supercraftPresetAmounts;
-        if (list.remove(Integer.valueOf(n))) msg("§cRemoved §e" + String.format("%,d", n) + " §cfrom the supercraft presets.");
+        if (list.remove(Integer.valueOf(n))) msg("§cRemoved §e" + String.format(java.util.Locale.ROOT, "%,d", n) + " §cfrom the supercraft presets.");
         else {
             list.add(n);
-            msg("§aAdded §e" + String.format("%,d", n) + " §ato the supercraft presets.");
+            msg("§aAdded §e" + String.format(java.util.Locale.ROOT, "%,d", n) + " §ato the supercraft presets.");
         }
         list.sort(Integer::compare);
         TeslaMapsConfig.save();
@@ -118,7 +118,7 @@ public final class SupercraftHelper {
         List<Integer> list = cfg().supercraftPresetAmounts;
         StringBuilder sb = new StringBuilder("§7Supercraft presets: ");
         if (list.isEmpty()) sb.append("§cnone");
-        for (int i = 0; i < list.size(); i++) sb.append(i == 0 ? "§e" : "§7, §e").append(String.format("%,d", list.get(i)));
+        for (int i = 0; i < list.size(); i++) sb.append(i == 0 ? "§e" : "§7, §e").append(String.format(java.util.Locale.ROOT, "%,d", list.get(i)));
         msg(sb.toString());
     }
 

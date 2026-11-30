@@ -78,7 +78,7 @@ public class DragonCheck {
                     || sprayedEntity.distanceTo(entity) > 8) continue;
 
             if (TeslaMapsConfig.get().witherDragonSendSpray) {
-                long ticks = WitherDragons.currentTick - dragon.spawnedTime;
+                long ticks = com.teslamaps.utils.ServerTickTimer.now() - dragon.spawnedTime;
                 WitherDragons.msg("§" + dragon.colorCode + dragon.dispName + " §fdragon was sprayed in §c"
                         + ticks + " §ftick" + (ticks > 1 ? "s" : "") + ".");
             }

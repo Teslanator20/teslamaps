@@ -36,8 +36,6 @@ public class LividSolver {
             "^\\[BOSS] Livid: Welcome, you've arrived right on time\\. I am Livid, the Master of Shadows\\.$"
     );
 
-    private static int invulnTime = 0;
-
     private static Livid currentLivid = Livid.HOCKEY; // Default
     private static Entity correctLividEntity = null;
 
@@ -102,10 +100,8 @@ public class LividSolver {
         if (!TeslaMapsConfig.get().lividFinder) return;
         if (!isFloor5()) return;
 
-        if (LIVID_START_PATTERN.matcher(message).matches()) {
-            invulnTime = 390; // 19.5 seconds
+        if (LIVID_START_PATTERN.matcher(com.teslamaps.utils.StringUtil.stripTrim(message)).matches()) {
             hasAnnounced = false;
-            TeslaMaps.debug("[LividSolver] Livid fight started! Invuln timer: {}t", invulnTime);
         }
     }
 
@@ -123,10 +119,6 @@ public class LividSolver {
         if (!isFloor5()) {
             reset();
             return;
-        }
-
-        if (invulnTime > 0) {
-            invulnTime--;
         }
 
         if (blindSeenAt == 0 && mc.player.hasEffect(MobEffects.BLINDNESS)) blindSeenAt = System.currentTimeMillis();
@@ -341,7 +333,6 @@ public class LividSolver {
     }
 
     public static void reset() {
-        invulnTime = 0;
         currentLivid = Livid.HOCKEY;
         correctLividEntity = null;
         wrongLivids.clear();
@@ -381,10 +372,6 @@ public class LividSolver {
         return DungeonManager.getCurrentState() == DungeonState.BOSS_FIGHT;
     }
 
-    public static int getInvulnTime() {
-        return invulnTime;
-    }
-
     public static Entity getCorrectLivid() {
         return correctLividEntity;
     }
@@ -410,35 +397,6 @@ public class LividSolver {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
         return mc.player.hasEffect(MobEffects.BLINDNESS);
-    }
-
-    public static void renderHUD(net.minecraft.client.gui.GuiGraphicsExtractor context, net.minecraft.client.DeltaTracker tickCounter) {
-        if (!TeslaMapsConfig.get().lividFinder) return;
-        if (TeslaMapsConfig.get().lividTimerHud && TeslaMapsConfig.get().section("Timers")) return;
-        if (!isFloor5()) return;
-        if (invulnTime <= 0) return;
-
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) return;
-
-        ChatFormatting color;
-        if (invulnTime > 260) {
-            color = ChatFormatting.GREEN;
-        } else if (invulnTime > 130) {
-            color = ChatFormatting.YELLOW;
-        } else {
-            color = ChatFormatting.RED;
-        }
-
-        String text = "Livid: " + invulnTime + "t";
-        Component displayText = Component.literal(text).withStyle(color);
-
-        int screenWidth = mc.getWindow().getGuiScaledWidth();
-        int textWidth = mc.font.width(text);
-        int x = (screenWidth - textWidth) / 2;
-        int y = 10;
-
-        context.text(mc.font, displayText, x, y, 0xFFFFFFFF, true);
     }
 
     public static void renderWorld(PoseStack matrices, MultiBufferSource provider,

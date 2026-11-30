@@ -36,7 +36,6 @@ public final class PetMenus {
     private static final Pattern LEVEL = Pattern.compile("⭐? ?\\[Lvl (\\d+)].*");
     private static final Pattern EQUIP = Pattern.compile("Equip: ⭐? ?\\[Lvl (\\d+)].*");
     private static final Pattern CHOOSE = Pattern.compile("^(\\(\\d+/\\d+\\) )?Choose Pet$");
-    private static final String[] RARITIES = {"COMMON", "UNCOMMON", "RARE", "EPIC", "LEGENDARY", "MYTHIC"};
 
     /** Per-stack info, "" = nothing to draw. */
     private record Info(String level, String pct, String id) {}
@@ -261,9 +260,7 @@ public final class PetMenus {
     }
 
     private static String shortFormat(double v) {
-        if (v >= 1_000_000) return String.format(Locale.ROOT, "%.1fM", v / 1_000_000);
-        if (v >= 1_000) return String.format(Locale.ROOT, "%.1fk", v / 1_000);
-        return String.valueOf((long) v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     // ---------------------------------------------------------------- Kat + inventory panel (PET-002)
@@ -340,32 +337,18 @@ public final class PetMenus {
         if (rarity == null) return null;
         rarity = rarity.toUpperCase(Locale.ROOT);
         double exp = pi.has("exp") ? pi.get("exp").getAsDouble() : 0;
-        int idx = -1;
-        for (int i = 0; i < RARITIES.length; i++) if (RARITIES[i].equals(rarity)) idx = i;
-        if (idx < 0 || idx + 1 >= RARITIES.length) return new String[]{"§eKat Upgrade", "§7No higher rarity"};
-        String next = RARITIES[idx + 1];
+        String next = PetRarity.next(rarity);
+        if (next == null) return new String[]{"§eKat Upgrade", "§7No higher rarity"};
         int now = PetConstants.xpToLevel(type, rarity, exp);
         int after = PetConstants.xpToLevel(type, next, exp);
         return new String[]{
                 "§eKat Upgrade",
-                "§7Now: [Lvl " + now + "] " + code(rarity) + cap(rarity),
-                "§7After: [Lvl " + after + "] " + code(next) + cap(next),
+                "§7Now: [Lvl " + now + "] " + PetRarity.code(rarity) + cap(rarity),
+                "§7After: [Lvl " + after + "] " + PetRarity.code(next) + cap(next),
         };
     }
 
     private static String cap(String r) {
         return r.charAt(0) + r.substring(1).toLowerCase(Locale.ROOT);
-    }
-
-    private static String code(String rarity) {
-        return switch (rarity) {
-            case "COMMON" -> "§f";
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            default -> "§7";
-        };
     }
 }

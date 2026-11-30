@@ -28,7 +28,7 @@ public final class SafariCenterNames {
                 .config("Critter Safari", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Biome Names In Center", () -> c.safariCenterNames, v -> c.safariCenterNames = v)
-                            .desc("Big Forest / Haunted / Icy / Cavern labels at the hub exits while you are in no biome")
+                            .desc("Big biome labels at the hub exits")
                             .tags("biome", "label", "center", "hub");
                 });
     }

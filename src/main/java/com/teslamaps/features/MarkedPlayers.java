@@ -49,7 +49,7 @@ public final class MarkedPlayers {
                     TeslaMapsConfig c = cfg();
                     b.label("Marked Players");
                     b.toggle("Marked Players", () -> c.markedPlayers, v -> c.markedPlayers = v)
-                            .desc("/tmap mark <name> toggles a player. Marked players are highlighted in the world and in chat");
+                            .desc("Highlights marked players. /tmap mark <name>");
                     b.toggle("  Highlight In World", () -> c.markedPlayersWorld, v -> c.markedPlayersWorld = v).gatedBy("Party");
                     b.espStyle("  Marked Player", () -> c.markedPlayersStyle);
                     b.toggle("  Color Name In Chat", () -> c.markedPlayersChat, v -> c.markedPlayersChat = v).gatedBy("Party");

@@ -15,7 +15,7 @@ public final class SmoothChat {
                     TeslaMapsConfig c = cfg();
                     b.label("Message Indicator");
                     b.toggle("Hide Message Indicator", () -> c.chatHideMessageIndicator, v -> c.chatHideMessageIndicator = v)
-                            .desc("Hides the coloured bar left of chat lines (system / modified / not secure).");
+                            .desc("Hides the colored bar left of chat lines");
                 });
     }
 

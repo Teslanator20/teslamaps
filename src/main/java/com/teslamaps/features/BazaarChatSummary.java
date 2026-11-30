@@ -51,7 +51,7 @@ public final class BazaarChatSummary {
                 .config("Chat", b -> {
                     b.label("Bazaar");
                     b.toggle("Bazaar Chat Summary", () -> cfg().bazaarChatSummary, v -> cfg().bazaarChatSummary = v)
-                            .desc("Sold/Bought/Claimed lines within 5s become one \"Bz - 3,100 items · 3 sales · +2M\" line, hover lists each item")
+                            .desc("Merges bazaar sold/bought lines into one summary line")
                             .tags("bazaar", "compact", "sell inventory");
                     b.info("\"Submitting sell offer...\" is hidden by the Chat Filter's Bazaar rule");
                 });

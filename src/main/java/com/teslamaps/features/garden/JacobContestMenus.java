@@ -79,7 +79,7 @@ public final class JacobContestMenus {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Contest Menu Helpers", () -> c.jacobContestMenus, v -> c.jacobContestMenus = v)
-                            .desc("Extras for Jacob's \"Your Contests\" menu: medal per contest, reward status, real time in the tooltip and a website link.")
+                            .desc("Medal, reward status and real time in Your Contests")
                             .tags("jacob", "contest", "medal", "reward", "elite", "eliteskyblock");
                     b.toggle("  Medal Icon (✦, ▲ for Finnegan)", () -> c.jacobMedalIcon, v -> c.jacobMedalIcon = v);
                     b.toggle("  Medal Slot Background", () -> c.jacobMedalBackground, v -> c.jacobMedalBackground = v);
@@ -87,7 +87,7 @@ public final class JacobContestMenus {
                             .desc("Claimed rewards green, unclaimed yellow");
                     b.toggle("  Real Time In Tooltip", () -> c.jacobRealTime, v -> c.jacobRealTime = v);
                     b.keybind("  Website Link Key", () -> c.jacobEliteKey, v -> c.jacobEliteKey = v)
-                            .desc("Hold it and click a contest (or the Jacob / calendar menu items) to open it on eliteskyblock.com instead");
+                            .desc("Hold and click a contest to open it on eliteskyblock.com");
                 });
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (inMenu && cfg().jacobContestMenus && cfg().jacobRealTime && feature.active()) onTooltip(stack, lines);

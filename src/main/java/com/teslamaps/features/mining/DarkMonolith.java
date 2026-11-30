@@ -66,7 +66,7 @@ public final class DarkMonolith {
                     TeslaMapsConfig c = cfg();
                     b.label("Dark Monolith");
                     b.toggle("Dark Monolith Finder", () -> c.darkMonolith, v -> c.darkMonolith = v)
-                            .desc("Finds the Dark Monolith dragon egg within 40 blocks in the Dwarven Mines once a side of it is visible.")
+                            .desc("Finds the dragon egg within 40 blocks, Dwarven Mines")
                             .tags("dragon egg", "monolith", "dwarven");
                     b.toggle("  Highlight Box", () -> c.darkMonolithBox, v -> c.darkMonolithBox = v);
                     b.toggle("  Beacon Beam", () -> c.darkMonolithBeacon, v -> c.darkMonolithBeacon = v);

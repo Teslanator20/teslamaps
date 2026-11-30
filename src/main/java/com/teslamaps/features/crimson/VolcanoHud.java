@@ -41,10 +41,10 @@ public final class VolcanoHud {
                     TeslaMapsConfig c = b.config();
                     b.label("Volcano");
                     b.toggle("Volcano Explosivity HUD", () -> c.volcanoHud, v -> c.volcanoHud = v)
-                            .desc("Shows the Volcano status from the tab list (needs the Volcano tab widget). Move it in /tmap gui")
+                            .desc("Volcano status from the tab list (needs its tab widget)")
                             .tags("volcano", "matcho", "lava", "crimson");
                     b.toggle("  Matcho Alert", () -> c.matchoAlert, v -> c.matchoAlert = v)
-                            .desc("Title + sound once per lobby as soon as the volcano is no longer INACTIVE (Matcho can spawn). Works without the HUD");
+                            .desc("Title and sound once the volcano leaves INACTIVE");
                 });
     }
 

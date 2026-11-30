@@ -53,6 +53,14 @@ public class CroesusProfit {
         double profit() { return value - (noEssence ? essence : 0) - cost; }
     }
 
+    private static String spiritId(Component c) {
+        for (Component part : c.toFlatList()) {
+            var col = part.getStyle().getColor();
+            if (col != null && col.equals(net.minecraft.network.chat.TextColor.GOLD)) return "SPIRIT;4";
+        }
+        return "SPIRIT;3";
+    }
+
     private static boolean isStruck(Component c) {
         if (c == null) return false;
         if (c.getString().contains("§m")) return true;            // literal §m strikethrough code
@@ -63,17 +71,24 @@ public class CroesusProfit {
 
     public static boolean shouldRender() {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        if (!c.croesusProfitOverlay) return false;
+        if (!c.croesusProfitOverlay && !c.kuudraChestValue) return false;
         Minecraft mc = Minecraft.getInstance();
         if (!(mc.gui.screen() instanceof AbstractContainerScreen<?> cs)) return false;
         String t = strip(cs.getTitle().getString());
+        if (isKuudraChest(t)) return c.kuudraChestValue && c.section("Kuudra");
+        if (!c.croesusProfitOverlay) return false;
         return isCroesusMenu(t) || isRunView(t) || isChestGui(t);
+    }
+
+    static boolean isKuudraChest(String t) {
+        String n = t.replace(" Chest", "").trim();
+        return n.equals("Paid") || n.equals("Free");
     }
 
     private static boolean isCroesusMenu(String t) {
         return t.contains("Croesus") || (t.contains("Vesuvius") && TeslaMapsConfig.get().croesusVesuvius);
     }
-    static boolean isRunView(String t) { return t.contains("Catacombs - Flo") || t.startsWith("Kuudra - "); }
+    static boolean isRunView(String t) { return t.contains("Catacombs - ") || t.startsWith("Kuudra - "); }
     static boolean isChestGui(String t) { return CHEST_NAMES.contains(t.replace(" Chest", "").trim()); }
 
     public static void render(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
@@ -241,14 +256,18 @@ public class CroesusProfit {
             if (!hasContents) continue;
 
             Parsed r = parseLore(lore);
+            boolean kuudra = isKuudraChest(title);
             List<String> lines = new ArrayList<>();
-            lines.add("§6§l" + title.replace(" Chest", "") + " Chest");
-            if (!TeslaMapsConfig.get().croesusCompact) {
+            lines.add("§6§l" + title.replace(" Chest", "").trim() + " Chest");
+            if (kuudra || !TeslaMapsConfig.get().croesusCompact) {
                 lines.addAll(r.breakdown);
-                lines.add("§7Cost: §c-" + fmt(r.cost));
+                lines.add("§7Total: §6" + fmt(r.value - (r.noEssence ? r.essence : 0)));
+                if (r.cost > 0 || !kuudra) {
+                    String label = r.keyIndex < 0 ? "Cost" : r.kismet ? "Key + Kismet" : "Key";
+                    lines.add("§7" + label + ": §c-" + fmt(r.cost));
+                }
             }
-            String col = r.profit() >= 0 ? "§a+" : "§c";
-            lines.add("§fProfit: " + col + fmt(r.profit()) + (r.incomplete ? " §8(incomplete)" : ""));
+            lines.add("§fProfit: " + com.teslamaps.utils.ItemPrice.signed(r.profit()) + (r.incomplete ? " §8(incomplete)" : ""));
             if (noKey(r)) lines.add("§c§lNO KUUDRA KEY");
             if (derpyWarn(List.of(r))) lines.add("§cDerpy is mayor: essence counts may be off");
             if (TeslaMapsConfig.get().croesusRerollProtect && r.profit() >= rerollMin() && hasRerollButton(cs))
@@ -344,7 +363,10 @@ public class CroesusProfit {
                 continue;
             }
 
-            String id = PriceManager.idForName(itemName);
+            String id = itemName.equals("Hellstorm Wand") ? "HELLSTORM_STAFF" : itemName.equals("Aurora Staff") ? "RUNIC_STAFF"
+                    : itemName.equals("[Lvl 1] Spirit") ? spiritId(cmp)
+                    : PriceManager.idForName(itemName);
+            if (id == null && itemName.startsWith("Shiny ")) id = PriceManager.idForName(itemName.substring(6));
             if (id != null && WORTHLESS.contains(id)) {
                 r.breakdown.add(" §7" + l + ": §80");
                 continue;
@@ -456,6 +478,12 @@ public class CroesusProfit {
     }
 
     private static String bookBase(String name) {
+        switch (name) {
+            case "Vivacious Vitality": return "FEROCIOUS_MANA";
+            case "Hardened Vitality": return "HARDENED_MANA";
+            case "Strong Vitality": return "STRONG_MANA";
+            case "Vampiric Vitality": return "MANA_VAMPIRE";
+        }
         return NON_ALNUM.matcher(name.toUpperCase().replace("'", "")).replaceAll("").trim().replace(" ", "_");
     }
 
@@ -484,7 +512,7 @@ public class CroesusProfit {
         panelX = com.teslamaps.features.ContainerPanelMover.x(com.teslamaps.features.ContainerPanelMover.CROESUS, panelX - pad, ow) + pad;
         panelY = com.teslamaps.features.ContainerPanelMover.y(com.teslamaps.features.ContainerPanelMover.CROESUS, panelY - pad, oh) + pad;
         com.teslamaps.features.ContainerPanelMover.record(com.teslamaps.features.ContainerPanelMover.CROESUS, panelX - pad, panelY - pad, ow, oh);
-        ctx.fill(panelX - pad, panelY - pad, panelX + w + pad, panelY + lines.size() * 10 + pad, 0xCC101012);
+        com.teslamaps.render.gui.HudStyle.panel(ctx, panelX - pad, panelY - pad, ow, oh);
         int y = panelY;
         for (String l : lines) { ctx.text(mc.font, l, panelX, y, 0xFFFFFFFF); y += 10; }
     }
@@ -516,10 +544,7 @@ public class CroesusProfit {
     }
 
     static String fmt(double v) {
-        double a = Math.abs(v);
-        if (a >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (a >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.format("%.0f", v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static String strip(String s) {

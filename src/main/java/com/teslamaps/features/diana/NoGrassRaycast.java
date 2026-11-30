@@ -27,7 +27,7 @@ public final class NoGrassRaycast {
                 .config("Events", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Click Through Grass (Hub)", () -> c.noGrassRaycast, v -> c.noGrassRaycast = v).cheat()
-                            .desc("In the Hub your crosshair ignores grass, flowers and other plants, so clicks land on the block behind them (Diana burrows in tall grass). Crops stay clickable")
+                            .desc("Crosshair ignores grass and plants in the Hub")
                             .tags("diana", "grass", "raycast", "burrow", "flowers");
                 });
     }

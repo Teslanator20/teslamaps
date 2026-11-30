@@ -33,6 +33,7 @@ public class EntityRenderDispatcherMixin {
                 && entity instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon
                 && dragon.getHealth() <= 0;
         if (noLightning || noFalling || noXpOrb || annoying || dyingDragon
+                || com.teslamaps.features.M4MapMode.hyperHides(entity)
                 || com.teslamaps.features.DeadMobHider.shouldHide(entity)
                 || com.teslamaps.features.NonStarredNametags.shouldHide(entity)
                 || com.teslamaps.features.HideCheapCoins.shouldHide(entity)

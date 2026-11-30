@@ -11,8 +11,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 
-import java.util.List;
-
 /** Pest cooldown, live pest count and infested plots, in one panel. */
 public class PestOverlay {
 
@@ -21,7 +19,7 @@ public class PestOverlay {
     private static final int LINE = 11;
     private static int rows() {
         int rows = 3;   // Spawn, Blocks/s, Philip
-        if (TeslaMapsConfig.get().pestOverlayAlivePlots) rows += plotsText == null ? 1 : 2;
+        if (TeslaMapsConfig.get().pestOverlayAlivePlots) rows += 1 + (bugged ? 1 : PestFinder.rows().size());
         if (PestData.spray() != null || PlotSprays.notSprayedHere()) rows++;
         rows += PlotSprays.rows().size();
         if (showPestChance()) rows++;
@@ -39,32 +37,35 @@ public class PestOverlay {
 
     private static String aliveText = "0";
     private static int aliveColor = 0xFFAAAAAA;
-    private static String plotsText = null;
+    private static boolean bugged = false;
 
     private static void aliveTick() {
         if (!TeslaMapsConfig.get().pestOverlayAlivePlots) return;
         if (!PestData.hasPestSection()) {
             aliveText = "/widget > Pests";
             aliveColor = AppleColors.ACCENT_RED;
-            plotsText = null;
+            bugged = false;
             return;
         }
         int alive = PestData.alive();
-        aliveText = Integer.toString(alive);
+        aliveText = alive + "/8";
         aliveColor = alive <= 0 ? 0xFFAAAAAA : alive <= 4 ? 0xFFFFFF55 : alive <= 7 ? 0xFFFF5555 : 0xFFAA0000;
-        List<String> plots = PestData.infestedPlots();
-        if (plots.isEmpty()) {
-            plotsText = null;
-            return;
-        }
-        String text = String.join(", ", plots);
+        bugged = alive > 0 && PestData.infestedPlots().isEmpty();
+    }
+
+    private static String fit(String text, int max) {
         var font = Minecraft.getInstance().font;
-        int max = PANEL_WIDTH - PADDING * 2 - font.width("Plots") - 6;
-        if (font.width(text) > max) {
-            while (text.length() > 1 && font.width(text + "…") > max) text = text.substring(0, text.length() - 1);
-            text = text + "…";
-        }
-        plotsText = text;
+        if (font.width(text) <= max) return text;
+        while (text.length() > 1 && font.width(text + "…") > max) text = text.substring(0, text.length() - 1);
+        return text + "…";
+    }
+
+    /** Click on a plot row (inventory open) teleports there. */
+    public static void onClick(double mouseX, double mouseY, int button) {
+        TeslaMapsConfig c = TeslaMapsConfig.get();
+        if (!c.pestOverlayAlivePlots || bugged) return;
+        int row = (int) Math.floor(((mouseY - c.pestOverlayY) / c.pestOverlayScale - PADDING) / LINE) - 2;
+        PestFinder.teleport(row);
     }
 
     private static boolean philipWasActive = false;
@@ -310,15 +311,22 @@ public class PestOverlay {
         if (TeslaMapsConfig.get().pestOverlayAlivePlots) {
             row += LINE;
             drawRow(context, mc, "Alive", aliveText, aliveColor, row);
-            if (plotsText != null) {
+            if (bugged) {
                 row += LINE;
-                drawRow(context, mc, "Plots", plotsText, AppleColors.ACCENT_RED, row);
+                drawRow(context, mc, "Plots", "? (open /desk)", AppleColors.ACCENT_RED, row);
+            } else {
+                for (String[] p : PestFinder.rows()) {
+                    row += LINE;
+                    String value = p[1] + ("1".equals(p[1]) ? " pest" : " pests");
+                    String label = fit("Plot " + p[0], PANEL_WIDTH - PADDING * 2 - mc.font.width(value) - 6);
+                    drawRow(context, mc, label, value, AppleColors.ACCENT_RED, row);
+                }
             }
         }
 
         row += LINE;
         double bps = FarmSpeed.blocksPerSecond();
-        drawRow(context, mc, "Blocks/s", String.format("%.1f", bps),
+        drawRow(context, mc, "Blocks/s", String.format(java.util.Locale.ROOT, "%.1f", bps),
                 bps > 0 ? AppleColors.TEXT_PRIMARY : com.teslamaps.render.gui.HudStyle.dim(), row);
 
         row += LINE;

@@ -45,11 +45,11 @@ public class SadanFeatures {
                 .config("Hide", b -> {
                     b.label("Boss Fights");
                     b.toggle("Hide Sadan Terracotta Particles", () -> cfg().sadanTerracottaHide, v -> cfg().sadanTerracottaHide = v)
-                            .desc("F6/M6: hides all particles between Sadan's first line and \"ENOUGH!\".");
+                            .desc("F6/M6: no particles during the terracotta phase");
                     b.toggle("  Also Mute Hurt/Eat Sounds", () -> cfg().sadanTerracottaSounds, v -> cfg().sadanTerracottaSounds = v);
                     b.toggle("  Also Hide Damage Splashes", () -> cfg().sadanTerracottaSplashes, v -> cfg().sadanTerracottaSplashes = v);
                     b.toggle("Hide Wither King (M7 P5)", () -> cfg().hideWitherKing, v -> cfg().hideWitherKing = v)
-                            .desc("Drops the Wither King model and its witch particles in the dragon phase.");
+                            .desc("Hides the Wither King model and particles in P5");
                 });
     }
 

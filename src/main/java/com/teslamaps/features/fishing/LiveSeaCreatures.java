@@ -75,8 +75,7 @@ public final class LiveSeaCreatures {
                     TeslaMapsConfig c = b.config();
                     b.label("Alive Sea Creatures");
                     b.toggle("Alive Sea Creature Counter", () -> c.liveSeaCreatures, v -> c.liveSeaCreatures = v)
-                            .desc("Your own living sea creatures (n/cap) and the time until the oldest despawns. "
-                                    + "Pairs your catch message with the nametag that spawns. Position in /tmap gui")
+                            .desc("Your living sea creatures (n/cap) and oldest despawn time")
                             .tags("sea creature", "cap", "despawn", "barn", "alive", "timer");
                     b.slider("  Cap", 1, 60, () -> (float) c.liveSeaCreaturesCap, v -> c.liveSeaCreaturesCap = Math.round(v), 0);
                     b.slider("  Despawn Timer (s)", 30, 600, () -> (float) c.liveSeaCreaturesTimer, v -> c.liveSeaCreaturesTimer = Math.round(v), 0);
@@ -86,7 +85,7 @@ public final class LiveSeaCreatures {
                             () -> c.liveSeaCreaturesRarity, v -> c.liveSeaCreaturesRarity = v);
                     b.toggle("  Hub: Only In The Barn", () -> c.liveSeaCreaturesBarnOnly, v -> c.liveSeaCreaturesBarnOnly = v);
                     b.toggle("Sea Creature Kill Time", () -> c.seaCreatureKillTime, v -> c.seaCreatureKillTime = v)
-                            .desc("Chat line \"<name> took 12.34s to die.\" when one of your own sea creatures dies near you")
+                            .desc("Chat line with the time your sea creature took to die")
                             .tags("kill time", "sea creature", "thunder", "jawbus", "fishing");
                     b.dropdown("  From Rarity", SeaCreatureCocoon.RARITIES,
                             () -> c.seaCreatureKillTimeRarity, v -> c.seaCreatureKillTimeRarity = v);

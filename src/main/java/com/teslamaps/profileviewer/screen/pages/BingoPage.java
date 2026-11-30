@@ -47,7 +47,8 @@ public class BingoPage extends ProfileViewerPage {
     @Override
     public void init(ProfileViewerScreen parent, SkyblockProfiles profiles) {
         super.init(parent, profiles);
-        loadBingoData();
+        // the tab only exists on bingo profiles; everyone else paid a request for nothing
+        if (isAvailable(profiles)) loadBingoData();
     }
 
     /** Only a bingo profile has a board, everyone else never sees the tab. */

@@ -162,7 +162,7 @@ public class MineshaftPity {
         if (c.mineshaftFoundChat) {
             StringBuilder sb = new StringBuilder("§b[TeslaMaps] §7Mineshaft at pity §e");
             sb.append(progress < 0 ? "?" : progress).append("§7/§e").append(MAX);
-            if (progress >= 0) sb.append(" §7(§e1§6/§e").append(String.format("%.1f", chance())).append("§7)");
+            if (progress >= 0) sb.append(" §7(§e1§6/§e").append(String.format(java.util.Locale.ROOT, "%.1f", chance())).append("§7)");
             if (lastFound > 0) sb.append(" §7after §b").append(time(System.currentTimeMillis() - lastFound));
             Component line = Component.literal(sb.toString());
             if (c.mineshaftPityChatHover) {
@@ -187,16 +187,16 @@ public class MineshaftPity {
         out.add("§7Pity Counter: §e" + (progress < 0 ? "?" : progress));
         if (progress >= 0) {
             double chance = chance();
-            out.add("§7Chance: §e1§6/§e" + String.format("%.1f", chance) + " §7(§b" + String.format("%.3f", 100.0 / chance) + "%§7)");
+            out.add("§7Chance: §e1§6/§e" + String.format(java.util.Locale.ROOT, "%.1f", chance) + " §7(§b" + String.format(java.util.Locale.ROOT, "%.3f", 100.0 / chance) + "%§7)");
         }
         for (PityBlock b : PityBlock.values()) {
             if (b.broken == 0 && b.spread == 0) continue;
-            out.add("    §7" + b.name + " mined: §e" + b.broken + " [+" + b.spread + " spread] §6("
-                    + (int) b.pity() + "/" + remaining + ")");
+            out.add("    §7" + b.name + " mined: §e" + com.teslamaps.utils.ItemPrice.full(b.broken) + " [+" + com.teslamaps.utils.ItemPrice.full(b.spread) + " spread] §6("
+                    + com.teslamaps.utils.ItemPrice.full((int) b.pity()) + "/" + com.teslamaps.utils.ItemPrice.full(remaining) + ")");
         }
         if (c.mineshaftTotalFound > 0) {
             out.add("");
-            out.add("§7Average Blocks/Mineshaft: §e" + String.format("%.1f", c.mineshaftTotalBlocks / (double) c.mineshaftTotalFound));
+            out.add("§7Average Blocks/Mineshaft: §e" + String.format(java.util.Locale.ROOT, "%.1f", c.mineshaftTotalBlocks / (double) c.mineshaftTotalFound));
         }
         if (lastFound > 0) {
             out.add("");
@@ -231,12 +231,12 @@ public class MineshaftPity {
         out.add("§3Pity: §e" + progress + "§6/§e" + MAX);
         double chance = chance();
         if (!c.mineshaftPityHideChance) {
-            out.add("§3Chance: §e1§6/§e" + String.format("%.1f", chance)
-                    + " §7(" + String.format("%.3f", 100.0 / chance) + "%)");
+            out.add("§3Chance: §e1§6/§e" + String.format(java.util.Locale.ROOT, "%.1f", chance)
+                    + " §7(" + String.format(java.util.Locale.ROOT, "%.3f", 100.0 / chance) + "%)");
         }
         if (lastFound > 0 && !c.mineshaftPityHideLast) out.add("§3Last: §e" + time(System.currentTimeMillis() - lastFound));
         if (c.mineshaftPityShowAverage && c.mineshaftTotalFound > 0) {
-            out.add("§3Average Blocks/Mineshaft: §e" + String.format("%.1f", c.mineshaftTotalBlocks / (double) c.mineshaftTotalFound));
+            out.add("§3Average Blocks/Mineshaft: §e" + String.format(java.util.Locale.ROOT, "%.1f", c.mineshaftTotalBlocks / (double) c.mineshaftTotalFound));
         }
         if ((sessionFound > 0 || c.mineshaftTotalFound > 0) && !c.mineshaftPityHideFound) {
             out.add("§3Found: §e" + sessionFound + " §7session §8| §e" + c.mineshaftTotalFound + " §7total");

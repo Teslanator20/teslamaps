@@ -49,7 +49,7 @@ public class ItemNumbers {
                 .config("Inventory", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Item Numbers As Stack Size", () -> c.itemNumbers, v -> c.itemNumbers = v)
-                            .desc("Key tier, master star, cake year, vacuum pests ... where the stack size goes. Stars, pet level, minion tier, potion level and menu levels have their own toggles (Stars As Stack Size, Pet Level On Slots, Menu Slot Text).");
+                            .desc("Key tier, master star, cake year and more as the stack number");
                     b.searchList("  Number Types", () -> TYPES, c.itemNumberTypes::contains, t -> {
                         if (!c.itemNumberTypes.remove(t)) c.itemNumberTypes.add(t);
                     });

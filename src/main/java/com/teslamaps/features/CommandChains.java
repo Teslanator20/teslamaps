@@ -37,7 +37,7 @@ public final class CommandChains {
         Feature.of("CommandChains").tickAlways(CommandChains::tick)
                 .config("Chat", b -> {
                     b.toggle("Shortcut Command Chains", () -> cfg().shortcutChains, v -> cfg().shortcutChains = v)
-                            .desc("A shortcut command like \"warp dhub; wait 2000; pc hi\" runs each part in turn. /cmdstop cancels.")
+                            .desc("Shortcuts can chain commands: \"warp dhub; wait 2000; pc hi\"")
                             .tags("alias", "macro", "cmdstop");
                     b.slider("  Delay Between Commands (ms)", 250f, 3000f,
                             () -> (float) cfg().shortcutChainDelay, v -> cfg().shortcutChainDelay = Math.round(v / 50f) * 50);

@@ -28,8 +28,7 @@ public final class SlayerTierLock {
         Feature.of("SlayerTierLock").section("Combat").when(() -> cfg().slayerTierLock)
                 .tick(SlayerTierLock::tick)
                 .config("Combat", b -> b.toggle("Lock Slayer Type / Tier", () -> cfg().slayerTierLock, v -> cfg().slayerTierLock = v)
-                        .desc("In Maddox's slayer menu, clicks on a different boss type or tier than your last quest are blocked. "
-                                + "Hold Ctrl to start a different one anyway.")
+                        .desc("Blocks other boss types or tiers in Maddox's menu, Ctrl overrides")
                         .tags("slayer", "maddox", "protect", "misclick"));
     }
 

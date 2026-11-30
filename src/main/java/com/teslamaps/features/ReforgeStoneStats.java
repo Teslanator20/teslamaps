@@ -51,11 +51,11 @@ public final class ReforgeStoneStats {
                 .config("Tooltips & Value", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Reforge Stone Stats", () -> c.reforgeStoneStats, v -> c.reforgeStoneStats = v)
-                            .desc("Reforge stones list their stats, bonus and apply cost per rarity. Left/Right arrow switches the rarity.");
+                            .desc("Reforge stone stats per rarity, arrows switch rarity");
                     b.toggle("  Hide Hypixel's Legendary Stats", () -> c.reforgeStoneHideDefault, v -> c.reforgeStoneHideDefault = v)
-                            .desc("Drops the stone's own \"(Legendary):\" stat block.");
+                            .desc("Drops the stone's own \"(Legendary):\" stat block");
                     b.toggle("Gemstone Stats", () -> c.gemstoneStats, v -> c.gemstoneStats = v)
-                            .desc("Gemstones show their stat boost per item rarity, chisel bonus and removal cost. Arrows switch the rarity.");
+                            .desc("Gem stat boost per rarity, arrows switch rarity");
                 });
         RepoCache.onReload("ReforgeStoneStats", () -> { stones = null; gems = null; lastStack = null; load(); });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

@@ -4,6 +4,7 @@ package com.teslamaps.esp;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.Announce;
+import com.teslamaps.features.mining.Mining;
 import com.teslamaps.registry.Feature;
 import com.teslamaps.render.ESPRenderer;
 import com.teslamaps.utils.ItemUtil;
@@ -24,7 +25,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Legit corpse finder: a corpse only shows once it was in line of sight, never through walls. */
+/** Mineshaft corpse detector: a corpse counts as seen after line of sight or a party share. */
 public final class CorpseFinder {
 
     enum Type {
@@ -62,7 +63,7 @@ public final class CorpseFinder {
         }
     }
 
-    private static final Pattern LOOT = Pattern.compile("^([A-Z]+) CORPSE LOOT!$");
+    public static final Pattern LOOT = Pattern.compile("^([A-Z]+) CORPSE LOOT!$");
     private static final Pattern COORDS = Pattern.compile("x: (-?\\d+), y: (-?\\d+), z: (-?\\d+)");
     private static final Pattern SHARED_TYPE = Pattern.compile("\\((\\w+) Corpse\\)");
     private static final List<BlockPos> sharedByOthers = new ArrayList<>();
@@ -74,7 +75,7 @@ public final class CorpseFinder {
     private CorpseFinder() {}
 
     public static void register() {
-        Feature.of("CorpseFinder").section("Mining").when(() -> cfg().corpseFinder || waypointMode())
+        Feature.of("CorpseFinder").section("Mining").when(() -> waypointMode() || cfg().mineshaftAnnounce || cfg().muteOrganDonor)
                 .tick(CorpseFinder::tick)
                 .world(CorpseFinder::render)
                 .chat(CorpseFinder::onChat);
@@ -95,7 +96,7 @@ public final class CorpseFinder {
             corpses.clear();
             sharedByOthers.clear();
         }
-        if (!CorpseESP.inMineshaft()) return;
+        if (!Mining.inMineshaft()) return;
         for (ArmorStand as : com.teslamaps.utils.EntityCache.armorStands()) {
             if (as.isRemoved() || as.hasCustomName() || as.isInvisible()) continue;
             Type type = Type.ofHelmet(ItemUtil.skyblockId(as.getItemBySlot(EquipmentSlot.HEAD)));
@@ -107,10 +108,10 @@ public final class CorpseFinder {
             }
             if (!c.seen && mc.player.hasLineOfSight(as)) {
                 c.seen = true;
-                announce(c);
+                if (waypointMode()) announce(c);
             }
         }
-        if (cfg().mineshaftWaypoints && cfg().mineshaftAutoShareCorpses
+        if (waypointMode() && cfg().mineshaftAutoShareCorpses
                 && com.teslamaps.utils.PartyTracker.inParty()) autoShare(mc.player.blockPosition());
     }
 
@@ -144,6 +145,19 @@ public final class CorpseFinder {
             }
         }
         return pick == null ? null : shareLine(pick);
+    }
+
+    /** Corpses of a type ("Lapis", "Tungsten", ...) in this mineshaft, seen or not. */
+    public static int count(String typeName) {
+        int n = 0;
+        for (Corpse c : corpses) if (c.type.name.equals(typeName)) n++;
+        return n;
+    }
+
+    public static int seenCount() {
+        int n = 0;
+        for (Corpse c : corpses) if (c.seen) n++;
+        return n;
     }
 
     public static double nearestDistSq(BlockPos player) {
@@ -198,7 +212,7 @@ public final class CorpseFinder {
             markLooted(loot.group(1));
             return;
         }
-        if (!(cfg().corpseFinderParseChat || waypointMode()) || t.startsWith("[TeslaMaps]")) return;
+        if (!waypointMode() || !cfg().mineshaftWpCorpsesChat || t.startsWith("[TeslaMaps]")) return;
         PlayerChat.Msg msg = PlayerChat.current();
         if (msg == null || msg.own()) return;
         Matcher m = COORDS.matcher(msg.message());
@@ -216,7 +230,7 @@ public final class CorpseFinder {
             c.seen = true;
             return;
         }
-        if (!waypointMode() || !CorpseESP.inMineshaft()) return;
+        if (!Mining.inMineshaft()) return;
         Matcher tm = SHARED_TYPE.matcher(msg.message());
         if (!tm.find()) return;
         Type type = null;
@@ -245,8 +259,8 @@ public final class CorpseFinder {
     }
 
     private static void render(PoseStack pose, Vec3 cam) {
-        if (corpses.isEmpty()) return;
-        boolean outline = cfg().corpseFinder, waypoints = waypointMode();
+        if (corpses.isEmpty() || !waypointMode()) return;
+        boolean outline = cfg().mineshaftWpCorpsesLegit, waypoints = !outline;
         for (Corpse c : corpses) {
             if (!c.seen) continue;
             if (waypoints) {

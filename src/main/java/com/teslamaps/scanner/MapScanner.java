@@ -52,12 +52,19 @@ public class MapScanner {
 
         tickCounter++;
 
+        // like Odin's checkmark event: rescan the tick the map changes, full pass every 10 ticks
         if (tickCounter % 10 != 0) {
-            return;
+            MapItemSavedData st = findDungeonMapState(Minecraft.getInstance());
+            if (st == null || st.colors == null) return;
+            int h = java.util.Arrays.hashCode(st.colors);
+            if (h == lastColorsHash) return;
+            lastColorsHash = h;
         }
 
         scanDungeonMap();
     }
+
+    private static int lastColorsHash = 0;
 
     private static void scanDungeonMap() {
         Minecraft mc = Minecraft.getInstance();

@@ -69,13 +69,13 @@ public final class TreasureChestHelper {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Treasure Chest Helper", () -> c.treasureChestHelper, v -> c.treasureChestHelper = v)
-                            .desc("Boxes the treasure chest you just uncovered in the Crystal Hollows; it goes away once opened.")
+                            .desc("Boxes the Hollows chest you just uncovered")
                             .tags("treasure", "chest", "lockpick", "crystal hollows", "gemstone");
                     b.toggle("  Lockpick Helper", () -> c.treasureChestLockpick, v -> c.treasureChestLockpick = v)
-                            .desc("Marks where the lock particle is and counts the picks while you look at the chest");
+                            .desc("Marks the lock particle and counts picks");
                     b.color("  Chest Color", () -> c.colorTreasureChest, v -> c.colorTreasureChest = v);
                     b.toggle("  Chest Timer", () -> c.treasureChestTimer, v -> c.treasureChestTimer = v)
-                            .desc("Keeps every chest you uncover for its 60 seconds: time left above it, lines to the nearest ones and a count HUD (/tmap gui)")
+                            .desc("Time left above each uncovered chest, plus a count HUD")
                             .tags("powder", "chest timer", "treasure");
                     b.toggle("    Color By Time Left", () -> c.treasureChestTimerColor, v -> c.treasureChestTimerColor = v)
                             .desc("Green to red instead of the chest color");

@@ -41,9 +41,9 @@ public final class HollowsPass {
                     TeslaMapsConfig c = cfg();
                     b.label("Crystal Hollows Pass");
                     b.toggle("Hollows Pass Timer", () -> c.hollowsPassTimer, v -> c.hollowsPassTimer = v)
-                            .desc("Time left on the 6 hour pass, shown in the Crystal Hollows. Move it in /tmap gui");
+                            .desc("Time left on the 6 hour Hollows pass");
                     b.toggle("Auto Renew Hollows Pass", () -> c.hollowsPassAutoRenew, v -> c.hollowsPassAutoRenew = v)
-                            .desc("Rebuys the pass (10,000 coins) when Hypixel offers a new one.")
+                            .desc("Rebuys the pass (10,000 coins) when Hypixel offers a new one")
                             .cheat();
                 });
     }

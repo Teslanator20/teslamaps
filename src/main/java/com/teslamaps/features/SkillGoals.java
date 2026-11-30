@@ -25,7 +25,7 @@ public final class SkillGoals {
                     TeslaMapsConfig c = cfg();
                     b.label("Skill Goals");
                     b.toggle("Custom Skill Goals", () -> c.skillGoals, v -> c.skillGoals = v)
-                            .desc("A target level per skill: progress and ETA in the Skill Tracker, the All Skills Display and the /skills tooltip.");
+                            .desc("Target level per skill, progress and ETA in skill displays");
                     b.dropdown("  Skill", SkillTracker.skills(), () -> picked, v -> picked = v);
                     b.slider("  Goal Level (0 = none)", 0f, 70f,
                             () -> (float) goal(picked),
@@ -54,7 +54,7 @@ public final class SkillGoals {
         if (goal <= 0 || total <= 0) return null;
         long need = SkillXp.xpRequiredForLevel(goal);
         if (total >= need) return "§7Goal §b" + goal + "§7: §a✔ reached";
-        String out = "§7Goal §b" + goal + "§7: §e" + String.format("%.1f", 100.0 * total / need) + "% §8(" + fmt(need - total) + " left)";
+        String out = "§7Goal §b" + goal + "§7: §e" + String.format(java.util.Locale.ROOT, "%.1f", 100.0 * total / need) + "% §8(" + fmt(need - total) + " left)";
         if (xph > 0) out += " §a" + eta((need - total) / xph);
         return out;
     }
@@ -65,7 +65,7 @@ public final class SkillGoals {
         if (goal <= 0 || total <= 0) return "";
         long need = SkillXp.xpRequiredForLevel(goal);
         if (total >= need) return " §8→§a" + goal + "✔";
-        return " §8→§b" + goal + " §8" + String.format("%.0f", 100.0 * total / need) + "%";
+        return " §8→§b" + goal + " §8" + String.format(java.util.Locale.ROOT, "%.0f", 100.0 * total / need) + "%";
     }
 
     public static void check(String skill, long before, long after) {
@@ -89,16 +89,13 @@ public final class SkillGoals {
         double pct = Math.min(1.0, (double) total / need);
         int filled = (int) Math.round(pct * 20);
         lines.add(Component.literal(""));
-        lines.add(Component.literal("§7Goal: §b" + skill + " " + goal + " §e" + String.format("%.1f", pct * 100) + "%"));
+        lines.add(Component.literal("§7Goal: §b" + skill + " " + goal + " §e" + String.format(java.util.Locale.ROOT, "%.1f", pct * 100) + "%"));
         lines.add(Component.literal("§a" + "-".repeat(filled) + "§f" + "-".repeat(20 - filled)
                 + " §e" + fmt(Math.min(total, need)) + "§6/§e" + fmt(need)));
     }
 
     private static String fmt(double v) {
-        if (v >= 1_000_000_000) return String.format("%.2fB", v / 1_000_000_000);
-        if (v >= 1_000_000) return String.format("%.2fM", v / 1_000_000);
-        if (v >= 1_000) return String.format("%.1fk", v / 1_000);
-        return String.valueOf((long) v);
+        return com.teslamaps.utils.ItemPrice.format(v);
     }
 
     private static String eta(double hours) {

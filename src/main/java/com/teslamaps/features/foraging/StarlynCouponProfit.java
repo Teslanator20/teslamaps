@@ -42,12 +42,12 @@ public final class StarlynCouponProfit {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        feature = Feature.of("StarlynCouponProfit")
+        feature = Feature.of("StarlynCouponProfit").section("Foraging")
                 .when(() -> cfg().starlynCouponProfit)
                 .tick(StarlynCouponProfit::tick)
                 .config("Foraging", b -> b.toggle("Starlyn Sisters Coupon Profit", () -> cfg().starlynCouponProfit,
                                 v -> cfg().starlynCouponProfit = v)
-                        .desc("Agatha's / Miria's Shop: profit per coupon for every item, sorted next to the menu, details in the tooltip")
+                        .desc("Profit per coupon for each item in Agatha's and Miria's shops")
                         .tags("agatha", "miria", "coupon", "starlyn"));
         ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {
             if (coupon == null || feature == null || !feature.active() || lines.isEmpty()) return;

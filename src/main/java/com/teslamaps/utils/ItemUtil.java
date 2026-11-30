@@ -18,6 +18,70 @@ public class ItemUtil {
         return ((com.teslamaps.injected.CustomizableStack) (Object) stack).teslamaps$skyblockId();
     }
 
+    /** skyblockId, but pets, books, runes, potions and shards resolve to their price id (GHOUL;3, ENCHANTMENT_SHARPNESS_7). */
+    public static String priceId(ItemStack stack) {
+        String id = skyblockId(stack);
+        switch (id) {
+            case "ENCHANTED_BOOK", "RUNE", "PET", "ATTRIBUTE_SHARD", "POTION" -> {
+            }
+            default -> {
+                return id;
+            }
+        }
+        CustomData d = stack.get(DataComponents.CUSTOM_DATA);
+        if (d == null) return id;
+        net.minecraft.nbt.CompoundTag tag = d.copyTag();
+        switch (id) {
+            case "ENCHANTED_BOOK" -> {
+                net.minecraft.nbt.CompoundTag ench = tag.getCompoundOrEmpty("enchantments");
+                if (ench.size() != 1) return id;
+                String key = ench.keySet().iterator().next();
+                int level = ench.getIntOr(key, 0);
+                return level > 0 ? "ENCHANTMENT_" + key.toUpperCase(Locale.ROOT) + "_" + level : id;
+            }
+            case "RUNE" -> {
+                net.minecraft.nbt.CompoundTag runes = tag.getCompoundOrEmpty("runes");
+                if (runes.size() != 1) return id;
+                String key = runes.keySet().iterator().next();
+                return key.toUpperCase(Locale.ROOT) + "_RUNE;" + runes.getIntOr(key, 0);
+            }
+            case "PET" -> {
+                try {
+                    com.google.gson.JsonObject info = com.google.gson.JsonParser
+                            .parseString(tag.getStringOr("petInfo", "")).getAsJsonObject();
+                    String type = info.get("type").getAsString().toUpperCase(Locale.ROOT);
+                    int tier = switch (info.get("tier").getAsString()) {
+                        case "UNCOMMON" -> 1;
+                        case "RARE" -> 2;
+                        case "EPIC" -> 3;
+                        case "LEGENDARY" -> 4;
+                        case "MYTHIC" -> 5;
+                        case "DIVINE" -> 6;
+                        case "SPECIAL" -> 7;
+                        case "VERY_SPECIAL" -> 8;
+                        default -> 0;
+                    };
+                    return type + ";" + tier;
+                } catch (Exception e) {
+                    return id;
+                }
+            }
+            case "ATTRIBUTE_SHARD" -> {
+                net.minecraft.nbt.CompoundTag attrs = tag.getCompoundOrEmpty("attributes");
+                if (attrs.size() != 1) return id;
+                return "ATTRIBUTE_SHARD_" + attrs.keySet().iterator().next().toUpperCase(Locale.ROOT) + ";1";
+            }
+            default -> {
+                int level = tag.getIntOr("potion_level", 0);
+                String name = tag.getStringOr("potion_name", "").replace(' ', '_');
+                if (name.isEmpty()) name = tag.getStringOr("potion", "");
+                if (!name.isEmpty()) return "POTION_" + name.toUpperCase(Locale.ROOT) + ";" + level;
+                String type = tag.getStringOr("potion_type", "");
+                return type.isEmpty() ? "WATER_BOTTLE" : "POTION_" + type.toUpperCase(Locale.ROOT);
+            }
+        }
+    }
+
     public static java.util.List<String> abilityScrolls(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return java.util.List.of();
         CustomData d = stack.get(DataComponents.CUSTOM_DATA);

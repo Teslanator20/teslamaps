@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 public final class AccurateAbsorption {
 
-    private static final Pattern HEALTH = Pattern.compile("([\\d,.]+)/([\\d,.]+)❤");
+    private static final Pattern HEALTH = Pattern.compile("([\\d,.]+)/([\\d,.]+)[❤\\uE010]");
     private static final long STALE_MS = 3000;
 
     private static float absorption = -1;
@@ -29,9 +29,9 @@ public final class AccurateAbsorption {
                     TeslaMapsConfig c = cfg();
                     b.label("Absorption Hearts");
                     b.toggle("Accurate Absorption Hearts", () -> c.accurateAbsorption, v -> c.accurateAbsorption = v)
-                            .desc("Yellow hearts show your real absorption, worked out from the HP in the action bar.");
+                            .desc("Yellow hearts show your real absorption");
                     b.slider("  Max Absorption", 0f, 100f, () -> c.accurateAbsorptionMax, v -> c.accurateAbsorptionMax = v, 0)
-                            .desc("Cap in half hearts, for Mastiff or Wish.");
+                            .desc("Cap in half hearts, for Mastiff or Wish");
                 });
     }
 
@@ -40,7 +40,7 @@ public final class AccurateAbsorption {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         String text = StringUtil.strip(message.getString());
-        if (text.indexOf('❤') < 0) return;
+        if (text.indexOf('❤') < 0 && text.indexOf('\uE010') < 0) return;
         Matcher m = HEALTH.matcher(text);
         if (!m.find()) return;
         double cur = parse(m.group(1)), max = parse(m.group(2));

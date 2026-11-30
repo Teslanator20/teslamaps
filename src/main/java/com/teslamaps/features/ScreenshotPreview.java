@@ -47,11 +47,11 @@ public final class ScreenshotPreview {
                 })
                 .config("Screenshots", b -> {
                     b.toggle("Screenshot Capture Preview", () -> cfg().screenshotPreview, v -> cfg().screenshotPreview = v)
-                            .desc("After a screenshot a preview sits in the top right corner with Share, Delete and Close. Click the picture to open the browser (works while a screen, e.g. chat, is open)");
+                            .desc("Preview with Share, Delete and Close after each screenshot");
                     b.toggle("  Fly-In Animation", () -> cfg().screenshotPreviewAnimation, v -> cfg().screenshotPreviewAnimation = v);
                     b.toggle("  Shutter Sound", () -> cfg().screenshotPreviewSound, v -> cfg().screenshotPreviewSound = v);
                     b.toggle("Screenshot Editor", () -> cfg().screenshotEditor, v -> cfg().screenshotEditor = v)
-                            .desc("Edit button in the screenshot browser: crop, draw, zoom, undo/redo, save as copy or replace");
+                            .desc("Crop and draw on screenshots in the browser");
                 });
         ScreenEvents.AFTER_INIT.register((mc, screen, w, h) -> {
             ScreenEvents.afterExtract(screen).register((s, ctx, mx, my, delta) -> {

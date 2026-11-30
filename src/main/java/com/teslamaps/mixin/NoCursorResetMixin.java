@@ -16,6 +16,6 @@ public abstract class NoCursorResetMixin {
 
     @Inject(method = "removed", at = @At("HEAD"))
     private void teslamaps$cursorRemoved(CallbackInfo ci) {
-        NoCursorReset.onContainerRemoved();
+        NoCursorReset.onContainerRemoved((AbstractContainerScreen<?>) (Object) this);
     }
 }

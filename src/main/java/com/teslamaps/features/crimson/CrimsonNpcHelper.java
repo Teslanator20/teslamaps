@@ -42,7 +42,7 @@ public final class CrimsonNpcHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Crimson Isle QoL");
                     b.toggle("Pablo / Sirih / Avorius Sack Links", () -> c.crimsonNpcHelper, v -> c.crimsonNpcHelper = v)
-                            .desc("When Pablo asks for a flower, Sirih for Sulphur (Barbarian) or Avorius for a Cup of Blood (Mage) and you have none, a click-to-get-from-sacks line shows up")
+                            .desc("Click-to-get-from-sacks line for Pablo, Sirih and Avorius requests")
                             .tags("pablo", "sirih", "avorius", "sacks", "gfs", "flower", "sulphur", "cup of blood");
                 });
     }

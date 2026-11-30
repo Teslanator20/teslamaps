@@ -51,7 +51,7 @@ public final class KuudraEtherwarp {
                     TeslaMapsConfig c = cfg();
                     b.label("Etherwarp");
                     b.toggle("Kuudra Etherwarp Spots", () -> c.kuuEtherSpots, v -> { c.kuuEtherSpots = v; visibleFor = null; })
-                            .desc("Warp spots per phase from config/teslamaps/kuudra_etherwarp.json (IQ format, part-block shapes like EDGE_TOP)");
+                            .desc("Etherwarp spots per phase from kuudra_etherwarp.json");
                     if (all == null) load();
                     for (String cat : categories) {
                         b.toggle("  " + cat, () -> !c.kuuEtherHidden.contains(cat), v -> {

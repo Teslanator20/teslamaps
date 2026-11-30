@@ -32,7 +32,7 @@ public final class BlockBreakPrediction {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = TeslaMapsConfig.get();
                     b.toggle("Block Break Prediction", () -> c.blockBreakPrediction, v -> c.blockBreakPrediction = v)
-                            .desc("Mining islands: the crack animation follows the real break time from your Mining Speed and the block's strength")
+                            .desc("Crack animation matches your real break time")
                             .tags("break", "animation", "mining speed", "crack");
                     b.toggle("  Sound When Broken", () -> c.blockBreakPredictionSound, v -> c.blockBreakPredictionSound = v);
                     b.info("Needs Mining Speed in the Stats tab widget (/tab)");

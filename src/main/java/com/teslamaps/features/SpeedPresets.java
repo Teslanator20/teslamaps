@@ -38,7 +38,7 @@ public final class SpeedPresets {
                     TeslaMapsConfig c = b.config();
                     b.label("Speed Presets");
                     b.toggle("Speed Presets", () -> c.speedPresets, v -> c.speedPresets = v)
-                            .desc("/setmaxspeed crops becomes /setmaxspeed 93, tab-completes the names, and the speed cap sign takes a name too. Edit with /tmap speedpreset")
+                            .desc("Names for /setmaxspeed and the cap sign, /tmap speedpreset")
                             .tags("setmaxspeed", "speed", "cap", "rancher", "farming");
                     b.info("/tmap speedpreset set <name> <speed> | remove <name> | list | reset");
                 });

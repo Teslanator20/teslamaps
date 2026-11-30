@@ -40,7 +40,7 @@ public final class JacobContestTimes {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Time Needed For Medal", () -> c.jacobContestTimes, v -> c.jacobContestTimes = v)
-                            .desc("In Jacob's \"Your Contests\" menu: every crop sorted by the farming time your latest fortune and BPS need for the chosen medal. Click the Bracket line to switch, hover a crop for all brackets. Open a few pages so the brackets are known.")
+                            .desc("Crops sorted by farming time needed for the chosen medal")
                             .tags("jacob", "contest", "medal", "bracket", "time");
                     b.toggle("  Use Custom BPS", () -> c.jacobContestCustomBps, v -> c.jacobContestCustomBps = v);
                     b.slider("    Custom BPS", 15f, 20f, () -> c.jacobContestBps, v -> c.jacobContestBps = v, 1);

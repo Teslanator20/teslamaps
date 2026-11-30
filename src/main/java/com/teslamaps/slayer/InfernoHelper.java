@@ -39,17 +39,15 @@ public final class InfernoHelper {
     private static final long GUMMY_MS = 3_600_000L;
     private static final EquipmentSlot[] ARMOR = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private static final String TOTEM_SAMPLE = "§6Totem: §e12s §7| §c5 hits";
-    private static final String GUMMY_SAMPLE = "§fGummy Bear: §a00:42:10";
 
     private static boolean nearBlaze;
     private static String totemLine;
-    private static List<String> totemLines = List.of(), gummyLines = List.of();
-    private static int totemW, gummyW;
+    private static List<String> totemLines = List.of();
+    private static int totemW;
     private static int lastTotemSec = -1;
-    private static String gummyLine;
     private static long lastWarn;
     private static int ticks;
-    private static HudEditElement totemHud, gummyHud;
+    private static HudEditElement totemHud;
 
     private InfernoHelper() {}
 
@@ -60,41 +58,33 @@ public final class InfernoHelper {
                 .enabled(() -> cfg().infernoTotemDisplay)
                 .size(() -> TextHud.width(List.of(TOTEM_SAMPLE)), () -> TextHud.height(1))
                 .preview((g, mc, x, y, s) -> TextHud.draw(g, mc, x, y, s, List.of(TOTEM_SAMPLE), TextHud.width(List.of(TOTEM_SAMPLE))));
-        gummyHud = HudEditElement.of("gummyTimer", "Gummy Bear Timer").section("Combat")
-                .enabled(() -> cfg().gummyTimer)
-                .size(() -> TextHud.width(List.of(GUMMY_SAMPLE)), () -> TextHud.height(1))
-                .preview((g, mc, x, y, s) -> TextHud.draw(g, mc, x, y, s, List.of(GUMMY_SAMPLE), TextHud.width(List.of(GUMMY_SAMPLE))));
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide()) onAttack();
             return InteractionResult.PASS;
         });
         Feature.of("InfernoHelper").section("Combat")
-                .when(() -> cfg().blazeClearView || cfg().infernoTotemDisplay || cfg().firePillarTitle || cfg().gummyWarning || cfg().gummyTimer)
+                .when(() -> cfg().blazeClearView || cfg().infernoTotemDisplay || cfg().firePillarTitle || cfg().gummyWarning)
                 .tick(InfernoHelper::tick)
                 .serverChat(InfernoHelper::onChat)
                 .hudHiddenInInventory("infernototem", InfernoHelper::renderTotem)
-                .hudHiddenInInventory("gummytimer", InfernoHelper::renderGummy)
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.label("Inferno Demonlord");
                     b.toggle("Blaze Slayer Clear View", () -> c.blazeClearView, v -> c.blazeClearView = v)
-                            .desc("Hides all particles and fireballs while an Inferno Demonlord, Quazii or Typhoeus is within 10 blocks.")
+                            .desc("Hides particles and fireballs near Inferno bosses")
                             .tags("blaze", "inferno", "particles", "fireball");
                     b.toggle("Inferno Totem Display", () -> c.infernoTotemDisplay, v -> c.infernoTotemDisplay = v)
-                            .desc("Timer and hits of the Demonlord totem during your boss fight. Position in /tmap gui")
+                            .desc("Timer and hits of the Demonlord totem")
                             .tags("totem", "inferno", "demonlord");
                     b.slider("  Totem Ping At (s, 0 = off)", 0, 30, () -> (float) c.infernoTotemPing,
                             v -> c.infernoTotemPing = Math.round(v), 0);
                     b.toggle("Fire Pillar Countdown Title", () -> c.firePillarTitle, v -> c.firePillarTitle = v)
-                            .desc("Big purple title for the last 5 seconds of your boss's fire pillar (totem) within 22 blocks. Works without the Totem Display.")
+                            .desc("Purple title for the last 5 s of the fire pillar")
                             .tags("pillar", "totem", "inferno");
                     b.toggle("  Title Sound", () -> c.firePillarSound, v -> c.firePillarSound = v);
                     b.toggle("Gummy Polar Bear Warning", () -> c.gummyWarning, v -> c.gummyWarning = v)
-                            .desc("Blaze quest: anvil sound, title and a Bazaar button in chat when you hit with a blaze dagger or Habanero armor and no Re-heated Gummy Polar Bear is active.")
+                            .desc("Warns when fighting blazes without a Re-heated Gummy Polar Bear")
                             .tags("gummy", "polar", "bear", "smoldering");
-                    b.toggle("Gummy Polar Bear Timer", () -> c.gummyTimer, v -> c.gummyTimer = v)
-                            .desc("60 min HUD timer, started or extended by eating a Re-heated Gummy Polar Bear. Position in /tmap gui");
-                    b.toggle("  Show Depleted", () -> c.gummyTimerExpired, v -> c.gummyTimerExpired = v);
                 });
     }
 
@@ -114,6 +104,7 @@ public final class InfernoHelper {
     private static void onChat(String raw) {
         if (!StringUtil.stripTrim(raw).equals(GUMMY_MSG)) return;
         TeslaMapsConfig c = cfg();
+        if (c.effectTimers) return;
         long now = System.currentTimeMillis();
         c.gummyTimerEnd = (c.gummyTimerEnd > now ? c.gummyTimerEnd : now) + GUMMY_MS;
         TeslaMapsConfig.save();
@@ -166,13 +157,6 @@ public final class InfernoHelper {
         else if (totemLines.isEmpty() || !totemLines.get(0).equals(totemLine)) {
             totemLines = List.of(totemLine);
             totemW = TextHud.width(totemLines);
-        }
-        if (c.gummyTimer && ticks % 10 == 0) {
-            long left = (c.gummyTimerEnd - System.currentTimeMillis()) / 1000;
-            if (left < 0) gummyLine = c.gummyTimerExpired && c.gummyTimerEnd > 0 ? "§fGummy Bear: §cDepleted" : null;
-            else gummyLine = "§fGummy Bear: §a" + String.format("%02d:%02d:%02d", left / 3600, (left % 3600) / 60, left % 60);
-            gummyLines = gummyLine == null ? List.of() : List.of(gummyLine);
-            gummyW = TextHud.width(gummyLines);
         }
     }
 
@@ -234,11 +218,5 @@ public final class InfernoHelper {
         List<String> ls = totemLines;
         if (totemHud == null || ls.isEmpty() || !cfg().infernoTotemDisplay || Minecraft.getInstance().gui.hud.isHidden()) return;
         TextHud.draw(g, Minecraft.getInstance(), totemHud.x(), totemHud.y(), totemHud.scale(), ls, totemW);
-    }
-
-    private static void renderGummy(GuiGraphicsExtractor g, DeltaTracker d) {
-        List<String> ls = gummyLines;
-        if (gummyHud == null || ls.isEmpty() || !cfg().gummyTimer || Minecraft.getInstance().gui.hud.isHidden()) return;
-        TextHud.draw(g, Minecraft.getInstance(), gummyHud.x(), gummyHud.y(), gummyHud.scale(), ls, gummyW);
     }
 }

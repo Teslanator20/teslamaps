@@ -55,7 +55,7 @@ public final class MantidKillDisplay {
                 .config("Garden", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Mantid Kill Display", () -> c.mantidKillDisplay, v -> c.mantidKillDisplay = v)
-                            .desc("Mantid reforge: pest kills of the last 10 minutes (max 20) and when the next ones expire. Resets on world change. Move it in /tmap gui.")
+                            .desc("Mantid reforge: pest kills of the last 10 min (/tmap gui)")
                             .tags("mantid", "reforge", "pest", "bonus");
                     b.dropdown("  Show When", SHOW, () -> c.mantidShowWhen, v -> c.mantidShowWhen = v);
                     b.slider("  Group Expiry Within (sec)", 0f, 60f,

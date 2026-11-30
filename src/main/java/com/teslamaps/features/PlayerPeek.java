@@ -29,10 +29,6 @@ public final class PlayerPeek {
     private static final String[] SLAYER_KEYS = {"zombie", "spider", "wolf", "enderman", "blaze", "vampire"};
     private static final String[] SLAYER_SHORT = {"§2Z", "§8T", "§7S", "§5E", "§6B", "§cV"};
     private static final String[] SLAYER_NAMES = {"Revenant", "Tarantula", "Sven", "Voidgloom", "Inferno", "Riftstalker"};
-    private static final long[] XP_ZOMBIE = {5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_SPIDER = {5, 25, 200, 1000, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_DEFAULT = {10, 30, 250, 1500, 5000, 20000, 100000, 400000, 1000000};
-    private static final long[] XP_VAMPIRE = {20, 75, 240, 840, 2400};
     private static final int LOBBY_CAP = 20;
     private static volatile boolean lobbyRunning;
 
@@ -140,14 +136,7 @@ public final class PlayerPeek {
         JsonObject bosses = obj(obj(p.getMemberData(), "slayer"), "slayer_bosses");
         for (int i = 0; i < SLAYER_KEYS.length; i++) {
             long xp = num(obj(bosses, SLAYER_KEYS[i]), "xp");
-            long[] table = switch (SLAYER_KEYS[i]) {
-                case "zombie" -> XP_ZOMBIE;
-                case "spider" -> XP_SPIDER;
-                case "vampire" -> XP_VAMPIRE;
-                default -> XP_DEFAULT;
-            };
-            int level = 0;
-            for (long t : table) if (xp >= t) level++;
+            int level = com.teslamaps.profileviewer.data.SbLevels.slayerLevel(SLAYER_KEYS[i], xp);
             out.append(hover(SLAYER_SHORT[i] + level, "§a" + SLAYER_NAMES[i] + " §7Level §f" + level + "\n§7XP: §f" + Kit.dots(xp)));
             if (i < SLAYER_KEYS.length - 1) out.append("§8/");
         }

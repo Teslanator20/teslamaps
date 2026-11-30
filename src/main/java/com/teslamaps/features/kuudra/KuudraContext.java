@@ -13,7 +13,7 @@ public final class KuudraContext {
         Kuudra.LISTENERS.add((prev, now) -> {
             if (now == Kuudra.Phase.SUPPLIES) {
                 KuudraSupplyHelper.reset();
-                KuudraSupplySplits.reset();
+                KuudraSupply.reset();
             } else if (now == Kuudra.Phase.NONE) {
                 KuudraSupplyHelper.reset();
             }

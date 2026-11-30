@@ -89,30 +89,14 @@ public class PetData {
     }
 
     public int getRarityOrdinal() {
-        return switch (tier.toUpperCase()) {
-            case "COMMON" -> 0;
-            case "UNCOMMON" -> 1;
-            case "RARE" -> 2;
-            case "EPIC" -> 3;
-            case "LEGENDARY" -> 4;
-            case "MYTHIC" -> 5;
-            default -> 0;
-        };
+        return Math.max(0, com.teslamaps.features.pets.PetRarity.ordinal(tier));
     }
 
     public int getCandyUsed() { return candyUsed; }
 
     /** The paragraph colour hypixel uses for this rarity. */
     public String getRarityCode() {
-        return switch (tier.toUpperCase()) {
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            case "DIVINE" -> "§b";
-            default -> "§f";
-        };
+        return com.teslamaps.features.pets.PetRarity.ordinal(tier) < 0 ? "§f" : com.teslamaps.features.pets.PetRarity.code(tier);
     }
 
 
@@ -124,6 +108,8 @@ public class PetData {
             case "EPIC" -> 0xFFAA00AA;
             case "LEGENDARY" -> 0xFFFFAA00;
             case "MYTHIC" -> 0xFFFF55FF;
+            case "SPECIAL" -> 0xFFFF5555;
+            case "VERY_SPECIAL" -> 0xFFAA0000;
             default -> 0xFFFFFFFF;
         };
     }

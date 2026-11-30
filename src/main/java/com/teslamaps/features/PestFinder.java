@@ -4,18 +4,14 @@ package com.teslamaps.features;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.registry.Feature;
-import com.teslamaps.registry.HudEditElement;
 import com.teslamaps.render.ESPRenderer;
-import com.teslamaps.render.gui.HudStyle;
 import com.teslamaps.utils.ItemUtil;
 import com.teslamaps.utils.KeyNames;
 import com.teslamaps.utils.SkyblockUtils;
 import com.teslamaps.utils.StringUtil;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
@@ -25,22 +21,19 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Infested plots as a clickable panel, plot walls and labels in the world, and a teleport to the nearest one. */
+/** Infested plot data for the Pest Overlay, plot walls and labels in the world, and a teleport to the nearest one. */
 public final class PestFinder {
 
-    private static final int PAD = 5;
-    private static final int LINE = 10;
     private static final int MIN_Y = 66;
     private static final int MAX_Y = 102;
 
-    private record Infested(int slot, String name, String label, double midX, double midZ, Vec3 labelPos) {}
+    private record Infested(int slot, String name, String amount, String label, double midX, double midZ, Vec3 labelPos) {}
 
     private static final List<Infested> infested = new ArrayList<>();
     private static final Map<String, Integer> counts = new HashMap<>();
-    private static final List<String> lines = new ArrayList<>();
+    private static final List<String[]> rows = new ArrayList<>();
     private static final List<Vec3>[] walls = new List[25];
     private static final float[][] wallWidths = new float[25][];
-    private static int width = 60;
     private static int ticks;
     private static long lastHeld;
     private static long lastKey;
@@ -52,16 +45,12 @@ public final class PestFinder {
     private static TeslaMapsConfig cfg() { return TeslaMapsConfig.get(); }
 
     public static void register() {
-        HudEditElement.of("pestFinder", "Pest Finder").ctx(HudEditElement.HudCtx.GARDEN).section("Garden")
-                .enabled(() -> cfg().pestFinder)
-                .size(() -> width, () -> height())
-                .preview(PestFinder::draw);
         Feature.of("PestFinder").section("Garden")
-                .when(() -> cfg().pestFinder || cfg().pestFinderBorders || cfg().pestFinderKey != -1 || cfg().pestFinderNoPestTitle)
+                .when(() -> (cfg().pestOverlay && cfg().pestOverlayAlivePlots) || cfg().pestFinderBorders
+                        || cfg().pestFinderKey != -1 || cfg().pestFinderNoPestTitle)
                 .tick(PestFinder::tick)
                 .serverChat(PestFinder::onChat)
-                .world(PestFinder::renderWorld)
-                .hudForeground("pestfinder", PestFinder::render);
+                .world(PestFinder::renderWorld);
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("tpinfested").executes(c -> {
                     teleportNearest();
@@ -123,23 +112,25 @@ public final class PestFinder {
             String amount = count == null || count <= 0 ? "?" : count.toString();
             String label = "§e" + amount + " §c" + ("1".equals(amount) ? "pest" : "pests") + " §7in §bPlot " + name;
             int col = slot % 5, row = slot / 5;
-            infested.add(new Infested(slot, name, label, (col - 2) * 96.0, (row - 2) * 96.0,
+            infested.add(new Infested(slot, name, amount, label, (col - 2) * 96.0, (row - 2) * 96.0,
                     new Vec3((col - 2) * 96.0, mc.player.getEyeY(), (row - 2) * 96.0)));
         }
         counts.keySet().removeIf(k -> !alive.contains(k) && !k.equals("The Barn"));
         Vec3 pos = mc.player.position();
         playerSlot = slotAt(pos.x, pos.z);
+        rows.clear();
+        for (Infested i : infested) rows.add(new String[]{i.name, i.amount});
+    }
 
-        lines.clear();
-        lines.add("§6Total pests: §e" + PestData.alive() + "§6/§e8");
-        for (Infested i : infested) lines.add(i.label);
-        if (infested.isEmpty() && PestData.alive() > 0) {
-            lines.add("§e" + PestData.alive() + " §6bugged pests!");
-            lines.add("§cOpen /desk or enable the Pests widget");
-        }
-        int w = 0;
-        for (String l : lines) w = Math.max(w, mc.font.width(l));
-        width = w + PAD * 2;
+    /** Infested plots for the Pest Overlay: {name, count or "?"}. */
+    public static List<String[]> rows() {
+        return rows;
+    }
+
+    public static void teleport(int index) {
+        Minecraft mc = Minecraft.getInstance();
+        if (index < 0 || index >= infested.size() || mc.getConnection() == null) return;
+        mc.getConnection().sendCommand("plottp " + infested.get(index).name);
     }
 
     private static int slotAt(double x, double z) {
@@ -255,46 +246,5 @@ public final class PestFinder {
         w.add(0f);
         pts.add(new Vec3(x2, y2, z2));
         w.add(width);
-    }
-
-    // --- hud ---
-
-    private static int height() {
-        return Math.max(1, lines.size()) * LINE + PAD * 2 - 1;
-    }
-
-    private static void render(GuiGraphicsExtractor g, DeltaTracker d) {
-        TeslaMapsConfig c = cfg();
-        if (!c.pestFinder || !SkyblockUtils.isInGarden() || !shown()) return;
-        draw(g, Minecraft.getInstance(), c.pestFinderX, c.pestFinderY, c.pestFinderScale);
-    }
-
-    public static boolean visible() {
-        TeslaMapsConfig c = cfg();
-        return c.pestFinder && c.section("Garden") && SkyblockUtils.isInGarden() && shown();
-    }
-
-    public static void draw(GuiGraphicsExtractor g, Minecraft mc, int x, int y, float scale) {
-        List<String> show = lines.isEmpty() ? List.of("§6Total pests: §e3§6/§e8", "§e3 §cpests §7in §bPlot 12") : lines;
-        int w = lines.isEmpty() ? 110 : width;
-        g.pose().pushMatrix();
-        g.pose().translate(x, y);
-        g.pose().scale(scale, scale);
-        HudStyle.panel(g, 0, 0, w, show.size() * LINE + PAD * 2 - 1, 4);
-        for (int i = 0; i < show.size(); i++) g.text(mc.font, show.get(i), PAD, PAD + i * LINE, 0xFFFFFFFF);
-        g.pose().popMatrix();
-    }
-
-    public static int width(float scale) { return (int) (width * scale); }
-
-    public static int height(float scale) { return (int) (height() * scale); }
-
-    /** Click on a plot row (inventory open) teleports there. */
-    public static void onClick(double mouseX, double mouseY, int button) {
-        TeslaMapsConfig c = cfg();
-        int row = (int) Math.floor(((mouseY - c.pestFinderY) / c.pestFinderScale - PAD) / LINE) - 1;
-        if (row < 0 || row >= infested.size()) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.getConnection() != null) mc.getConnection().sendCommand("plottp " + infested.get(row).name);
     }
 }

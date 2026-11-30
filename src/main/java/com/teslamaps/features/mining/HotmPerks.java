@@ -48,18 +48,18 @@ public class HotmPerks {
                     TeslaMapsConfig c = b.config();
                     b.label("HotM Menu");
                     b.toggle("HotM Perk Highlight", () -> c.hotmHighlight, v -> c.hotmHighlight = v)
-                            .desc("Tints enabled and disabled perks in the Heart of the Mountain menu.");
+                            .desc("Tints enabled and disabled perks in the Heart of the Mountain menu");
                     b.color("  Enabled Color", () -> c.colorHotmEnabled, v -> c.colorHotmEnabled = v);
                     b.color("  Disabled Color", () -> c.colorHotmDisabled, v -> c.colorHotmDisabled = v);
                     b.toggle("HotM Tokens On Heart Item", () -> c.hotmTokenStack, v -> c.hotmTokenStack = v)
-                            .desc("Unused Tokens of the Mountain on the heart item.");
+                            .desc("Unused Tokens of the Mountain on the heart item");
                     b.toggle("Sky Mall Display", () -> c.hotmSkyMallDisplay, v -> c.hotmSkyMallDisplay = v)
-                            .desc("HUD line with today's Sky Mall buff, read from chat and the HotM menu.")
+                            .desc("HUD line with today's Sky Mall buff")
                             .tags("sky mall", "skymall", "hotm");
                     b.toggle("  Only On Mining Islands", () -> c.hotmSkyMallMiningOnly, v -> c.hotmSkyMallMiningOnly = v);
                     HotmPowderGoal.config(b);
                     b.toggle("HotM Perk Level", () -> c.hotmLevelStack, v -> c.hotmLevelStack = v)
-                            .desc("Perk level in the bottom right of each slot in the Heart of the Mountain menu, gold at max level.")
+                            .desc("Perk level on each HotM slot, gold at max")
                             .tags("hotm", "perk", "level", "slot text");
                 });
         skyMall = Feature.of("HotmSkyMall").section("Mining").when(() -> cfg().hotmSkyMallDisplay)

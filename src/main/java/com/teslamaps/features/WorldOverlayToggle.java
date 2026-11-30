@@ -24,7 +24,7 @@ public final class WorldOverlayToggle {
                 .tickAlways(WorldOverlayToggle::tick)
                 .config("Render", b -> {
                     b.keybind("Hide World Overlays Key", () -> cfg().worldOverlayKey, v -> cfg().worldOverlayKey = v)
-                            .desc("Press to hide or show every ESP box, tracer, waypoint and glow of this mod. Toggles stay as they are.")
+                            .desc("Hides or shows all ESP, tracers, waypoints and glow")
                             .tags("esp", "waypoints", "screenshot", "overlay", "hide");
                     b.toggle("  Fade", () -> cfg().worldOverlayFade, v -> cfg().worldOverlayFade = v)
                             .desc("Fades over one second instead of switching instantly");

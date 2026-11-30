@@ -350,7 +350,7 @@ public class PetTracker {
             if (p.type == null || (p == PetStore.active() && p.type.equals(internalName))) continue;
             String type = PetConstants.petType(p.type);
             if (type == null) continue;
-            double r = rate + ("PET_ITEM_EXP_SHARE".equals(p.heldItem) && canHoldItem(p.type, p.level) ? 0.25 : 0);
+            double r = rate + ("PET_ITEM_EXP_SHARE".equals(p.heldItem) && canHoldItem(p.type, p.level) ? 0.15 : 0);
             double base = baseMultiplier(type, skill);
             if (r <= 0 || base <= 0) continue;
             double cut = gain * r * base;
@@ -467,7 +467,7 @@ public class PetTracker {
 
     private static boolean enabled() {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        return (c.petOverlay || c.griffinPetWarning || c.petLevelTracker) && c.section("Skills");
+        return (c.petOverlay || c.griffinPetWarning) && c.section("Skills");
     }
 
     /** Rarity from the color code right before the pet name in a raw tab line, null when none. */
@@ -489,21 +489,14 @@ public class PetTracker {
             case "5" -> "EPIC";
             case "6" -> "LEGENDARY";
             case "d" -> "MYTHIC";
+            case "c" -> "SPECIAL";
+            case "4" -> "VERY_SPECIAL";
             default -> null;
         };
     }
 
     public static String rarityColor() {
-        if (rarity == null) return "§7";
-        return switch (rarity) {
-            case "COMMON" -> "§f";
-            case "UNCOMMON" -> "§a";
-            case "RARE" -> "§9";
-            case "EPIC" -> "§5";
-            case "LEGENDARY" -> "§6";
-            case "MYTHIC" -> "§d";
-            default -> "§7";
-        };
+        return PetRarity.code(rarity);
     }
 
     private static double parseCompact(String s) {

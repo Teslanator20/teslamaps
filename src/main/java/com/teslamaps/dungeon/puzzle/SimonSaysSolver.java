@@ -90,7 +90,7 @@ public class SimonSaysSolver {
             return;
         }
 
-        if (lastLanternTick >= 0) {
+        if (firstPhase && lastLanternTick >= 0) {
             lastLanternTick++;
             if (lastLanternTick > 10) {
                 int buttonCount = 0;
@@ -103,6 +103,7 @@ public class SimonSaysSolver {
                     TeslaMaps.debug("[SimonSays] Grid reset detected");
                     firstPhase = false;
                     startClickCount = 0;
+                    lastLanternTick = -1;
                 }
             }
         }
@@ -164,8 +165,14 @@ public class SimonSaysSolver {
                     }
                 }
             } else if (newState.isAir()) {
-                clickSequence.clear();
-                clickIndex = 0;
+                int air = 0;
+                for (BlockPos p : GRID) {
+                    if (p.equals(pos) || mc.level.getBlockState(p).isAir()) air++;
+                }
+                if (air > 8) {
+                    clickSequence.clear();
+                    clickIndex = 0;
+                }
             }
         }
     }

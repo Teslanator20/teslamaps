@@ -135,7 +135,7 @@ public final class StashCompact {
         String extra = w.types > 0 ? ", " + main + "totalling " + accent + w.types + " type" + (w.types == 1 ? "" : "s") + main : "";
         String action = view ? "view" : "pickup";
         String command = view ? "/viewstash " + w.type : "/pickupstash";
-        Component line = Component.literal(main + "You have " + accent + String.format("%,d", w.count) + " " + main + noun
+        Component line = Component.literal(main + "You have " + accent + String.format(java.util.Locale.ROOT, "%,d", w.count) + " " + main + noun
                         + " in stash" + extra + ". " + main + "Click to " + accent + action + " " + main + "your stash!")
                 .withStyle(s -> s.withClickEvent(new ClickEvent.RunCommand(command))
                         .withHoverEvent(new HoverEvent.ShowText(Component.literal("§eClick to " + action + " your " + w.type + " stash!"))));

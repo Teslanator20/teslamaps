@@ -63,8 +63,7 @@ public final class MaxwellHud {
                     TeslaMapsConfig c = cfg();
                     b.label("Maxwell Power");
                     b.toggle("Maxwell Power HUD", () -> c.maxwellHud, v -> { c.maxwellHud = v; timer = 0; })
-                            .desc("Your Accessory Power and Maxwell tunings. Open \"Your Bags\" and talk to Maxwell once to fill it. "
-                                    + "Position in /tmap gui.")
+                            .desc("Your Magical Power and Maxwell tunings")
                             .tags("maxwell", "power", "tuning", "magical power", "accessory");
                     b.toggle("  Show Magical Power", () -> c.maxwellHudMp, v -> { c.maxwellHudMp = v; timer = 0; });
                     b.toggle("  Show Tunings", () -> c.maxwellHudTunings, v -> { c.maxwellHudTunings = v; timer = 0; });

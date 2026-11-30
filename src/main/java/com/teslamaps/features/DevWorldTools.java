@@ -88,16 +88,16 @@ public final class DevWorldTools {
         FEATURE.tick(DevWorldTools::tick).world(DevWorldTools::render)
                 .config("Dev & Debug", b -> {
                     b.toggle("Dev World Tools", () -> cfg().devWorldTools, v -> cfg().devWorldTools = v)
-                            .desc("Region selection, parkour recorder and a path graph editor for collecting coordinates");
+                            .desc("Region select, parkour recorder and graph editor");
                     b.toggle("  Region Select (wooden axe)", () -> cfg().devRegionSelect, v -> cfg().devRegionSelect = v)
-                            .desc("Left / right click a block with a wooden axe, then /tmap devtools region copy");
+                            .desc("Wooden axe picks two corners, /tmap devtools region copy");
                     b.toggle("  Parkour Recorder", () -> cfg().devParkourRecorder, v -> cfg().devParkourRecorder = v)
                             .desc("Saves the block under you per key press and copies the list as JSON");
                     b.keybind("    Save Position Key", () -> cfg().devParkourSaveKey, v -> cfg().devParkourSaveKey = v);
                     b.keybind("    Remove Last Key", () -> cfg().devParkourDeleteKey, v -> cfg().devParkourDeleteKey = v)
                             .desc("Sneak = clear all, empty list = load from clipboard");
                     b.toggle("  Graph Editor", () -> cfg().devGraphEditor, v -> cfg().devGraphEditor = v)
-                            .desc("Nodes + edges, export with /tmap devtools graph export (SkyHanni graph format)");
+                            .desc("Nodes and edges, export with /tmap devtools graph export");
                     b.keybind("    Place Node Key", () -> cfg().devGraphPlaceKey, v -> cfg().devGraphPlaceKey = v);
                     b.keybind("    Select Nearest Key", () -> cfg().devGraphSelectKey, v -> cfg().devGraphSelectKey = v)
                             .desc("Sneak = connect / disconnect the nearest node with the active one");

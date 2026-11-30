@@ -49,11 +49,11 @@ public final class ChatExtras {
     public static void register() {
         Feature.of("ChatScamWarning").section("Chat").when(() -> cfg().chatScamWarning)
                 .config("Chat", b -> b.toggle("Scam Warning", () -> cfg().chatScamWarning, v -> cfg().chatScamWarning = v)
-                        .desc("Marks player messages that fake a system line (lost coins, guild kick, staff, padding to a new line) with a red \"Likely scam\""));
+                        .desc("Flags player messages that fake system lines"));
         Feature.of("ChatMute").section("Chat").when(() -> cfg().chatMute)
                 .config("Chat", b -> {
                     b.toggle("Mute Players", () -> cfg().chatMute, v -> cfg().chatMute = v)
-                            .desc("Hides every message of the listed players: all chat, party, guild (bridge names too), co-op and DMs");
+                            .desc("Hides all chat from the listed players");
                     b.searchList("  Muted Players", () -> new ArrayList<>(cfg().chatMutedPlayers),
                             n -> cfg().chatMutedPlayers.contains(n),
                             n -> { if (!cfg().chatMutedPlayers.remove(n)) cfg().chatMutedPlayers.add(n); });
@@ -62,7 +62,7 @@ public final class ChatExtras {
         Feature.of("HideFarDeaths").section("Chat").when(() -> cfg().hideFarDeaths)
                 .tick(ChatExtras::tick)
                 .config("Chat", b -> b.toggle("Hide Far Death Messages", () -> cfg().hideFarDeaths, v -> cfg().hideFarDeaths = v)
-                        .desc("Hides \"☠ <player> ...\" lines of players who were not within 25 blocks in the last 30 s. Not in Dungeons or Kuudra"));
+                        .desc("Hides ☠ lines of players who were not near you"));
 
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> d.register(ClientCommands.literal("tmap")
                 .then(ClientCommands.literal("mute")

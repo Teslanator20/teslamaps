@@ -35,10 +35,10 @@ public final class HuntingBoxSlots {
                     TeslaMapsConfig c = b.config();
                     b.label("Hunting Box Slots");
                     b.toggle("Hunting Box Owned Amount", () -> c.huntingBoxSlotCount, v -> c.huntingBoxSlotCount = v)
-                            .desc("Hunting Box: how many of each shard you hold, in the slot corner (10k+ shortened)")
+                            .desc("Shard amount in each Hunting Box slot corner")
                             .tags("hunting box", "shard", "count", "owned");
                     b.toggle("Hunting Box Sell Price", () -> c.huntingBoxPriceTooltip, v -> c.huntingBoxPriceTooltip = v)
-                            .desc("Hunting Box tooltip: bazaar instant-sell value of the stack, hold Shift for the price per shard")
+                            .desc("Tooltip shows bazaar sell value, Shift for per shard")
                             .tags("hunting box", "shard", "price", "tooltip");
                 });
         net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, ctx, flag, lines) -> {

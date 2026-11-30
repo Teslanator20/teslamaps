@@ -1,7 +1,6 @@
 package com.teslamaps.features.theend;
 
-// Ported from GanKura's DragonHandler / DragonStatusHud / RareDropScanner, live weight from SkyHanni's DragonFeatures.kt,
-// drop counters after SkyblockAddons' DragonTracker
+// Ported from GanKura's DragonHandler / DragonStatusHud, live weight from SkyHanni's DragonFeatures.kt
 import com.teslamaps.config.TeslaMapsConfig;
 import com.teslamaps.features.CropStats;
 import com.teslamaps.registry.Feature;
@@ -21,12 +20,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -53,7 +47,6 @@ public final class DragonFight {
 
     private static final int LQ_LEGENDARY = 450;
     private static final int LQ_EPIC = 449;
-    private static final int LOOT_SCAN_TICKS = 1200;
 
     private static String eggState = "Scanning";
     private static int eyes, playerEyes;
@@ -64,15 +57,12 @@ public final class DragonFight {
     private static long lastChat;
     private static double liveDamage, liveTopDamage;
     private static int livePlace;
-    private static int lootScanTicks;
-    private static boolean lootScanning, petFound, aotdFound;
 
     private static List<String> statusLines = List.of();
-    private static List<String> dropLines = List.of();
-    private static int statusW, dropW;
+    private static int statusW;
     private static Object lastLevel;
     private static int ticks;
-    private static HudEditElement statusHud, dropHud;
+    private static HudEditElement statusHud;
 
     private DragonFight() {}
 
@@ -83,52 +73,31 @@ public final class DragonFight {
                 .enabled(() -> cfg().endProtector && cfg().dragonTracker && cfg().dragonStatusHud)
                 .size(() -> Math.max(statusW, 110), () -> CropStats.linesHeight(Math.max(statusLines.size(), 5)))
                 .preview((g, mc, x, y, s) -> CropStats.drawLines(g, mc, x, y, s, sampleStatus(), 130));
-        dropHud = HudEditElement.of("dragonDrops", "Dragon Drops").section("The End").ctx(HudEditElement.HudCtx.THE_END)
-                .enabled(() -> cfg().endProtector && cfg().dragonTracker && cfg().dragonDropTracker)
-                .size(() -> Math.max(dropW, 110), () -> CropStats.linesHeight(Math.max(dropLines.size(), 9)))
-                .preview((g, mc, x, y, s) -> CropStats.drawLines(g, mc, x, y, s, buildDropLines(), Math.max(dropW, 130)));
         Feature.of("DragonFight").section("The End").when(() -> cfg().endProtector && cfg().dragonTracker)
                 .tick(DragonFight::tick)
                 .serverChat(DragonFight::onChat)
-                .hudHiddenInInventory("dragonstatus", DragonFight::renderStatus)
-                .hudHiddenInInventory("dragondrops", DragonFight::renderDrops);
+                .hudHiddenInInventory("dragonstatus", DragonFight::renderStatus);
     }
 
     /** Rows under the Protector Tracker in TheEndCategory. */
     public static void config(ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("  Ender Dragon Tracker", () -> c.dragonTracker, v -> c.dragonTracker = v)
-                .desc("Dragon's Nest: egg state, eyes, dragon type, spawn alert, DPS and loot quality after the kill")
+                .desc("Dragon's Nest: egg, eyes, dragon type, DPS and loot quality")
                 .tags("dragon", "superior", "eyes", "loot quality", "weight");
         b.toggle("    Status HUD", () -> c.dragonStatusHud, v -> c.dragonStatusHud = v)
-                .desc("Egg Ready/Hatching (countdown)/Spawned/Respawning, eyes placed (yours) and the type. Position in /tmap gui");
+                .desc("Egg state, your eyes placed and the dragon type");
         b.toggle("    Live Weight", () -> c.dragonWeightLine, v -> c.dragonWeightLine = v)
-                .desc("Current weight in the status HUD from your eyes, placement (tab Dragon widget) and damage (scoreboard)");
+                .desc("Live loot weight from your eyes, placement and damage");
         b.toggle("    Spawn Title", () -> c.dragonSpawnTitle, v -> c.dragonSpawnTitle = v)
-                .desc("\"<TYPE> DRAGON!\" when the dragon spawns, only for the types picked below");
+                .desc("\"<TYPE> DRAGON!\" alert on spawn, only for the types picked below");
         b.searchList("      Alert Types", () -> TYPES, t -> c.dragonAlertTypes.contains(t),
                 t -> { if (!c.dragonAlertTypes.remove(t)) c.dragonAlertTypes.add(t); });
         b.toggle("      Superior: Wither Sound", () -> c.dragonSuperiorSound, v -> c.dragonSuperiorSound = v);
         b.toggle("    DPS In Chat", () -> c.dragonDpsChat, v -> c.dragonDpsChat = v)
                 .desc("Fight time and your DPS after DRAGON DOWN, hover for the top 3");
         b.toggle("    Loot Quality In Chat", () -> c.dragonLootQualityChat, v -> c.dragonLootQualityChat = v)
-                .desc("Placement + 100 x your eyes + damage share; hover shows if a Legendary/Epic Ender Dragon pet was possible");
-        b.toggle("    Drop Tracker HUD", () -> c.dragonDropTracker, v -> c.dragonDropTracker = v)
-                .desc("Dragons with your eyes: last 3 types, since Superior / AOTD / pet, Ender Dragon pets, AOTDs, eyes placed. Position in /tmap gui")
-                .tags("drags since", "pet", "aotd");
-        b.toggle("      Drop Alert", () -> c.dragonDropAlert, v -> c.dragonDropAlert = v)
-                .desc("\"DROP!\" title and sound when an Ender Dragon pet or AOTD drops for you");
-        b.button("      Reset Drop Counts", () -> {
-            c.dragonTrackSinceSuperior = 0;
-            c.dragonTrackSinceAotd = 0;
-            c.dragonTrackSincePet = 0;
-            c.dragonTrackEyes = 0;
-            c.dragonLegendaryPets = 0;
-            c.dragonEpicPets = 0;
-            c.dragonAotds = 0;
-            c.dragonTrackLast.clear();
-            TeslaMapsConfig.save();
-        });
+                .desc("Chat line with loot weight: placement + 100 x eyes + damage share");
     }
 
     private static void reset() {
@@ -140,7 +109,6 @@ public final class DragonFight {
         top1Damage = top2Damage = top3Damage = 0;
         liveDamage = liveTopDamage = 0;
         livePlace = 0;
-        lootScanning = false;
     }
 
     private static long now() {
@@ -159,20 +127,20 @@ public final class DragonFight {
             if (m.find()) {
                 eyes = Integer.parseInt(m.group(1));
                 eggState = "Ready";
-                if (EYE_SELF.matcher(msg).find()) selfEye(c, 1);
+                if (EYE_SELF.matcher(msg).find()) playerEyes++;
                 lastChat = System.currentTimeMillis();
                 return;
             }
             if (EYE_PLACED_8.matcher(msg).find()) {
                 eyes = 8;
                 eggState = "Hatching";
-                if (EYE_SELF.matcher(msg).find()) selfEye(c, 1);
+                if (EYE_SELF.matcher(msg).find()) playerEyes++;
                 spawnTargetTicks = now() + 180;
                 lastChat = System.currentTimeMillis();
                 return;
             }
             if (EYE_RECOVERED.matcher(msg).find()) {
-                if (playerEyes > 0) selfEye(c, -1);
+                if (playerEyes > 0) playerEyes--;
                 if (eyes > 0) eyes--;
                 eggState = "Ready";
                 lastChat = System.currentTimeMillis();
@@ -203,17 +171,12 @@ public final class DragonFight {
         if (msg.endsWith("DRAGON DOWN!")) {
             Matcher m = DOWN.matcher(msg);
             if (!m.matches()) return;
-            String t = m.group(1).charAt(0) + m.group(1).substring(1).toLowerCase(Locale.ROOT);
             eggState = "Respawning";
             spawnTargetTicks = 0;
             type = null;
             eyes = 0;
             fightEndTicks = now();
             lastChat = System.currentTimeMillis();
-            if (playerEyes > 0) countKill(c, t);
-            lootScanning = true;
-            lootScanTicks = 0;
-            petFound = aotdFound = false;
             return;
         }
 
@@ -248,14 +211,6 @@ public final class DragonFight {
         }
     }
 
-    private static void selfEye(TeslaMapsConfig c, int d) {
-        playerEyes = Math.max(0, playerEyes + d);
-        if (c.dragonDropTracker) {
-            c.dragonTrackEyes = Math.max(0, c.dragonTrackEyes + d);
-            TeslaMapsConfig.save();
-        }
-    }
-
     private static void alert(TeslaMapsConfig c, String t) {
         if (!c.dragonSpawnTitle || !c.dragonAlertTypes.contains(t)) return;
         Minecraft mc = Minecraft.getInstance();
@@ -267,16 +222,6 @@ public final class DragonFight {
         mc.gui.hud.setTimes(5, 50, 10);
         mc.gui.hud.setTitle(title);
         mc.gui.hud.setSubtitle(Component.empty());
-    }
-
-    private static void countKill(TeslaMapsConfig c, String t) {
-        if (!c.dragonDropTracker) return;
-        c.dragonTrackSinceSuperior = "Superior".equals(t) ? 0 : c.dragonTrackSinceSuperior + 1;
-        c.dragonTrackSinceAotd++;
-        c.dragonTrackSincePet++;
-        c.dragonTrackLast.add(0, t);
-        while (c.dragonTrackLast.size() > 3) c.dragonTrackLast.remove(c.dragonTrackLast.size() - 1);
-        TeslaMapsConfig.save();
     }
 
     private static void report(Matcher m) {
@@ -321,7 +266,7 @@ public final class DragonFight {
         if (mc.player == null) return;
         TeslaMapsConfig c = cfg();
         if (c.dragonDpsChat && secs > 0) {
-            MutableComponent msg = Component.literal(String.format("§dYour Dragon DPS: §l§o%s §r§7(%.1fs) ", dps(myDamage / secs), secs));
+            MutableComponent msg = Component.literal(String.format(Locale.ROOT, "§dYour Dragon DPS: §l§o%s §r§7(%.1fs) ", dps(myDamage / secs), secs));
             if (top1Damage > 0) {
                 MutableComponent hover = Component.literal("§d§lTop 3 DPS\n");
                 hover.append(Component.literal("§e#1 §f" + top1Name + " §7- §d§l§o" + dps(top1Damage / secs)));
@@ -347,7 +292,7 @@ public final class DragonFight {
     }
 
     private static String dps(double v) {
-        return v >= 1000 ? String.format("%,.1fk", v / 1000.0) : String.format("%,.1f", v);
+        return v >= 1000 ? String.format(Locale.ROOT, "%,.1fk", v / 1000.0) : String.format(Locale.ROOT, "%,.1f", v);
     }
 
     private static void tick() {
@@ -358,22 +303,17 @@ public final class DragonFight {
         }
         if (!EndProtector.inArea()) {
             statusLines = List.of();
-            dropLines = List.of();
             return;
         }
         TeslaMapsConfig c = cfg();
-        if (c.dragonDropTracker && lootScanning) scanLoot(mc, c);
         if (++ticks % 10 == 0) {
             readTab();
             if (c.dragonWeightLine && "Hatched".equals(eggState)) readScoreboard();
         }
         if (ticks % 2 != 0) return;
         List<String> s = c.dragonStatusHud ? buildStatus(c) : List.of();
-        List<String> d = c.dragonDropTracker ? buildDropLines() : List.of();
         statusW = width(mc, s);
-        dropW = width(mc, d);
         statusLines = s;
-        dropLines = d;
     }
 
     private static int width(Minecraft mc, List<String> lines) {
@@ -476,7 +416,7 @@ public final class DragonFight {
         String egg;
         if ("Hatching".equals(eggState)) {
             double rem = Math.max(0, spawnTargetTicks - ServerTicks.now());
-            egg = rem > 0 ? String.format("Egg: §eHatching §c(%.1fs)", rem / 20.0) : "Egg: §eHatching §e(Soon)";
+            egg = rem > 0 ? String.format(Locale.ROOT, "Egg: §eHatching §c(%.1fs)", rem / 20.0) : "Egg: §eHatching §e(Soon)";
         } else if ("Hatched".equals(eggState)) {
             egg = "§cEgg: Hatched (Spawned)";
         } else {
@@ -510,95 +450,11 @@ public final class DragonFight {
                 "§6Current Weight: §f412 §7(#2)");
     }
 
-    private static List<String> buildDropLines() {
-        TeslaMapsConfig c = cfg();
-        List<String> out = new ArrayList<>(9);
-        out.add("§5§lDragon Drops");
-        StringBuilder last = new StringBuilder("§7Last: ");
-        if (c.dragonTrackLast.isEmpty()) last.append("§8-");
-        for (int i = 0; i < c.dragonTrackLast.size(); i++) {
-            if (i > 0) last.append("§7, ");
-            String t = c.dragonTrackLast.get(i);
-            last.append(typeColor(t)).append(t);
-        }
-        out.add(last.toString());
-        out.add("§eSince Superior§f: " + c.dragonTrackSinceSuperior);
-        out.add("§6Since AOTD§f: " + c.dragonTrackSinceAotd);
-        out.add("§dSince Pet§f: " + c.dragonTrackSincePet);
-        out.add("§7[Lvl 1] §6Ender Dragon§f: " + c.dragonLegendaryPets);
-        out.add("§7[Lvl 1] §5Ender Dragon§f: " + c.dragonEpicPets);
-        out.add("§6Aspect of the Dragons§f: " + c.dragonAotds);
-        out.add("§5Eyes Placed§f: " + c.dragonTrackEyes);
-        return out;
-    }
-
-    private static void scanLoot(Minecraft mc, TeslaMapsConfig c) {
-        if (++lootScanTicks > LOOT_SCAN_TICKS || (petFound && aotdFound)) {
-            lootScanning = false;
-            return;
-        }
-        if (lootScanTicks % 5 != 0) return;
-        AABB box = mc.player.getBoundingBox().inflate(30.0);
-        for (Entity e : mc.level.getEntities((Entity) null, box, x -> (x instanceof ArmorStand || x instanceof ItemEntity) && x.hasCustomName())) {
-            Component name = e.getCustomName();
-            if (name == null) continue;
-            String text = name.getString();
-            if (!petFound && e instanceof ArmorStand && text.contains("[Lvl 1] Ender Dragon")) {
-                if (hasColor(name, ChatFormatting.GOLD)) {
-                    c.dragonLegendaryPets++;
-                    petDrop(mc, c, ChatFormatting.GOLD, c.dragonLegendaryPets);
-                } else if (hasColor(name, ChatFormatting.DARK_PURPLE)) {
-                    c.dragonEpicPets++;
-                    petDrop(mc, c, ChatFormatting.DARK_PURPLE, c.dragonEpicPets);
-                }
-            } else if (!aotdFound && text.contains("Aspect of the Dragons")) {
-                aotdFound = true;
-                c.dragonAotds++;
-                c.dragonTrackSinceAotd = 0;
-                TeslaMapsConfig.save();
-                notifyDrop(mc, c, Component.literal("Aspect of the Dragons").withStyle(ChatFormatting.GOLD), c.dragonAotds);
-            }
-        }
-    }
-
-    private static void petDrop(Minecraft mc, TeslaMapsConfig c, ChatFormatting rarity, int count) {
-        petFound = true;
-        c.dragonTrackSincePet = 0;
-        TeslaMapsConfig.save();
-        notifyDrop(mc, c, Component.literal("[Lvl 1] ").withStyle(ChatFormatting.GRAY)
-                .append(Component.literal("Ender Dragon").withStyle(rarity)), count);
-    }
-
-    private static void notifyDrop(Minecraft mc, TeslaMapsConfig c, Component item, int count) {
-        if (!c.dragonDropAlert) return;
-        mc.gui.hud.setTimes(5, 60, 20);
-        mc.gui.hud.setTitle(Component.literal("DROP!").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-        mc.gui.hud.setSubtitle(Component.empty().append(item).append(Component.literal(" x" + count).withStyle(ChatFormatting.GRAY)));
-        LoudSound.play(SoundEvents.PLAYER_LEVELUP, 1.0f, 0.5f);
-    }
-
-    private static boolean hasColor(Component text, ChatFormatting target) {
-        TextColor want = TextColor.fromLegacyFormat(target);
-        if (want == null) return false;
-        if (want.equals(text.getStyle().getColor())) return true;
-        if (text.getString().contains(target.toString())) return true;
-        for (Component s : text.getSiblings()) if (hasColor(s, target)) return true;
-        return false;
-    }
-
     private static void renderStatus(GuiGraphicsExtractor g, DeltaTracker d) {
         List<String> l = statusLines;
         if (l.isEmpty() || statusHud == null) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.gui.hud.isHidden()) return;
         CropStats.drawLines(g, mc, statusHud.x(), statusHud.y(), statusHud.scale(), l, statusW);
-    }
-
-    private static void renderDrops(GuiGraphicsExtractor g, DeltaTracker d) {
-        List<String> l = dropLines;
-        if (l.isEmpty() || dropHud == null) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.gui.hud.isHidden()) return;
-        CropStats.drawLines(g, mc, dropHud.x(), dropHud.y(), dropHud.scale(), l, dropW);
     }
 }

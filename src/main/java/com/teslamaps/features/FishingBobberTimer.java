@@ -89,7 +89,7 @@ public class FishingBobberTimer {
             return;
         }
         double seconds = (System.currentTimeMillis() - startedAt) / 1000.0;
-        timeText = String.format("%.2fs", seconds);
+        timeText = String.format(java.util.Locale.ROOT, "%.2fs", seconds);
         boolean late = c.bobberTimerThreshold && seconds >= threshold(c);
         timeColor = late ? TeslaMapsConfig.parseColor(c.colorBobberTimerLate) : TeslaMapsConfig.parseColor(c.colorBobberTimer);
         if (late && !pinged) {

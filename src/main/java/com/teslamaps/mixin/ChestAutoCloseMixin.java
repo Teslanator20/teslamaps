@@ -111,7 +111,7 @@ public abstract class ChestAutoCloseMixin {
             previouslyPressedKeys = getPressedKeys(windowHandle);
         }
 
-        if (config.autoCloseChests) {
+        if (config.autoCloseChests && !com.teslamaps.features.LegitMode.blocksCheats()) {
             ticksSinceOpen++;
             int totalDelay = config.autoCloseDelay + randomCloseOffset;
             if (ticksSinceOpen >= totalDelay) {

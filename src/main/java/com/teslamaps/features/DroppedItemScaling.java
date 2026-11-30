@@ -21,7 +21,7 @@ public final class DroppedItemScaling {
                     TeslaMapsConfig c = cfg();
                     b.label("Dropped Items");
                     b.toggle("Dropped Item Scaling", () -> c.droppedItemScaling, v -> c.droppedItemScaling = v)
-                            .desc("Draws dropped SkyBlock items bigger or smaller by rarity. 100% = vanilla size.");
+                            .desc("Dropped items scale by rarity, 100% = vanilla");
                     b.slider("  Common %", 25f, 400f, () -> c.droppedScaleCommon, v -> c.droppedScaleCommon = step(v), 0);
                     b.slider("  Uncommon %", 25f, 400f, () -> c.droppedScaleUncommon, v -> c.droppedScaleUncommon = step(v), 0);
                     b.slider("  Rare %", 25f, 400f, () -> c.droppedScaleRare, v -> c.droppedScaleRare = step(v), 0);

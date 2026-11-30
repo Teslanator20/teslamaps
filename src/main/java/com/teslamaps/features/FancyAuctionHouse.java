@@ -81,10 +81,10 @@ public final class FancyAuctionHouse {
                 .config("Inventory", b -> {
                     b.label("Fancy Auction House");
                     b.toggle("Fancy Auction Browser", () -> cfg().fancyAuctionBrowser, v -> cfg().fancyAuctionBrowser = v)
-                            .desc("Auctions Browser as a compact panel: category tabs, 24-item grid, search, page x/y with scrollbar, sort / rarity / BIN buttons (left click forward, right click back), arrow keys or scroll to flip pages.")
+                            .desc("Auction browser as a compact panel with search and tabs")
                             .tags("ah", "auction", "browser", "fancy");
                     b.toggle("Fancy Auction View", () -> cfg().fancyAuctionView, v -> cfg().fancyAuctionView = v)
-                            .desc("Single auction as a clear card: big item and price, state (Can't Afford, Top Bid, Your Auction, grace period countdown), one Buy/Bid/Collect/Cancel button, own confirm popup and an Edit Bid popup with Set Minimum Bid and a calculator.")
+                            .desc("One auction as a clean card with a single action button")
                             .tags("ah", "auction", "bid", "bin", "fancy");
                     b.info("Each panel has a Vanilla button that shows Hypixel's menu until the auction house is closed");
                 });

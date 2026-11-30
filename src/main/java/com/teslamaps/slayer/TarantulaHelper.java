@@ -44,12 +44,12 @@ public final class TarantulaHelper {
                 .config("Combat", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Tarantula Highlights", () -> c.tarantulaHighlights, v -> c.tarantulaHighlights = v)
-                            .desc("Your Tarantula fight: marks Egg Sacs and the Broodfather while hatchlings make it invincible")
+                            .desc("Marks Egg Sacs and the Broodfather in your Tarantula fight")
                             .tags("tarantula", "spider", "egg sac", "broodfather", "slayer");
                     b.toggle("  Egg Sacs", () -> c.tarantulaEggSacs, v -> c.tarantulaEggSacs = v);
                     b.color("  Egg Sac Color", () -> c.colorTarantulaEggSac, v -> c.colorTarantulaEggSac = v);
                     b.toggle("  Invincible Broodfather (T3+)", () -> c.tarantulaInvincible, v -> c.tarantulaInvincible = v)
-                            .desc("After \"kill the Broodfather's hatchlings\", until the boss moves again");
+                            .desc("Marks the Broodfather while hatchlings shield it");
                     b.color("  Invincible Color", () -> c.colorTarantulaInvincible, v -> c.colorTarantulaInvincible = v);
                 });
     }

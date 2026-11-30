@@ -46,10 +46,10 @@ public final class KuudraSupplyHelper {
                     TeslaMapsConfig c = cfg();
                     b.label("Supply Helper (Phase 1)");
                     b.toggle("Kuudra Supply Helper", () -> c.kuudraSupplyHelper, v -> c.kuudraSupplyHelper = v).legit()
-                            .desc("Phase 1 visual aid. Pick the parts below; everything shows only while supplies are out.")
+                            .desc("Phase 1 aids, shown only while supplies are out")
                             .tags("supply", "supplies", "giant", "crate", "kuudra");
                     b.toggle("  Supply Waypoints", () -> c.kuudraSupplyWaypoints, v -> c.kuudraSupplyWaypoints = v)
-                            .desc("Beacon + box where each supply lies, worked out from the giant's position and rotation, through walls");
+                            .desc("Beacon and box where each supply lies, through walls");
                     b.color("  Supply Color", () -> c.kuudraSupplyColor, v -> c.kuudraSupplyColor = v);
                     b.toggle("  Highlight Giants", () -> c.kuudraSupplyGiants, v -> c.kuudraSupplyGiants = v);
                     b.toggle("    Compact Giant Box", () -> c.kuudraSupplyGiantsCompact, v -> c.kuudraSupplyGiantsCompact = v)
@@ -59,9 +59,9 @@ public final class KuudraSupplyHelper {
                             .desc("The crates you can hit (Y 60-78, no armor)");
                     b.color("    Zombie Color", () -> c.kuudraSupplyZombieColor, v -> c.kuudraSupplyZombieColor = v);
                     b.toggle("    Show Reachable Box", () -> c.kuudraSupplyReach, v -> c.kuudraSupplyReach = v)
-                            .desc("Only the part of the crate hitbox within 3 blocks of your server eye height (sneak 1.54 / stand 1.62)");
+                            .desc("Only the part of the crate hitbox you can reach");
                     b.toggle("  Pre-Spawn Circles", () -> c.kuudraSupplyPreCircles, v -> c.kuudraSupplyPreCircles = v)
-                            .desc("Circle around each SUPPLIES marker, turns green when your fishing hook lands inside");
+                            .desc("Circle at each SUPPLIES marker, green when your hook lands in it");
                     KuudraNoPre.config(b);
                     KuudraPileWaypoints.config(b);
                 });
@@ -75,7 +75,8 @@ public final class KuudraSupplyHelper {
     }
 
     private static void tick() {
-        if (KuudraContext.phase() != KuudraContext.SUPPLIES) {
+        boolean fuel = fuelPhase();
+        if (KuudraContext.phase() != KuudraContext.SUPPLIES && !fuel) {
             if (!supplies.isEmpty() || !giants.isEmpty() || !zombies.isEmpty() || !preSpawns.isEmpty()) reset();
             return;
         }
@@ -86,7 +87,12 @@ public final class KuudraSupplyHelper {
         List<Entity> gi = new ArrayList<>(), zo = new ArrayList<>();
         List<ArmorStand> pre = new ArrayList<>();
         for (Entity e : mc.level.entitiesForRendering()) {
-            if (e instanceof Giant g) {
+            if (fuel) {
+                if (c.kuudraSupplyWaypoints && e instanceof Giant g && g.getY() < 67) {
+                    double a = Math.toRadians(g.getYRot() + 115);
+                    sup.add(BlockPos.containing(g.getX() + 4.5 * Math.cos(a), 75, g.getZ() + 4.5 * Math.sin(a)));
+                }
+            } else if (e instanceof Giant g) {
                 if (c.kuudraSupplyWaypoints && StringUtil.strip(g.getMainHandItem().getHoverName().getString()).endsWith("Head")) {
                     double a = Math.toRadians(g.getYRot() + 130);
                     sup.add(BlockPos.containing(g.getX() + 3.7 * Math.cos(a), 73, g.getZ() + 3.7 * Math.sin(a)));
@@ -112,13 +118,16 @@ public final class KuudraSupplyHelper {
                 && e.getItemBySlot(EquipmentSlot.LEGS).isEmpty() && e.getItemBySlot(EquipmentSlot.FEET).isEmpty();
     }
 
+    private static boolean fuelPhase() { return Kuudra.inKuudra() && Kuudra.phase() == Kuudra.Phase.DPS; }
+
     private static void render(PoseStack pose, Vec3 cam) {
-        if (KuudraContext.phase() != KuudraContext.SUPPLIES) return;
+        boolean fuel = fuelPhase();
+        if (KuudraContext.phase() != KuudraContext.SUPPLIES && !fuel) return;
         TeslaMapsConfig c = cfg();
         Minecraft mc = Minecraft.getInstance();
         if (c.kuudraSupplyWaypoints) {
             int col = TeslaMapsConfig.parseColor(c.kuudraSupplyColor);
-            for (int i = 0, n = supplies.size(); i < n; i++) WaypointSet.draw(pose, cam, supplies.get(i), col, "§ePick Up!", true, true, true);
+            for (int i = 0, n = supplies.size(); i < n; i++) WaypointSet.draw(pose, cam, supplies.get(i), col, fuel ? "§eFuel" : "§ePick Up!", true, true, true);
         }
         if (c.kuudraSupplyGiants) {
             int col = TeslaMapsConfig.parseColor(c.kuudraSupplyGiantColor);

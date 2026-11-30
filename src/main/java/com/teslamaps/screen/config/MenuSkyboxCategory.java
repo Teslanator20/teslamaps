@@ -13,17 +13,18 @@ public final class MenuSkyboxCategory {
     public static void build(ConfigBuilder b, TeslaMapsConfig config) {
         b.label("Main Menu");
         b.toggle("Custom Title Screen",
-                () -> config.customTitleScreen, v -> config.customTitleScreen = v);
+                () -> config.customTitleScreen, v -> config.customTitleScreen = v)
+                .desc("TeslaMaps main menu instead of the vanilla one");
         b.toggle("Quick Join Button (vanilla menu)",
                 () -> config.quickJoinButton, v -> config.quickJoinButton = v).fresh()
-                .desc("Halves the vanilla Multiplayer button and puts a Join button for the IP below next to it. Resource pack is accepted without the prompt.");
+                .desc("Join button for the IP below next to Multiplayer");
         b.button("  Server IP: " + (config.quickJoinIp == null || config.quickJoinIp.isBlank() ? "mc.hypixel.net" : config.quickJoinIp),
                 () -> Minecraft.getInstance().gui.setScreen(new TextPromptScreen("Quick Join IP", ip -> {
                     config.quickJoinIp = ip;
                     TeslaMapsConfig.save();
                     Minecraft.getInstance().gui.setScreen(MapConfigScreen.open(b.screen().view()));
                 }))).fresh()
-                .desc("Also used by the Hypixel button of the custom title screen. Empty = mc.hypixel.net.");
+                .desc("Empty = mc.hypixel.net");
         b.toggle("Custom Loading Screen",
                 () -> config.customLoadingScreen, v -> config.customLoadingScreen = v);
         b.info("Same background while connecting and loading terrain");
@@ -46,7 +47,8 @@ public final class MenuSkyboxCategory {
                 () -> config.titleAccentColor, v -> config.titleAccentColor = v);
         b.label("In-World Skybox");
         b.toggle("Custom Skybox",
-                () -> config.customSkybox, v -> config.customSkybox = v);
+                () -> config.customSkybox, v -> config.customSkybox = v)
+                .desc("Replaces the sky in the world with the preset below");
         b.toggle("  Only In Skyblock",
                 () -> config.skyboxOnlySkyblock, v -> config.skyboxOnlySkyblock = v);
         b.dropdown("  Skybox",

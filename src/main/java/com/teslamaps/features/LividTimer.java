@@ -15,12 +15,12 @@ import net.minecraft.network.chat.Component;
 
 import java.util.List;
 
-/** Livid invulnerability countdown (390 server ticks), ported from Odin's and NoammAddons' LividSolver. */
+/** Livid invulnerability countdown (340 server ticks), ported from Odin's and NoammAddons' LividSolver. */
 public final class LividTimer {
 
     private static final String START = "[BOSS] Livid: Welcome, you've arrived right on time. I am Livid, the Master of Shadows.";
-    private static final int TICKS = 390;
-    private static final String SAMPLE = "§aLivid: 390t";
+    private static final int TICKS = 340;
+    private static final String SAMPLE = "§aLivid: 340t";
 
     private static final ServerTickTimer TIMER = new ServerTickTimer();
     private static List<DungeonTimers.Row> row;

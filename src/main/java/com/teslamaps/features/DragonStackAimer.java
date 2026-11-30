@@ -89,11 +89,11 @@ public final class DragonStackAimer {
         WitherDragons.Dragon prio = WitherDragons.priorityDragon;
         if (prio != null && prio.state == WitherDragons.State.SPAWNING && prio.timeToSpawn > 0) {
             if (prio != target) { target = prio; prevBest = 0; }
-            spawnTick = WitherDragons.currentTick + prio.timeToSpawn;
+            spawnTick = prio.spawnTick;
         }
         if (target == null || mc.player == null || !classOk()) { hasAim = false; row = null; return; }
 
-        long remaining = spawnTick - WitherDragons.currentTick;
+        long remaining = spawnTick - com.teslamaps.utils.ServerTickTimer.now();
         if (remaining < -30) { clear(); return; }
 
         double ping = pingTicks();

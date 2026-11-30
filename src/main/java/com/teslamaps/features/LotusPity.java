@@ -51,7 +51,7 @@ public final class LotusPity {
                     TeslaMapsConfig c = cfg();
                     b.label("Lotus Atoll");
                     b.toggle("Trophy Frog Pity", () -> c.lotusPity, v -> c.lotusPity = v)
-                            .desc("Pity counter of the last trophy frog you caught. Open /pity -> Lotus Atoll once, keep the trophy frog tab widget visible. Position in /tmap gui.")
+                            .desc("Trophy frog pity counter. Open /pity once (/tmap gui)")
                             .tags("lotus", "atoll", "frog", "trophy", "pity", "fishing");
                 });
     }

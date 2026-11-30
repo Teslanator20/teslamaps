@@ -3,23 +3,15 @@
   "package": "com.teslamaps.adm.misc.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "AdmArmorFoilMixin",
-    "AdmArrowInGroundInvoker",
-    "AdmBlockUpdateMixin",
     "AdmBlurMixin",
     "AdmBlurWindowMixin",
     "AdmChatHideMixin",
-    "AdmContainerTooltipMixin",
     "AdmFogColorMixin",
-    "AdmGuiMixin",
     "AdmGuiRenderStateBlurMixin",
-    "AdmItemFoilMixin",
-    "AdmOwnArrowsMixin",
     "AdmPacketListenerMixin",
     "AdmPauseMenuMixin",
     "AdmScoreboardMixin",
-    "AdmScreenBlurMixin",
-    "AdmSignEnterMixin"
+    "AdmScreenBlurMixin"
   ],
   "injectors": {
     "defaultRequire": 1

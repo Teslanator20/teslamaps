@@ -47,12 +47,12 @@ public final class ReforgeStop {
                 .config("Inventory", b -> {
                     b.label("Stop At Wanted Reforge");
                     b.toggle("Stop At Wanted Reforge", () -> cfg().reforgeStop, v -> cfg().reforgeStop = v)
-                            .desc("Reforge menu / Hex: the reforge button does nothing once the item has a wanted reforge");
+                            .desc("Reforge button blocked once the item has a wanted reforge");
                     b.searchList("  Wanted Reforges", ReforgeStop::options,
                             id -> cfg().reforgeStopList.contains(id),
                             id -> { if (!cfg().reforgeStopList.remove(id)) cfg().reforgeStopList.add(id); });
                     b.toggle("  Protect Stone Reforges", () -> cfg().reforgeStopStones, v -> cfg().reforgeStopStones = v)
-                            .desc("Never roll over a reforge that came from a reforge stone. Hold ctrl to override");
+                            .desc("Keeps stone reforges, ctrl overrides");
                 });
     }
 

@@ -63,7 +63,7 @@ public final class CommissionMobHighlight {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Commission Mob Highlight", () -> c.commissionMobHighlight, v -> c.commissionMobHighlight = v)
-                            .desc("Highlights the mobs your open commissions ask for: Goblins, Ice Walkers, Automatons, Yogs, Thysts, Sludges, Corleone, ...")
+                            .desc("Highlights mobs your open commissions ask for")
                             .tags("commission", "goblin", "automaton", "yog", "sludge", "thyst", "corleone", "esp");
                     b.espStyle("Mob", () -> c.commissionMobEsp);
                 });

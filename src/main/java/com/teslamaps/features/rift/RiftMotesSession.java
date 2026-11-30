@@ -27,7 +27,7 @@ public final class RiftMotesSession {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Motes Per Session", () -> c.motesSession, v -> c.motesSession = v)
-                            .desc("When you leave the Rift: chat line with the motes gained this visit and motes/h (hover for details). Needs the Rift Info tab widget.");
+                            .desc("Chat line with motes gained and motes/h when you leave");
                 });
     }
 
@@ -68,9 +68,9 @@ public final class RiftMotesSession {
         if (mc.player == null) return;
         long ms = Math.max(1000, System.currentTimeMillis() - enteredAt);
         long perHour = (long) (gained / (ms / 3_600_000.0));
-        Component hover = Component.literal("§7Gained: §d" + String.format("%,d", gained) + " motes\n§7Time spent: §d" + time(ms)
-                + "\n§7Motes/h: §d" + String.format("%,d", perHour));
-        mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §eGained §d" + String.format("%,d", gained)
+        Component hover = Component.literal("§7Gained: §d" + String.format(java.util.Locale.ROOT, "%,d", gained) + " motes\n§7Time spent: §d" + time(ms)
+                + "\n§7Motes/h: §d" + String.format(java.util.Locale.ROOT, "%,d", perHour));
+        mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §eGained §d" + String.format(java.util.Locale.ROOT, "%,d", gained)
                         + " motes §ethis Rift session! (§d" + com.teslamaps.utils.NumberUtil.formatSuffixed(perHour) + "/h§e)")
                 .withStyle(s -> s.withHoverEvent(new HoverEvent.ShowText(hover))));
     }

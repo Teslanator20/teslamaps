@@ -57,7 +57,7 @@ public class DungeonManager {
     }
 
     private static final Pattern FLOOR_PATTERN = Pattern.compile("([FM])(\\d+)");
-    private static final Pattern CATACOMBS_PATTERN = Pattern.compile("The Catacombs \\(([FM]\\d+)\\)");
+    private static final Pattern CATACOMBS_PATTERN = Pattern.compile("The Catacombs \\((E|[FM]\\d+)\\)");
 
     public static void tick() {
         tickCounter++;
@@ -98,7 +98,7 @@ public class DungeonManager {
     }
 
     private static DungeonState detectCurrentState() {
-        DungeonState sim = com.teslamaps.adm.sim.P3Sim.bridgeState();
+        DungeonState sim = com.teslamaps.adm.SimBridge.bossFight() ? DungeonState.BOSS_FIGHT : null;
         if (sim != null) {
             currentFloor = DungeonFloor.F7;
             return sim;

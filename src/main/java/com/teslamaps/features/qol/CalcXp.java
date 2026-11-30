@@ -38,7 +38,7 @@ public final class CalcXp {
 
     public static void register() {
         Feature.of("CalcXp").config("Skills", b -> b.toggle("/calcxp Command", () -> cfg().calcXpCommand, v -> cfg().calcXpCommand = v)
-                .desc("/calcxp <skill|dungeons|<slayer>_slayer> <start> <end> prints the xp between two levels. Decimals work."));
+                .desc("XP between two levels, /calcxp <skill> <start> <end>"));
         ClientCommandRegistrationCallback.EVENT.register((d, ctx) -> { if (cfg().calcXpCommand) d.register(ClientCommands.literal("calcxp")
                 .then(ClientCommands.argument("type", StringArgumentType.word())
                         .suggests((c, sb) -> {

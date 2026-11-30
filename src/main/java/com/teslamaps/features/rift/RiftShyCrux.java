@@ -30,7 +30,7 @@ public final class RiftShyCrux {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Shy Crux Warning", () -> c.riftShyCruxWarning, v -> c.riftShyCruxWarning = v)
-                            .desc("Wyld Woods: \"Look away!\" title while a Shy is within 8 blocks.")
+                            .desc("Wyld Woods: \"Look away!\" title while a Shy is within 8 blocks")
                             .tags("rift", "shy", "crux", "look away", "wyld woods");
                 });
     }

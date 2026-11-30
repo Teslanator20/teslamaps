@@ -31,7 +31,7 @@ public final class ChatSearch {
                 .config("Chat", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Chat Search (Ctrl+F)", () -> c.chatSearch, v -> c.chatSearch = v)
-                            .desc("Ctrl+F in open chat turns the input into a search: chat filters live (with the active tab) and shows the match count. Esc or Enter ends it.")
+                            .desc("Ctrl+F in chat filters the lines live")
                             .tags("search", "find", "ctrl+f", "history");
                 });
     }

@@ -44,8 +44,8 @@ public final class CruxTalismanDisplay {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Crux Talisman Progress", () -> c.cruxTalismanDisplay, v -> c.cruxTalismanDisplay = v)
-                            .desc("HUD with the Crux Talisman progress in the Rift: total percent plus kills per crux. "
-                                    + "Read from the talisman in your inventory. Move it in /tmap gui.")
+                            .desc("Crux Talisman progress and kills per crux. "
+                                    + "Needs the talisman")
                             .tags("crux", "talisman", "rift", "shy", "volt", "puff");
                     b.toggle("  Compact When Maxed", () -> c.cruxCompactWhenMaxed, v -> c.cruxCompactWhenMaxed = v);
                     b.toggle("  Show Total Bonuses", () -> c.cruxShowBonuses, v -> c.cruxShowBonuses = v);

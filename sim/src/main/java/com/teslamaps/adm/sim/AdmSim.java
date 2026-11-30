@@ -38,14 +38,14 @@ public final class AdmSim {
                 .config("ADM Simulator", b -> {
                     b.label("Advanced Dungeon Simulator");
                     b.toggle("ADM Simulator", () -> cfg().admSim, v -> cfg().admSim = v)
-                            .desc("ADS: F7's boss (and a full run) in a singleplayer world of its own. /ads (or the title screen button) opens it. Only ever active in that world.");
-                    b.button("Open ADS", P3Sim::openMenuOrSim);
+                            .desc("F7 boss and full runs in a singleplayer world, /ads");
+                    b.button("Open ADS", P3Sim::openMenuOrSim).desc("Opens the simulator menu");
                     b.toggle("Practice Splits", () -> cfg().admSimPracticeHud, v -> cfg().admSimPracticeHud = v)
-                            .desc("In practice (the menu's Practice tab): the time, and each of your tasks with the time it was done. Move it in /tmap gui.");
+                            .desc("Practice time plus each task's finish time");
                     b.toggle("Practice Time", () -> cfg().admSimPracticeTimeHud, v -> cfg().admSimPracticeTimeHud = v)
-                            .desc("A practice's final time, large (as Term Info's Section Time), for 4 seconds.");
+                            .desc("Big final time for 4 s after a practice");
                     b.toggle("Practice Start Timer", () -> cfg().admSimPracticeStartHud, v -> cfg().admSimPracticeStartHud = v)
-                            .desc("A practice's start timer counting down, large, until terminals and the rest are up.");
+                            .desc("Big start countdown before a practice begins");
                     SimSettings.rows(b);
                 });
     }

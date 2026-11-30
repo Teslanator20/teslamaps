@@ -41,7 +41,7 @@ public final class ItemPickupAlert {
                 .config("Inventory", b -> {
                     b.label("Item Pickup Alert");
                     b.toggle("Item Pickup Alert", () -> cfg().itemPickupAlert, v -> cfg().itemPickupAlert = v)
-                            .desc("Alert when a watched item lands in your inventory, also without a drop chat line");
+                            .desc("Alert when a watched item enters your inventory");
                     b.searchList("  Watched Items", ItemPickupAlert::options,
                             id -> cfg().itemPickupAlertNames.contains(id),
                             id -> { if (!cfg().itemPickupAlertNames.remove(id)) cfg().itemPickupAlertNames.add(id); });
@@ -129,7 +129,7 @@ public final class ItemPickupAlert {
     private static void alert(String name, int count) {
         Minecraft mc = Minecraft.getInstance();
         TeslaMapsConfig c = cfg();
-        mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §fPicked up §e" + count + "x " + name));
+        mc.player.sendSystemMessage(Component.literal("§b[TeslaMaps] §fPicked up §e" + com.teslamaps.utils.ItemPrice.full(count) + "x " + name));
         if (c.itemPickupAlertTitle) {
             mc.gui.hud.setTimes(0, 30, 10);
             mc.gui.hud.setTitle(Component.literal("§e" + name));

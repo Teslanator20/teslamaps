@@ -166,11 +166,20 @@ public final class FeatureRegistry {
     public static void init() {
         net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(
                 c -> com.teslamaps.features.tracker.Tracker.saveAll());
-        CoreFeatures.register();
-        CoreHudElements.register();
-        Features.register();
+        safeInit("CoreFeatures", CoreFeatures::register);
+        safeInit("CoreHudElements", CoreHudElements::register);
+        safeInit("Features", Features::register);
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((h, s, c) -> markDirty());
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> markDirty());
+    }
+
+    // one group throwing must not take the other groups down with it
+    private static void safeInit(String group, Runnable r) {
+        try {
+            r.run();
+        } catch (Throwable e) {
+            TeslaMaps.LOGGER.error("[TeslaMaps] {}.register() threw, the rest of that group is not registered", group, e);
+        }
     }
 
     static void addHud(Feature f, String id, HudElement r, InventoryMode mode) {

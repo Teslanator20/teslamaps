@@ -24,7 +24,7 @@ public final class TripwireRecolor {
                 .config("Render", b -> {
                     b.label("Dungeon Textures");
                     b.toggle("Red Tripwires", TripwireRecolor::enabled, TripwireRecolor::set)
-                            .desc("Built-in resource pack: tripwires become thick red strips, easy to spot in trap rooms. Reloads resources.");
+                            .desc("Tripwires become thick red strips, reloads resources");
                 });
     }
 

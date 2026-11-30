@@ -91,13 +91,12 @@ public final class ForagingBeacon {
                     TeslaMapsConfig c = b.config();
                     b.label("Moonglade Beacon");
                     b.toggle("Foraging Beacon Solver", () -> c.beaconSolver, v -> c.beaconSolver = v)
-                            .desc("Tune Frequency / Upgrade Signal Strength: the right buttons turn green, the number is "
-                                    + "the clicks still needed. Speed is measured from the reference pane, pitch from its sound. Panel in /tmap gui.")
+                            .desc("Marks the right Beacon buttons green with clicks needed")
                             .tags("moonglade", "beacon", "tune", "frequency", "signal", "galatea");
                     b.toggle("  Prevent Over-Clicking", () -> c.beaconSolverOverClick, v -> c.beaconSolverOverClick = v)
-                            .desc("Blocks clicks on a button that is already right. Hold Ctrl to click anyway.");
+                            .desc("Blocks clicks on a correct button, Ctrl overrides");
                     b.toggle("Beacon Ready Alert", () -> c.beaconReadyAlert, v -> c.beaconReadyAlert = v)
-                            .desc("Title and sound when the Moonglade Beacon tab widget says Cooldown: AVAILABLE, at most every 9 min.");
+                            .desc("Title and sound when the Moonglade Beacon is ready");
                 });
     }
 

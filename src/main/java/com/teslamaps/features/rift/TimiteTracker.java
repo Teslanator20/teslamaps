@@ -46,9 +46,9 @@ public final class TimiteTracker {
             List<String> out = new ArrayList<>();
             long craftable = Long.MAX_VALUE;
             for (int i = 0; i < ORES.length; i++) craftable = Math.min(craftable, tracker.count(ORES[i], v) / HIGHLITE_NEED[i]);
-            if (craftable > 0) out.add(" §7" + craftable + "x §5Highlite §7craftable: §d" + ItemPrice.format(craftable * HIGHLITE_MOTES) + " motes");
+            if (craftable > 0) out.add(" §7" + ItemPrice.full(craftable) + "x §5Highlite §7craftable: §d" + ItemPrice.format(craftable * HIGHLITE_MOTES) + " motes");
             long secs = tracker.count("TIMITE", v) * 2;
-            out.add("§aTime§7: §a" + (secs >= 60 ? secs / 60 + "m " : "") + secs % 60 + "sф");
+            out.add("§aTime§7: §a" + (secs >= 60 ? secs / 60 + "m " : "") + secs % 60 + "s");
             out.add("§7(profit in §dmotes§7)");
             return out;
         });
@@ -63,8 +63,8 @@ public final class TimiteTracker {
                 .config("Rift", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Timite Tracker", () -> c.riftTimiteTracker, v -> c.riftTimiteTracker = v)
-                            .desc("Youngite, Timite and Obsolite mined on the Mountaintop with their motes value, craftable Highlite "
-                                    + "and the rift time gained. Move it in /tmap gui, reset with /tmap tracker timite reset.")
+                            .desc("Timite ore mined with motes value. "
+                                    + "/tmap tracker timite reset")
                             .tags("youngite", "obsolite", "highlite", "motes", "mountaintop", "tracker");
                     b.toggle("  Only While Holding Tool", () -> c.riftTimiteTrackerToolOnly, v -> c.riftTimiteTrackerToolOnly = v)
                             .desc("Only shown with a Timite pickaxe or the Time Gun in hand");

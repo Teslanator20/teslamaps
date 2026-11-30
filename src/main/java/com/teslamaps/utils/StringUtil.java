@@ -13,6 +13,13 @@ public class StringUtil {
         return COLOR_CODES.matcher(s).replaceAll("");
     }
 
+    private static final java.util.regex.Pattern MENU_PAGE = java.util.regex.Pattern.compile("^\\(\\d+/\\d+\\) | \\(\\d+/\\d+\\)$");
+
+    /** Container title without the page counter: "(1/6) Accessory Bag" and "Accessory Bag (1/6)". */
+    public static String menuName(String strippedTitle) {
+        return strippedTitle.indexOf('(') < 0 ? strippedTitle : MENU_PAGE.matcher(strippedTitle).replaceAll("");
+    }
+
     public static String stripTrim(String s) {
         String stripped = strip(s);
         return stripped == null ? "" : stripped.trim();

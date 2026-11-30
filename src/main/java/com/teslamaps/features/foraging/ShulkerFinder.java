@@ -42,7 +42,7 @@ public final class ShulkerFinder {
                 .config("Foraging", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Shulker Finder", () -> c.shulkerFinder, v -> c.shulkerFinder = v)
-                            .desc("Press the key: path to the next Hideonleaf / Hideonsun spot of a round route. No shulker there = next spot. Press again to skip.")
+                            .desc("Key shows the path to the next Hideonleaf / Hideonsun spot")
                             .tags("hideonleaf", "hideonsun", "shulker", "hunting");
                     b.keybind("  Next Shulker Key", () -> c.shulkerFinderKey, v -> c.shulkerFinderKey = v);
                     b.color("  Path Color", () -> c.shulkerFinderColor, v -> c.shulkerFinderColor = v);

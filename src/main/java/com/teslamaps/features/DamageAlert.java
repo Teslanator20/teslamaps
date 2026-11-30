@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 public class DamageAlert {
 
-    private static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)❤");
+    private static final Pattern HEALTH = Pattern.compile("([\\d,]+)/([\\d,]+)[❤\\uE010]");
     private static final Pattern WARP = Pattern.compile("^(?:Sending to server |Evacuating to |Warping\\b|Sending you to )", Pattern.CASE_INSENSITIVE);
     private static final long FLASH_MS = 400;
 
@@ -39,7 +39,7 @@ public class DamageAlert {
                     TeslaMapsConfig c = b.config();
                     b.label("Damage Taken Alert");
                     b.toggle("Damage Taken Alert", () -> c.damageAlert, v -> c.damageAlert = v)
-                            .desc("Alerts when your SkyBlock health (action bar) drops. Quiet for a few seconds after warps and island swaps.");
+                            .desc("Alerts when your health drops");
                     b.slider("  Min Damage (0 = any)", 0f, 5000f,
                             () -> (float) c.damageAlertMin, v -> c.damageAlertMin = Math.round(v / 10f) * 10, 0);
                     b.toggle("  Sound", () -> c.damageAlertSound, v -> c.damageAlertSound = v);
@@ -88,9 +88,9 @@ public class DamageAlert {
         if (c.damageAlertTitle) {
             mc.gui.hud.setTimes(0, 15, 5);
             mc.gui.hud.setTitle(Component.literal(""));
-            mc.gui.hud.setSubtitle(Component.literal("§c-" + dmg + " ❤"));
+            mc.gui.hud.setSubtitle(Component.literal("§c-" + com.teslamaps.utils.ItemPrice.full(dmg) + " ❤"));
         }
-        if (c.damageAlertChat && mc.player != null) mc.player.sendSystemMessage(Component.literal("§c[Damage] §f-" + dmg + " ❤ §7(" + cur + " left)"));
+        if (c.damageAlertChat && mc.player != null) mc.player.sendSystemMessage(Component.literal("§c[Damage] §f-" + com.teslamaps.utils.ItemPrice.full(dmg) + " ❤ §7(" + com.teslamaps.utils.ItemPrice.full(cur) + " left)"));
     }
 
     private static void render(GuiGraphicsExtractor g, DeltaTracker d) {

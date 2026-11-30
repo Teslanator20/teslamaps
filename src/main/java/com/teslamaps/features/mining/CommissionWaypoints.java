@@ -65,12 +65,12 @@ public final class CommissionWaypoints {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Commission Waypoints", () -> c.commissionWaypoints, v -> c.commissionWaypoints = v)
-                            .desc("Labels with distance where your commissions are done: Dwarven areas, Glacite gemstone spots, and the Emissaries once one is finished.")
+                            .desc("Labels with distance at your commission locations")
                             .tags("commission", "emissary", "lava springs", "royal mines", "glacite", "waypoint");
                     b.toggle("  Dwarven Mines", () -> c.commissionWaypointsDwarven, v -> c.commissionWaypointsDwarven = v);
                     b.toggle("  Glacite Tunnels", () -> c.commissionWaypointsGlacite, v -> c.commissionWaypointsGlacite = v);
                     b.toggle("    All Gemstones Always", () -> c.commissionWaypointsGlaciteAlways, v -> c.commissionWaypointsGlaciteAlways = v)
-                            .desc("Marks every Aquamarine/Onyx/Peridot/Citrine spot, not only the ones for your open commissions");
+                            .desc("All gemstone spots, not just open commissions");
                     b.toggle("    Nearest Spot Only", () -> c.commissionWaypointsGlaciteNearest, v -> c.commissionWaypointsGlaciteNearest = v);
                     b.toggle("  Base Camp", () -> c.commissionWaypointsBaseCamp, v -> c.commissionWaypointsBaseCamp = v);
                     b.toggle("  Emissaries When Done", () -> c.commissionWaypointsEmissary, v -> c.commissionWaypointsEmissary = v);

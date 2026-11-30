@@ -58,7 +58,7 @@ public final class DianaWarp {
                 .config("Events", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Diana Nearest Warp", () -> c.dianaNearestWarp, v -> c.dianaNearestWarp = v)
-                            .desc("Shows \"Warp to X\" when a Hub warp saves enough walking to the guess or a shared rare mob; the key runs /warp X (/tmap gui)")
+                            .desc("Shows \"Warp to X\" when a Hub warp saves walking, key warps")
                             .tags("diana", "warp", "burrow", "nearest");
                     b.keybind("  Warp Key", () -> c.dianaWarpKey, v -> c.dianaWarpKey = v);
                     b.slider("  Minimum Blocks Saved", 5f, 100f, () -> c.dianaWarpMinSave, v -> c.dianaWarpMinSave = Math.round(v), 0);

@@ -42,7 +42,7 @@ public final class KuudraRunInfo {
     public static void supplyConfig(ConfigBuilder b) {
         TeslaMapsConfig c = cfg();
         b.toggle("Double Pearl Warning", () -> c.kuudraDoublePearl, v -> c.kuudraDoublePearl = v)
-                .desc("While picking up a supply: DOUBLE PEARL title and a red box when your pearl would spawn inside a supply giant");
+                .desc("DOUBLE PEARL title when your pearl would spawn in a giant");
         b.toggle("  Double Pearl Sound", () -> c.kuudraDoublePearlSound, v -> c.kuudraDoublePearlSound = v);
     }
 
@@ -50,7 +50,7 @@ public final class KuudraRunInfo {
         TeslaMapsConfig c = cfg();
         b.label("General");
         b.toggle("No Profile Viewer On Click", () -> c.kuudraPvBlocker, v -> c.kuudraPvBlocker = v)
-                .desc("Right-clicking a real player in Kuudra no longer opens the profile viewer (item abilities still work)");
+                .desc("Right-click on players won't open the profile viewer");
         b.toggle("  Also In Dungeons", () -> c.kuudraPvBlockerDungeon, v -> c.kuudraPvBlockerDungeon = v);
     }
 }

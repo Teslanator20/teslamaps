@@ -37,16 +37,16 @@ public class HarpHelper {
                     TeslaMapsConfig c = b.config();
                     b.label("Harp");
                     b.toggle("Harp Helper", () -> c.harpHelper, v -> c.harpHelper = v)
-                            .desc("Melody's Harp: one key per note column (200 ms lock), key names on the buttons.");
+                            .desc("Melody's Harp: one key per note column");
                     for (int i = 0; i < 7; i++) {
                         final int n = i;
                         b.keybind("  Key " + (i + 1), () -> c.harpKeys[n], v -> c.harpKeys[n] = v);
                     }
                     b.toggle("  Key Names On Buttons", () -> c.harpKeyLabels, v -> c.harpKeyLabels = v);
                     b.toggle("  Auto GUI Scale", () -> c.harpGuiScale, v -> c.harpGuiScale = v)
-                            .desc("Largest GUI scale while the harp is open, restored on close.");
+                            .desc("Largest GUI scale while the harp is open, restored on close");
                     b.toggle("  Quick Restart", () -> c.harpQuickRestart, v -> c.harpQuickRestart = v)
-                            .desc("Clicking Close within 2s of the Melody menu opening restarts the selected song.");
+                            .desc("Close within 2s of opening restarts the song");
                     b.toggle("  Hide Note Tooltips", () -> c.harpHideTooltips, v -> c.harpHideTooltips = v);
                 });
         ClientPlayConnectionEvents.DISCONNECT.register((h, mc) -> mc.execute(HarpHelper::unscale));

@@ -60,7 +60,7 @@ public final class ChatEmotes {
                 .config("Chat", b -> {
                     TeslaMapsConfig c = cfg();
                     b.toggle("Chat Emotes", () -> c.chatEmotes, v -> c.chatEmotes = v)
-                            .desc("Replaces :shrug:, :tableflip:, <3, o/, :skull: ... with the MVP++ emote characters when you send. Only whole words; commands only for /msg, /r, /pc, /gc, /ac, /cc.")
+                            .desc("Turns :shrug:, <3, o/ into MVP++ emotes when you send")
                             .tags("emote", "emoji", "shrug", "heart");
                 });
     }

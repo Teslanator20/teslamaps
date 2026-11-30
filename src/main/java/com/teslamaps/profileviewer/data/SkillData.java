@@ -27,8 +27,8 @@ public class SkillData {
 
     private static final double[] RUNECRAFTING_XP_TABLE = {
             0, 50, 150, 275, 435, 635, 885, 1200, 1600, 2100,
-            2725, 3510, 4510, 5760, 7325, 9325, 11825, 14950, 18950, 23950,
-            30200, 38050, 47850, 60100, 75400, 94500
+            2725, 3510, 4510, 5760, 7360, 9360, 11825, 14950, 18950, 23950,
+            30150, 37950, 47750, 59950, 75250, 94300
     };
 
     // past the cap hypixel keeps levelling: 7.6M for the first one, growing by the slope,
@@ -133,13 +133,13 @@ public class SkillData {
     /** Billions got no step of their own, so a maxed skill read 2367.4M. */
     private static String formatNumber(double num) {
         if (num >= 1_000_000_000) {
-            return String.format("%.3fB", num / 1_000_000_000);
+            return String.format(java.util.Locale.ROOT, "%.3fB", num / 1_000_000_000);
         } else if (num >= 1_000_000) {
-            return String.format("%.1fM", num / 1_000_000);
+            return String.format(java.util.Locale.ROOT, "%.1fM", num / 1_000_000);
         } else if (num >= 1_000) {
-            return String.format("%.1fK", num / 1_000);
+            return String.format(java.util.Locale.ROOT, "%.1fK", num / 1_000);
         } else {
-            return String.format("%.0f", num);
+            return String.format(java.util.Locale.ROOT, "%.0f", num);
         }
     }
 }

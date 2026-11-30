@@ -84,13 +84,13 @@ public final class PickobulusHelper {
                 .config("Mining", b -> {
                     TeslaMapsConfig c = b.config();
                     b.toggle("Pickobulus Helper", () -> c.pickobulusHelper, v -> c.pickobulusHelper = v)
-                            .desc("While holding a Pickobulus tool: outlines the blocks it would break where you aim and shows the block count and expected drops. Move the HUD in /tmap gui.")
+                            .desc("Outlines blocks Pickobulus would break, plus a drops HUD")
                             .tags("pickobulus", "ability", "powder", "pity", "hotm");
                     b.toggle("  Block Outlines", () -> c.pickobulusOutline, v -> c.pickobulusOutline = v);
                     b.color("  Outline Color", () -> c.colorPickobulus, v -> c.colorPickobulus = v);
                     b.toggle("  HUD", () -> c.pickobulusHud, v -> c.pickobulusHud = v);
                     b.toggle("  Hide HUD On Cooldown", () -> c.pickobulusHideOnCooldown, v -> c.pickobulusHideOnCooldown = v)
-                            .desc("The cooldown is read from the Pickaxe Ability tab widget.");
+                            .desc("The cooldown is read from the Pickaxe Ability tab widget");
                 });
     }
 

@@ -42,7 +42,7 @@ public final class AnimatedDyeFix {
                 .config("Inventory", b -> {
                     b.label("Animated Dye Armor");
                     b.toggle("Fix Animated Dye Armor Tooltip", () -> cfg().animatedDyeTooltipFix, v -> cfg().animatedDyeTooltipFix = v)
-                            .desc("Worn armour with an animated dye keeps its tooltip, rarity background and value.");
+                            .desc("Animated dye armor keeps its tooltip and rarity background");
                 });
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> stacks.clear());
     }

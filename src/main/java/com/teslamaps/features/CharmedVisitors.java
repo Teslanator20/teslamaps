@@ -10,11 +10,9 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemLore;
 
 import java.util.List;
 
@@ -22,7 +20,6 @@ import java.util.List;
 public class CharmedVisitors {
 
     private static final int INFO_SLOT = 13;
-    private static final int ACCEPT_SLOT = 29;
     private static final int VINYL_SLOT = 48;
 
     private static final String CHARMED_NAME = "This Visitor has been Charmed!";
@@ -45,24 +42,14 @@ public class CharmedVisitors {
         List<Slot> slots = cs.getMenu().slots;
         if (slots.size() <= VINYL_SLOT) return;
 
+        if (!com.teslamaps.features.visitors.Visitors.isVisitorMenu(slots)) return;
         ItemStack info = slots.get(INFO_SLOT).getItem();
-        if (!isVisitorInfo(info)) return;
-        ItemStack accept = slots.get(ACCEPT_SLOT).getItem();
-        if (!StringUtil.strip(accept.getHoverName().getString()).equals("Accept Offer")) return;
 
         String name = visitorName(info);
         if (name.isEmpty()) return;
 
         if (isCharmedItem(slots.get(VINYL_SLOT).getItem())) add(config, name);
         else remove(config, name);
-    }
-
-    /** Slot 13 of a visitor menu: four lore lines, the last one the accept counter. */
-    private static boolean isVisitorInfo(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        ItemLore lore = stack.get(DataComponents.LORE);
-        if (lore == null || lore.lines().size() != 4) return false;
-        return StringUtil.strip(lore.lines().get(3).getString()).startsWith("Offers Accepted: ");
     }
 
     private static boolean isCharmedItem(ItemStack stack) {

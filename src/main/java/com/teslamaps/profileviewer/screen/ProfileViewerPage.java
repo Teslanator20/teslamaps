@@ -249,13 +249,13 @@ public abstract class ProfileViewerPage {
 
     protected String formatNumber(double num) {
         if (num >= 1_000_000_000) {
-            return String.format("%.1fB", num / 1_000_000_000);
+            return String.format(java.util.Locale.ROOT, "%.1fB", num / 1_000_000_000);
         } else if (num >= 1_000_000) {
-            return String.format("%.1fM", num / 1_000_000);
+            return String.format(java.util.Locale.ROOT, "%.1fM", num / 1_000_000);
         } else if (num >= 1_000) {
-            return String.format("%.1fK", num / 1_000);
+            return String.format(java.util.Locale.ROOT, "%.1fK", num / 1_000);
         } else {
-            return String.format("%.0f", num);
+            return String.format(java.util.Locale.ROOT, "%.0f", num);
         }
     }
 
@@ -263,12 +263,12 @@ public abstract class ProfileViewerPage {
         if (value >= 1_000_000_000) return trim(value / 1_000_000_000) + "B";
         if (value >= 1_000_000) return trim(value / 1_000_000) + "M";
         if (value >= 1_000) return trim(value / 1_000) + "K";
-        return String.format("%.0f", value);
+        return String.format(java.util.Locale.ROOT, "%.0f", value);
     }
 
     /** Two decimals, without trailing zeroes - 1.51B, not 1.5124B. */
     private static String trim(double value) {
-        String text = String.format("%.2f", value);
+        String text = String.format(java.util.Locale.ROOT, "%.2f", value);
         while (text.endsWith("0")) text = text.substring(0, text.length() - 1);
         if (text.endsWith(".") || text.endsWith(",")) text = text.substring(0, text.length() - 1);
         return text;

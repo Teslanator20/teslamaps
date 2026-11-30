@@ -31,6 +31,16 @@ public final class DoorRoute {
 
     public record Door(DungeonRoom a, DungeonRoom b, double x, double z, DoorType type) {}
 
+    /** Flat box in the doorway. Orientation from the door's grid position, not from the room shapes. */
+    public static AABB slab(Door d) {
+        long k = Math.round((d.x() - 0.5 - ComponentGrid.DUNGEON_MIN_X - ComponentGrid.HALF_ROOM_SIZE) / 16.0);
+        boolean betweenX = Math.floorMod(k, 2) == 1;
+        double x = d.x(), z = d.z();
+        return betweenX
+                ? new AABB(x - 0.5, 69, z - 1.5, x + 0.5, 73, z + 1.5)
+                : new AABB(x - 1.5, 69, z - 0.5, x + 1.5, 73, z + 0.5);
+    }
+
     private static final List<double[]> routeAhead = new ArrayList<>();
     private static boolean routeKnown = false;
     private static final List<AABB> normalDoors = new ArrayList<>();
@@ -97,7 +107,7 @@ public final class DoorRoute {
                 if (!grid.isValidGridPos(nx, nz)) continue;
                 DungeonRoom other = grid.getRoom(nx, nz);
                 if (other == null || other == room) continue;
-                DoorType t = DoorScanner.getDoorType(c[0], c[1], nx, nz);
+                DoorType t = com.teslamaps.render.MapRenderer.doorBetween(c[0], c[1], nx, nz);
                 if (t == DoorType.NONE) continue;
                 double x = ComponentGrid.DUNGEON_MIN_X + ComponentGrid.HALF_ROOM_SIZE + (c[0] + nx) * 16 + 0.5;
                 double z = ComponentGrid.DUNGEON_MIN_Z + ComponentGrid.HALF_ROOM_SIZE + (c[1] + nz) * 16 + 0.5;

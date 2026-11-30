@@ -40,7 +40,7 @@ public final class HideExCoopMembers {
                 .tick(HideExCoopMembers::tick)
                 .config("Tooltips & Value", b -> {
                     b.toggle("Hide Ex-Coop Members In Collections", () -> cfg().hideExCoopMembers, v -> cfg().hideExCoopMembers = v)
-                            .desc("Removes former co-op members from Co-op Contributions. Open Historic Members once, or use /tmap excoop add|remove <name>.");
+                            .desc("Hides former co-op members. /tmap excoop add|remove <name>");
                     b.button("  Clear Ex-Coop List", () -> {
                         cfg().hiddenCoopMembers.clear();
                         TeslaMapsConfig.save();

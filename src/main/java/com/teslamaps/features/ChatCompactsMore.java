@@ -46,10 +46,10 @@ public final class ChatCompactsMore {
                     b.toggle("Compact Jacob Contest Claims", () -> c.compactJacobClaim, v -> c.compactJacobClaim = v)
                             .desc("Garden: a bulk claim becomes one summary line, the full list on hover");
                     b.toggle("Compact Level-Ups", () -> c.compactLevelUps, v -> c.compactLevelUps = v)
-                            .desc("Skill, SkyBlock and collection level-ups and New Area blocks cut to the key lines");
+                            .desc("Level-up and New Area blocks cut to the key lines");
                     b.toggle("  Hide Level-Up Borders", () -> c.compactLevelUpsHideBorder, v -> c.compactLevelUpsHideBorder = v);
                     b.toggle("Compact Experiment Rewards", () -> c.compactExperimentRewards, v -> c.compactExperimentRewards = v)
-                            .desc("Experimentation Table: the claim and all +reward lines as one line with hover");
+                            .desc("Experiment claim and reward lines become one line");
                     b.toggle("Shorten Coin Amounts", () -> c.shortenChatCoins, v -> c.shortenChatCoins = v)
                             .desc("Gold coin numbers in SkyBlock chat: 5,100,000 -> 5.1M");
                 });

@@ -71,7 +71,7 @@ public final class GardenUptime {
                 .config("Garden", b -> {
                     b.label("Garden Uptime");
                     b.toggle("Crop Break Tracker", () -> cfg().gardenUptime, v -> cfg().gardenUptime = v)
-                            .desc("Blocks broken, blocks per second and farming time per session and per day. Crop, pest and visitor time count, AFK time does not. /tmap gardenuptime [days]")
+                            .desc("Blocks broken, BPS and farming time. /tmap gardenuptime [days]")
                             .tags("bps", "uptime", "afk", "blocks");
                     b.slider("  AFK Timeout (sec)", 5f, 300f, () -> (float) cfg().gardenUptimeAfkSeconds,
                             v -> cfg().gardenUptimeAfkSeconds = Math.round(v), 0);
@@ -157,12 +157,12 @@ public final class GardenUptime {
             }
         }
         if (++ticks % 10 != 0) return;
-        if (mc.gui.screen() instanceof AbstractContainerScreen<?> cs && cs.getMenu().slots.size() > 29
-                && StringUtil.stripTrim(cs.getMenu().slots.get(29).getItem().getHoverName().getString()).equals("Accept Offer")) {
+        if (mc.gui.screen() instanceof AbstractContainerScreen<?> cs
+                && com.teslamaps.features.visitors.Visitors.isVisitorMenu(cs.getMenu().slots)) {
             activity(VISITOR);
         }
         long up = session.total();
-        double bps = session.crop > 1000 ? session.blocks / (session.crop / 1000.0) : 0;
+        double bps = session.crop > 1000 && !BpsDisplay.listening() ? session.blocks / (session.crop / 1000.0) : 0;
         List<String> out = new ArrayList<>(4);
         out.add("§6Crop Break Tracker");
         out.add("§7Blocks Broken: §e" + String.format(Locale.ROOT, "%,d", session.blocks));

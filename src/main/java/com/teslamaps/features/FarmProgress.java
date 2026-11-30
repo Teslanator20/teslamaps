@@ -195,8 +195,7 @@ public class FarmProgress {
         resetDetection();
         lastPos = Double.NaN;
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null) mc.player.sendSystemMessage(Component.literal(String.format(
-                "§b[TeslaMaps] §e%s§f lane saved, length §e%.1f§f blocks", cropName(crop), laneMax() - laneMin())));
+        if (mc.player != null) mc.player.sendSystemMessage(Component.literal(String.format(java.util.Locale.ROOT, "§b[TeslaMaps] §e%s§f lane saved, length §e%.1f§f blocks", cropName(crop), laneMax() - laneMin())));
     }
 
     private static TeslaMapsConfig.FarmLane laneOf(double x1, double z1, double x2, double z2) {
@@ -243,7 +242,7 @@ public class FarmProgress {
             timeColor = AppleColors.ACCENT_RED;
         } else {
             secondsLeft = left / speed;
-            timeText = secondsLeft < 20 ? String.format("%.1fs", secondsLeft) : (int) secondsLeft + "s";
+            timeText = secondsLeft < 20 ? String.format(java.util.Locale.ROOT, "%.1fs", secondsLeft) : (int) secondsLeft + "s";
             timeColor = 0xFF55FFFF;
         }
     }
@@ -274,8 +273,7 @@ public class FarmProgress {
         TeslaMapsConfig.save();
 
         String axis = alongX() ? "X" : "Z";
-        mc.player.sendSystemMessage(Component.literal(String.format(
-                "§b[TeslaMaps] §fPoint %d set. Lane along §e%s§f, length §e%.1f§f blocks",
+        mc.player.sendSystemMessage(Component.literal(String.format(java.util.Locale.ROOT, "§b[TeslaMaps] §fPoint %d set. Lane along §e%s§f, length §e%.1f§f blocks",
                 which, axis, laneMax() - laneMin())));
     }
 
@@ -439,7 +437,7 @@ public class FarmProgress {
             context.text(mc.font, Component.literal(timeText), PADDING + mc.font.width("Lane") + 6, 8, timeColor, true);
         }
 
-        String remaining = String.format("%.0f", left);
+        String remaining = String.format(java.util.Locale.ROOT, "%.0f", left);
         String unit = "m";
         int unitWidth = mc.font.width(unit);
         int valueWidth = mc.font.width(remaining);

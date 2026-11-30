@@ -53,13 +53,13 @@ public final class SlayerHiders {
                     TeslaMapsConfig c = b.config();
                     b.label("Slayer Clutter");
                     b.toggle("Hide Enderman Particles", () -> c.slayerHideEndermanParticles, v -> c.slayerHideEndermanParticles = v)
-                            .desc("In The End: smoke, flame and witch particles within 3 blocks of an Enderman are dropped.")
+                            .desc("Drops particles within 3 blocks of Endermen in The End")
                             .tags("slayer", "voidgloom", "zealot", "particles");
                     b.toggle("Hide Slayer Mob Names", () -> c.slayerHideMobNames, v -> c.slayerHideMobNames = v)
-                            .desc("Hides name tags of normal slayer mobs (zombies, spiders, wolves, endermen, blazes) while they are at full or 0 HP.")
+                            .desc("Hides nametags of normal slayer mobs at full or 0 HP")
                             .tags("slayer", "nametag", "hide");
                     b.toggle("Hide Pacified Blazes", () -> c.slayerHidePacifiedBlazes, v -> c.slayerHidePacifiedBlazes = v)
-                            .desc("With Smoldering Polarization during your Inferno Demonlord fight, blazes more than 3 blocks away (not the boss) are not rendered.")
+                            .desc("Hides blazes over 3 blocks away with Smoldering Polarization")
                             .tags("slayer", "inferno", "blaze", "hide");
                     SlayerSpawnHiders.config(b);
                 });

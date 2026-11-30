@@ -39,7 +39,7 @@ public final class GlaciteColdOverlay {
                     TeslaMapsConfig c = b.config();
                     b.label("Glacite Cold Overlay");
                     b.toggle("Glacite Cold Overlay", () -> c.glaciteColdOverlay, v -> c.glaciteColdOverlay = v)
-                            .desc("Frost vignette that gets stronger with the Cold value on the scoreboard, as a warning before you freeze")
+                            .desc("Frost screen edge that grows with your Cold")
                             .tags("cold", "glacite", "freeze", "vignette", "mineshaft", "frost");
                 });
         HudElementRegistry.attachElementAfter(VanillaHudElements.MISC_OVERLAYS,

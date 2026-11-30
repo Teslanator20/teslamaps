@@ -28,9 +28,9 @@ public final class ManaDrainAnnounce {
                     TeslaMapsConfig c = cfg();
                     b.label("Ability Callouts");
                     b.toggle("Mana Drain Announce", () -> c.manaDrainAnnounce, v -> c.manaDrainAnnounce = v)
-                            .desc("Extreme Focus: sends \"Used N mana (X players nearby)\" to party chat (players within 7 blocks)");
+                            .desc("Extreme Focus: tells party how much mana you gave");
                     b.toggle("Spell Cast Announce (Kuudra)", () -> c.spellAnnounce, v -> c.spellAnnounce = v)
-                            .desc("Sends the spell and your coords to party chat while in Kuudra");
+                            .desc("Kuudra: sends the spell and your coords to party chat");
                     b.toggle("  Spirit Spark", () -> c.spellAnnounceSpark, v -> c.spellAnnounceSpark = v);
                     b.toggle("  Hollowed Rush", () -> c.spellAnnounceRush, v -> c.spellAnnounceRush = v);
                     b.toggle("  Raging Wind", () -> c.spellAnnounceWind, v -> c.spellAnnounceWind = v);
