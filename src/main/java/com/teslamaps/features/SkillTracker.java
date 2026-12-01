@@ -629,6 +629,7 @@ public class SkillTracker {
     public static void resetSession() {
         cachedLines = null;
         sessions.clear();
+        com.teslamaps.features.pets.PetLevelTracker.resetLevelUps();
         paused = false;
         lastKills = -1;
     }
@@ -737,9 +738,13 @@ public class SkillTracker {
         if (gyro != null && on("Gyro")) out.add(gyro);
         String explosive = M4MapMode.explosiveLine();
         if (explosive != null && on("Explosive Shot")) out.add(explosive);
-        String pet = "Combat".equals(skill) && TeslaMapsConfig.get().m4MapMode
-                ? com.teslamaps.features.pets.PetLevelTracker.rateLine() : null;
-        if (pet != null && on("Pet Lvl/h")) out.add(pet);
+        int petUps = com.teslamaps.features.pets.PetLevelTracker.mainLevelUps();
+        int shareUps = com.teslamaps.features.pets.PetLevelTracker.shareLevelUps();
+        if ("Combat".equals(skill) && TeslaMapsConfig.get().m4MapMode && (petUps > 0 || shareUps > 0) && on("Pet Lvl/h")) {
+            String pet = metric("Pet Lvl", "§a", petUps, h, warm);
+            if (shareUps > 0) pet += " §dShare §a" + (warm ? fmt(shareUps / h) : "…") + " §8(" + shareUps + ")";
+            out.add(pet);
+        }
 
         // uptime always, the controls only where they can be clicked
         String uptime = "§7Session: §f" + fmtDuration(s.liveActiveMs()) + (paused ? " §6❚❚" : "")

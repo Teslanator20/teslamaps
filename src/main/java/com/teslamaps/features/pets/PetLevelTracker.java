@@ -77,32 +77,22 @@ public final class PetLevelTracker {
         int dl = level - t.level;
         double cap = 2 * Math.max(1, PetConstants.costForLevel(t.type, t.rarity, Math.max(level, 1)));
         double dx = xp - t.xp;
-        boolean up = false;
-        if (dl == 0 || dl == 1) {
-            if (dl == 1) {
-                t.gained++;
-                up = true;
-            }
-            if (dx > 0 && dx <= cap) t.xpGained += dx;
-        }
+        if ((dl == 0 || dl == 1) && dx > 0 && dx <= cap) t.xpGained += dx;
         t.level = level;
         t.xp = xp;
-        return up;
+        return dl == 1;
     }
 
-    /** Combat tracker line: pet levels per hour this session, swaps don't count. */
-    public static String rateLine() {
-        if (!running() || activeMs < 60_000) return null;
-        int main = 0, share = 0;
-        for (Track t : tracks.values()) {
-            if (t.main) main += t.gained;
-            else share += t.gained;
-        }
-        if (main == 0 && share == 0) return null;
-        double h = activeMs / 3_600_000.0;
-        String line = "§7Pet Lvl/h: §a" + String.format(Locale.ROOT, "%.1f", main / h) + " §8(+" + main + ")";
-        if (share > 0) line += " §dShare §a" + String.format(Locale.ROOT, "%.1f", share / h) + " §8(+" + share + ")";
-        return line;
+    // chat level-up lines only: a swap never sends one
+    private static int mainUps, shareUps;
+
+    public static int mainLevelUps() { return mainUps; }
+
+    public static int shareLevelUps() { return shareUps; }
+
+    public static void resetLevelUps() {
+        mainUps = 0;
+        shareUps = 0;
     }
 
     public static List<String> mainLines() { return mainLines; }
@@ -168,6 +158,7 @@ public final class PetLevelTracker {
 
     static void reset() {
         tracks.clear();
+        resetLevelUps();
         activeMs = 0;
         lastProgress = 0;
         lastMainXp = -1;
@@ -207,17 +198,24 @@ public final class PetLevelTracker {
         if (!running()) return;
         lastProgress = System.currentTimeMillis();
         if (main) {
+            mainUps++;
             Track t = mainTrack();
-            if (t != null && t.level == level) levelDone(t, level);
+            if (t != null) {
+                t.gained++;
+                levelDone(t, level);
+            }
             return;
         }
+        shareUps++;
         int slot = shareSlotFor(type, level);
         if (slot >= 0) {
             PetStore.Pet p = PetStore.expShareSlots()[slot];
             PetTracker.shareLevelUp(p, level);
             PetStore.setLevel(p, level);
             Track t = shareTrack(slot, p);
-            if (observe(t, level, p.exp)) levelDone(t, level);
+            observe(t, level, p.exp);
+            t.gained++;
+            levelDone(t, level);
             return;
         }
         // no share pet of this type known (Exp Sharing menu never opened): one track per type from chat alone
@@ -234,7 +232,9 @@ public final class PetLevelTracker {
             tracks.put(key, t);
         }
         t.name = name.trim();
-        if (observe(t, level, PetConstants.levelToXp(type, t.rarity, level))) levelDone(t, level);
+        observe(t, level, PetConstants.levelToXp(type, t.rarity, level));
+        t.gained++;
+        levelDone(t, level);
     }
 
     private static void milestone(String name, String type, int level, boolean main) {

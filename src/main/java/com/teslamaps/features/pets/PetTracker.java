@@ -209,7 +209,10 @@ public class PetTracker {
             String type = PetConstants.internalName(levelUp.group("pet"));
             int newLevel = Integer.parseInt(levelUp.group("level"));
             // the same line comes for exp share pets, which can be the same pet type
-            boolean main = type.equals(internalName) && PetLevelTracker.isMain(type, level, newLevel);
+            String chatName = levelUp.group("pet").trim();
+            boolean main = type.equals(internalName)
+                    && (displayName == null || chatName.endsWith(" Egg") == displayName.trim().endsWith(" Egg"))
+                    && PetLevelTracker.isMain(type, level, newLevel);
             if (main) {
                 double floor = PetConstants.levelToXp(internalName, rarity, newLevel);
                 double cost = PetConstants.costForLevel(internalName, rarity, newLevel);
@@ -467,7 +470,7 @@ public class PetTracker {
 
     private static boolean enabled() {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        return (c.petOverlay || c.griffinPetWarning) && c.section("Skills");
+        return (c.petOverlay || c.griffinPetWarning || c.m4MapMode) && c.section("Skills");
     }
 
     /** Rarity from the color code right before the pet name in a raw tab line, null when none. */
