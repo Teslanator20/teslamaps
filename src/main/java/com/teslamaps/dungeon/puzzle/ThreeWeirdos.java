@@ -42,7 +42,14 @@ public class ThreeWeirdos {
     private static final java.util.Set<String> npcNames = new java.util.LinkedHashSet<>();
     private static final java.util.Map<String, AABB> npcBoxes = new java.util.HashMap<>();
 
+    private static Object lastLevel;
+
     public static void tick() {
+        Object level = Minecraft.getInstance().level;
+        if (level != lastLevel) {
+            lastLevel = level;
+            reset();
+        }
         if (!DungeonManager.isInDungeon()) {
             reset();
             return;
