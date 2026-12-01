@@ -187,7 +187,7 @@ public class ThreeWeirdos {
                 for (int dy = -3; dy <= 1; dy++) {
                     BlockPos checkPos = npcBlockPos.offset(dx, dy, dz);
                     if (mc.level.getBlockState(checkPos).getBlock() == Blocks.CHEST) {
-                        double dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+                        double dist = (dx*dx + dz*dz) * 10 + Math.abs(dy);
                         TeslaMaps.debug("[ThreeWeirdos] Found chest at {} distance {}", checkPos, dist);
                         if (dist < closestDist) {
                             closestDist = dist;
@@ -200,7 +200,13 @@ public class ThreeWeirdos {
 
         if (closestChest != null) {
             correctChestPos = closestChest;
-            TeslaMaps.debug("[ThreeWeirdos] Selected closest chest at {} (distance {})", correctChestPos, closestDist);
+            StringBuilder others = new StringBuilder();
+            for (var e : mc.level.entitiesForRendering()) {
+                String n = cleanName(e);
+                if (n != null && npcNames.contains(n)) others.append(n).append('@').append(e.blockPosition().toShortString()).append(' ');
+            }
+            TeslaMaps.LOGGER.info("[ThreeWeirdos] {} at {} ({}), chest {}, npcs: {}", npcName, npcBlockPos,
+                    targetNpc.getType().toShortString(), correctChestPos.toShortString(), others);
 
             targetNpc.setCustomName(Component.literal(npcName).withStyle(ChatFormatting.GREEN));
             targetNpc.setCustomNameVisible(true);
