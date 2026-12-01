@@ -30,6 +30,7 @@ public class PetTracker {
             "§cAutopet §eequipped your §7\\[Lvl (?<level>\\d+)] "
                     + "(?:(?:§.)+\\[(?:§.)*\\d+(?:§.)*(?<altskin>§.✦)(?:§.)*] )?"
                     + "(?:§.)*§(?<rarity>.)(?<pet>[^§]+?)(?<skin>§. ✦)?§e! §a§lVIEW RULE");
+    private static final Pattern HATCHED = Pattern.compile("^Your pet egg hatched into an? (.+)!$");
     static final Pattern LEVEL_UP = Pattern.compile(
             "Your (?<pet>.+) leveled up to level (?<level>\\d+)!");
     private static final Pattern TAB_NAME = Pattern.compile(
@@ -201,6 +202,12 @@ public class PetTracker {
         Matcher despawn = DESPAWN.matcher(clean);
         if (despawn.matches()) {
             clear();
+            return;
+        }
+
+        Matcher hatched = HATCHED.matcher(clean);
+        if (hatched.matches()) {
+            PetLevelTracker.onHatched(hatched.group(1).trim(), displayName != null && displayName.trim().endsWith(" Egg"));
             return;
         }
 
@@ -470,7 +477,7 @@ public class PetTracker {
 
     private static boolean enabled() {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        return (c.petOverlay || c.griffinPetWarning || c.m4MapMode) && c.section("Skills");
+        return (c.petOverlay || c.griffinPetWarning || c.m4MapMode || c.petLevelMilestone) && c.section("Skills");
     }
 
     /** Rarity from the color code right before the pet name in a raw tab line, null when none. */

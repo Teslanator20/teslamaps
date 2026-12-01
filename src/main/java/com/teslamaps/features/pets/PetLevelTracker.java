@@ -194,7 +194,7 @@ public final class PetLevelTracker {
 
     static void onLevelUp(String name, String type, int level, boolean main) {
         if (!cfg().section("Skills")) return;
-        if (cfg().petOverlay) milestone(name, type, level, main);
+        milestone(name, type, level, main);
         if (!running()) return;
         lastProgress = System.currentTimeMillis();
         if (main) {
@@ -237,11 +237,22 @@ public final class PetLevelTracker {
         levelDone(t, level);
     }
 
+    private static long lastMilestone;
+
+    /** "Your pet egg hatched into a Golden Dragon!" sometimes comes without the level 100 line. */
+    static void onHatched(String name, boolean main) {
+        if (!cfg().section("Skills")) return;
+        milestone(name, PetConstants.internalName(name), 100, main);
+    }
+
     private static void milestone(String name, String type, int level, boolean main) {
         if (!cfg().petLevelMilestone) return;
         int max = PetConstants.maxLevel(type);
         if (level != max && !(level == 100 && max > 100)) return;
         if (level == max && cfg().petMaxedTitle) return; // PetTitles already shows it
+        long now = System.currentTimeMillis();
+        if (now - lastMilestone < 3000) return;
+        lastMilestone = now;
         Minecraft mc = Minecraft.getInstance();
         mc.gui.hud.setTitle(Component.literal(level == max ? "§a§lMAX LEVEL!" : "§6§lLEVEL 100!"));
         mc.gui.hud.setSubtitle(Component.literal((main ? "§e" : "§d") + name.trim() + " §7" + (main ? "(main)" : "(exp share)")));
