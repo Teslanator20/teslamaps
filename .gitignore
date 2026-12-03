@@ -1,27 +1,14 @@
-# Gradle
-.gradle/
+node_modules/
 build/
+.gradle/
+target/
+dist/
 out/
-
-# IDE
+run/
+bin/
+.next/
 .idea/
-*.iml
-.vscode/
-
-# Minecraft
-/run/
-logs/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Local config
-.claude/
-
-# Serena semantic code index cache
-.serena/
-
-# Playwright MCP cache
-.playwright-mcp/
-.gradle-user-home/
+*.log
+*.class
+.env
+.env.*
