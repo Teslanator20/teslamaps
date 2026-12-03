@@ -128,7 +128,7 @@ public final class WindowTweaks {
         if (flag(h, SDLVideo.SDL_WINDOW_MAXIMIZED)) SDLVideo.SDL_RestoreWindow(h);
         SDLVideo.SDL_SetWindowBordered(h, false);
         SDLVideo.SDL_SetWindowPosition(h, d != null ? d[0] : 0, d != null ? d[1] : 0);
-        SDLVideo.SDL_SetWindowSize(h, d != null ? d[2] : savedW, d != null ? d[3] : savedH);
+        SDLVideo.SDL_SetWindowSize(h, d != null ? d[2] : savedW, d != null ? d[3] + extra() : savedH);
     }
 
     private static void restore(long h) {
@@ -148,6 +148,11 @@ public final class WindowTweaks {
         }
     }
 
+    // 1px past the monitor: an exact fit gets direct flip, which hides the stream proof overlay
+    private static int extra() {
+        return StreamProof.enabled() ? 1 : 0;
+    }
+
     private static boolean isBorderlessApplied(long h) {
         if (decorated(h)) return false;
         int[] d = displayUnder(h);
@@ -156,7 +161,7 @@ public final class WindowTweaks {
             IntBuffer wx = stack.mallocInt(1), wy = stack.mallocInt(1), ww = stack.mallocInt(1), wh = stack.mallocInt(1);
             SDLVideo.SDL_GetWindowPosition(h, wx, wy);
             SDLVideo.SDL_GetWindowSize(h, ww, wh);
-            return wx.get(0) == d[0] && wy.get(0) == d[1] && ww.get(0) == d[2] && wh.get(0) == d[3];
+            return wx.get(0) == d[0] && wy.get(0) == d[1] && ww.get(0) == d[2] && wh.get(0) == d[3] + extra();
         }
     }
 }

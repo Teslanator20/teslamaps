@@ -151,7 +151,8 @@ public class MapRenderer {
             if (room.isIdentified()) drawRoomName(context, room, baseX, baseY, scale);
         }
 
-        if (config.starMobRadar && !leapMode && !com.teslamaps.features.LegitMode.blocksCheats()) {
+        if (config.starMobRadar && !leapMode && !com.teslamaps.features.LegitMode.blocksCheats()
+                && !com.teslamaps.features.StreamProof.legitForStream()) {
             drawStarMobs(context, baseX, baseY, scale);
         }
         if (config.showPlayerMarker || leapMode) {

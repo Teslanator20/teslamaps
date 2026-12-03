@@ -210,6 +210,18 @@ public final class FeatureRegistry {
         }
     }
 
+    /** Draws one registered HUD by id (stream proof overlay pass). False if unknown or off. */
+    public static boolean drawHud(String id, GuiGraphicsExtractor g, DeltaTracker d) {
+        for (int i = 0, n = HUDS.size(); i < n; i++) {
+            Hud h = HUDS.get(i);
+            if (!h.id.equals(id)) continue;
+            if (!h.f.active()) return false;
+            h.draw.extractRenderState(g, d);
+            return true;
+        }
+        return false;
+    }
+
     private static void drawShifted(String id, HudElement r, GuiGraphicsExtractor g, DeltaTracker d) {
         com.teslamaps.config.TeslaMapsConfig c = com.teslamaps.config.TeslaMapsConfig.get();
         float gs = HudEditElement.globalScale();

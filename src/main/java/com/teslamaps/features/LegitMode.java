@@ -39,6 +39,7 @@ public class LegitMode {
 
     /** True when the map should hide unexplored rooms (legit on and not peeking). */
     public static boolean isFiltering() {
+        if (StreamProof.legitForStream()) return true;
         return TeslaMapsConfig.get().legitMode && !peeking;
     }
 }

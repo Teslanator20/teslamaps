@@ -3,6 +3,10 @@
   "package": "com.teslamaps.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
+    "StreamProofPresentMixin",
+    "StreamProofEventMixin",
+    "StreamProofGameRendererMixin",
+    "StreamProofOutlineMixin",
     "GlassWitherDoorModelMixin",
     "GlassWitherDoorStateMixin",
     "TimeChangerMixin",

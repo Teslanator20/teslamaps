@@ -16,6 +16,8 @@ public final class LegitModeCategory {
                 .desc("Blocks ESP and automation, map shows explored rooms only");
         b.toggle("Map Legit Mode Only", () -> config.legitMapOnly, v -> config.legitMapOnly = v)
                 .desc("Legit map only, cheat features stay on");
+        b.toggle("Stream Proof", () -> config.streamProof, v -> config.streamProof = v)
+                .desc("Stream/recording shows the legit map and no ESP, you still see everything (Windows, OpenGL)");
         b.toggle("Guess Room Types", () -> config.legitRoomGuess, v -> config.legitRoomGuess = v);
         b.keybind("Peek Key (hold to reveal map)", () -> config.legitPeekKey, v -> config.legitPeekKey = v)
                 .desc("Hold to show the full map");

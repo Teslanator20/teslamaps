@@ -673,7 +673,8 @@ public class ESPRenderer {
         float a = ((color >> 24) & 0xFF) / 255f * fade;
         if (a == 0) a = 0.5f;
 
-        if (com.teslamaps.config.TeslaMapsConfig.get().realBeaconBeam && collector != null) {
+        if (com.teslamaps.config.TeslaMapsConfig.get().realBeaconBeam && collector != null
+                && !com.teslamaps.features.StreamProof.live()) {
             double dx = cameraPos.x - (pos.getX() + 0.5);
             double dz = cameraPos.z - (pos.getZ() + 0.5);
             float scale = mc.player != null && mc.player.isScoping() ? 1f

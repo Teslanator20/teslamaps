@@ -998,6 +998,33 @@ public class TMapCommand {
                                     "Debug mode " + (config.debugMode ? "enabled" : "disabled")));
                             return 1;
                         })
+                        .then(ClientCommands.literal("streamproof")
+                                .executes(context -> {
+                                    context.getSource().sendFeedback(Component.literal(com.teslamaps.features.StreamProof.stats()));
+                                    return 1;
+                                })
+                                .then(ClientCommands.literal("noswap").executes(context -> {
+                                    com.teslamaps.features.StreamProof.dbgNoSwap = !com.teslamaps.features.StreamProof.dbgNoSwap;
+                                    context.getSource().sendFeedback(Component.literal("noswap " + com.teslamaps.features.StreamProof.dbgNoSwap));
+                                    return 1;
+                                }))
+                                .then(ClientCommands.literal("fake").executes(context -> {
+                                    com.teslamaps.features.StreamProof.dbgFake = !com.teslamaps.features.StreamProof.dbgFake;
+                                    context.getSource().sendFeedback(Component.literal("fake " + com.teslamaps.features.StreamProof.dbgFake));
+                                    return 1;
+                                }))
+                                .then(ClientCommands.literal("nowait").executes(context -> {
+                                    com.teslamaps.features.StreamProof.dbgNoWait = !com.teslamaps.features.StreamProof.dbgNoWait;
+                                    context.getSource().sendFeedback(Component.literal("nowait " + com.teslamaps.features.StreamProof.dbgNoWait));
+                                    return 1;
+                                }))
+                                .then(ClientCommands.literal("rate")
+                                        .then(ClientCommands.argument("fps", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 1000))
+                                                .executes(context -> {
+                                                    com.teslamaps.features.StreamProof.dbgRate = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(context, "fps");
+                                                    context.getSource().sendFeedback(Component.literal("overlay rate " + com.teslamaps.features.StreamProof.dbgRate));
+                                                    return 1;
+                                                }))))
                         .then(ClientCommands.literal("fakelevel")
                                 .executes(context -> {
                                     com.teslamaps.features.SkillOverflow.preview("Foraging");

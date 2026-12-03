@@ -157,7 +157,8 @@ public final class WorldBuffers implements MultiBufferSource.BufferSource {
         if (!drawn && !InstancedBoxes.pending()) return;
 
         RenderTarget target = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-        try (RenderPass pass = enc.createRenderPass(() -> "teslamaps world", target.getColorTextureView(), Optional.empty(),
+        RenderTarget color = com.teslamaps.features.StreamProof.live() ? com.teslamaps.features.StreamProof.target() : target;
+        try (RenderPass pass = enc.createRenderPass(() -> "teslamaps world", color.getColorTextureView(), Optional.empty(),
                 target.hasDepth() ? target.getDepthTextureView() : null, OptionalDouble.empty())) {
             boolean boxes = false;
             for (int i = 0, n = slots.size(); i < n; i++) {
