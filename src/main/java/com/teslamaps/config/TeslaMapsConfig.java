@@ -6370,6 +6370,11 @@ public class TeslaMapsConfig {
     public boolean mapPlayerClassName = false;
     public String mapPlayerNameColor = "Class";      // Class / White
     public boolean mapFallbackTyped = false;
+    public boolean liveMapShare = false;
+    @Global
+    public String liveMapId = "";
+    @Global
+    public String liveMapKey = "";
     public boolean starMobRadar = false;
     public float starMobRadarSize = 1.0f;
     public boolean starMobRadarHeads = true;

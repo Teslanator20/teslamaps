@@ -22,6 +22,10 @@ public final class MapCategory {
         b.toggle("Hypixel Map Fallback", () -> config.mapHypixelFallback, v -> config.mapHypixelFallback = v)
                 .desc("Draws Hypixel's own map data as the map");
         b.toggle("  Use Room Colors (Typed)", () -> config.mapFallbackTyped, v -> config.mapFallbackTyped = v).fresh();
+        b.toggle("Share Live Map", () -> config.liveMapShare, v -> config.liveMapShare = v).fresh()
+                .desc("Streams the map to teslanator.com/dungeon, /tmap livemap copies the link");
+        b.button("  Copy Live Map Link", () -> Minecraft.getInstance().keyboardHandler
+                .setClipboard(com.teslamaps.features.LiveMapShare.link())).fresh();
         b.toggle("Starred Mob Radar", () -> config.starMobRadar, v -> config.starMobRadar = v).fresh().legit()
                 .desc("Radar on the map for starred mobs");
         b.slider("  Radar Size", 0.5f, 2.5f, () -> config.starMobRadarSize, v -> config.starMobRadarSize = v).fresh();

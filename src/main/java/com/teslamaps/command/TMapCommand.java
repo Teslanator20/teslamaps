@@ -342,6 +342,24 @@ public class TMapCommand {
                                     : "§7No election data yet, fetching..."));
                             return 1;
                         }))
+                .then(ClientCommands.literal("livemap")
+                        .executes(context -> {
+                            TeslaMapsConfig.get().liveMapShare = true;
+                            TeslaMapsConfig.save();
+                            String url = com.teslamaps.features.LiveMapShare.link();
+                            Minecraft.getInstance().keyboardHandler.setClipboard(url);
+                            context.getSource().sendFeedback(Component.literal("§7Live map §aon§7, link copied: ")
+                                    .append(Component.literal("§b" + url).withStyle(s -> s.withClickEvent(
+                                            new net.minecraft.network.chat.ClickEvent.OpenUrl(java.net.URI.create(url))))));
+                            return 1;
+                        })
+                        .then(ClientCommands.literal("off")
+                                .executes(context -> {
+                                    TeslaMapsConfig.get().liveMapShare = false;
+                                    TeslaMapsConfig.save();
+                                    context.getSource().sendFeedback(Component.literal("§7Live map §coff"));
+                                    return 1;
+                                })))
                 .then(ClientCommands.literal("radar")
                         .executes(context -> {
                             boolean on = com.teslamaps.features.StarMobRadar.toggle();

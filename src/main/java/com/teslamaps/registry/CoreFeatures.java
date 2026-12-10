@@ -192,6 +192,7 @@ final class CoreFeatures {
         Feature.of("RoomScanner").tick(RoomScanner::tick);
         Feature.of("PlayerTracker").tick(PlayerTracker::tick);
         Feature.of("MapScanner").tick(MapScanner::tick);
+        Feature.of("LiveMapShare").section("Map").tick(com.teslamaps.features.LiveMapShare::tick);
         Feature.of("StarredMobESP").section("ESP").tick(StarredMobESP::tick);
         Feature.of("CapeSync").section("Render").tick(com.teslamaps.features.capes.CapeSync::tick);
         Feature.of("CapeSimulation").section("Render").tick(com.teslamaps.features.capes.CapeSimulation::tick);
