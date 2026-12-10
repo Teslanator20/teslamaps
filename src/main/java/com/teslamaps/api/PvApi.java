@@ -36,7 +36,7 @@ public class PvApi {
 
     public static synchronized boolean authenticate() {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.getUser() == null) return false;
+        if (mc.getUser() == null || com.teslamaps.features.capes.CapeSync.joinOnCooldown()) return false;
 
         try {
             String server = UUID.randomUUID().toString();

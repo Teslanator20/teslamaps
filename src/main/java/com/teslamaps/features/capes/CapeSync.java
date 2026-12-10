@@ -679,10 +679,26 @@ public class CapeSync {
      * server-side check window (ours and PvApi's) knock each other out. Space them out.
      */
     public static synchronized void mojangJoin(Minecraft mc, String serverId) throws Exception {
+        if (joinOnCooldown()) throw new IllegalStateException("Mojang auth on cooldown");
         long wait = lastJoin + 2000 - System.currentTimeMillis();
         if (wait > 0) Thread.sleep(wait);
-        mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
+        try {
+            mc.services().sessionService().joinServer(mc.getUser().getProfileId(), mc.getUser().getAccessToken(), serverId);
+        } catch (Exception e) {
+            // retrying every drain kept mojang answering 403
+            joinBackoff = joinBackoff == 0 ? 30_000 : Math.min(joinBackoff * 2, 600_000);
+            joinBlockedUntil = System.currentTimeMillis() + joinBackoff;
+            throw e;
+        }
+        joinBackoff = 0;
         lastJoin = System.currentTimeMillis();
+    }
+
+    private static volatile long joinBlockedUntil;
+    private static long joinBackoff;
+
+    public static boolean joinOnCooldown() {
+        return System.currentTimeMillis() < joinBlockedUntil;
     }
 
     /**
@@ -762,6 +778,7 @@ public class CapeSync {
         if (authServerId != null && now - authTime < AUTH_REUSE_MS) {
             return new String[]{username, authServerId};
         }
+        if (joinOnCooldown()) return null;
         try {
             byte[] random = new byte[16];
             new SecureRandom().nextBytes(random);
