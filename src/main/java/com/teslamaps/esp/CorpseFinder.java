@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Mineshaft corpse detector: a corpse counts as seen after line of sight or a party share. */
+/** Mineshaft corpse detector: shown as soon as the armor stand is loaded or shared. */
 public final class CorpseFinder {
 
     enum Type {
@@ -106,7 +106,7 @@ public final class CorpseFinder {
                 c = new Corpse(nextId++, as.blockPosition(), type);
                 corpses.add(c);
             }
-            if (!c.seen && mc.player.hasLineOfSight(as)) {
+            if (!c.seen) {
                 c.seen = true;
                 if (waypointMode()) announce(c);
             }
