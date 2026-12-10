@@ -807,6 +807,7 @@ final class Features {
         // w16-08-kuu
         com.teslamaps.features.kuudra.KuudraContext.register();
         com.teslamaps.features.kuudra.KuudraProfitTracker.register();
+        com.teslamaps.features.croesus.ArchfiendHelmetTracker.register();
         com.teslamaps.features.kuudra.KuudraSupplyHelper.register();
         com.teslamaps.features.kuudra.KuudraSupplyProgress.register();
         com.teslamaps.features.kuudra.KuudraArrowPoison.register();

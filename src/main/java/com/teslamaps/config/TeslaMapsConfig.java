@@ -3273,6 +3273,11 @@ public class TeslaMapsConfig {
     public int kuudraProfitTrackerX = 10;
     public int kuudraProfitTrackerY = 120;
     public float kuudraProfitTrackerScale = 1.0f;
+    public boolean archfiendTracker = true;
+    public boolean archfiendTrackerEverywhere = false;
+    public int archfiendTrackerX = 10;
+    public int archfiendTrackerY = 220;
+    public float archfiendTrackerScale = 1.0f;
     public boolean kuudraArrowPoisonWarn = false;
     public int kuudraArrowPoisonMin = 16;
     public boolean kuudraBackboneTimer = false;

@@ -121,8 +121,8 @@ public final class Tracker {
     public void add(String key, long amount) {
         if (key == null || amount == 0) return;
         load();
-        session.merge(key, amount, Long::sum);
-        total.merge(key, amount, Long::sum);
+        session.merge(key, amount, (x, y) -> x + y == 0 ? null : x + y);
+        total.merge(key, amount, (x, y) -> x + y == 0 ? null : x + y);
         markDirty();
         markActivity();
         changed = true;
@@ -306,7 +306,7 @@ public final class Tracker {
                 continue;
             }
             out.add((fresh ? "§a§l" : "§7") + String.format(java.util.Locale.ROOT, "%,d", e.getValue()) + "x§r " + display(e.getKey())
-                    + (v > 0 ? "\t§6" + ItemPrice.format(v) : ""));
+                    + (v > 0 ? "\t§6" + ItemPrice.format(v) : v < 0 ? "\t§c" + ItemPrice.format(v) : ""));
         }
         if (rows.size() > maxRows) {
             out.add("§7+" + (rows.size() - maxRows) + " more");
