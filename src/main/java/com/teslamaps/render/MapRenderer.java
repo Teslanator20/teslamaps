@@ -452,7 +452,7 @@ public class MapRenderer {
         }
     }
 
-    private static int connectionColor(DoorType type, DungeonRoom a, DungeonRoom b, int x1, int z1, int x2, int z2) {
+    public static int connectionColor(DoorType type, DungeonRoom a, DungeonRoom b, int x1, int z1, int x2, int z2) {
         if (type == DoorType.NORMAL && TeslaMapsConfig.get().mapDoorsRoomColor) {
             return getRoomColor(b.getCheckmarkState() == CheckmarkState.UNEXPLORED || a.getCheckmarkState() != CheckmarkState.UNEXPLORED ? b : a);
         }
@@ -925,7 +925,7 @@ public class MapRenderer {
         return id.equals("SPIRIT_LEAP") || id.equals("INFINITE_SPIRIT_LEAP") || id.equals("HAUNT_ABILITY");
     }
 
-    private static boolean nameVisible(DungeonRoom room) {
+    public static boolean nameVisible(DungeonRoom room) {
         TeslaMapsConfig config = TeslaMapsConfig.get();
         if (!room.isIdentified() || room.getName() == null) return false;
         if (com.teslamaps.features.MapPeek.active()) return true;
@@ -1096,7 +1096,7 @@ public class MapRenderer {
         return best;
     }
 
-    private static String getDisplayName(DungeonRoom room) {
+    public static String getDisplayName(DungeonRoom room) {
         String name = room.getName();
         if (name == null) return "?";
 
@@ -1115,7 +1115,7 @@ public class MapRenderer {
         return name;
     }
 
-    private static int getTextColor(DungeonRoom room) {
+    public static int getTextColor(DungeonRoom room) {
         TeslaMapsConfig config = TeslaMapsConfig.get();
 
         if (room.getType() == RoomType.BLOOD) {
@@ -1147,7 +1147,7 @@ public class MapRenderer {
         return TeslaMapsConfig.parseColor(config.colorTextUnexplored);
     }
 
-    private static int getRoomColor(DungeonRoom room) {
+    public static int getRoomColor(DungeonRoom room) {
         TeslaMapsConfig config = TeslaMapsConfig.get();
         RoomType type = room.getType();
         if (type == null) type = RoomType.UNKNOWN;
@@ -1531,7 +1531,7 @@ public class MapRenderer {
     }
 
     // Odin's class palette (DungeonEnums.kt)
-    private static int getDungeonClassColor(String dungeonClass) {
+    public static int getDungeonClassColor(String dungeonClass) {
         if (dungeonClass == null) return 0xFF5555FF;
         return switch (dungeonClass.toUpperCase()) {
             case "HEALER" -> 0xFFFF55FF; // Light Purple

@@ -70,7 +70,7 @@ public final class LiveMapShare {
     }
 
     public static void tick() {
-        if (++ticks % 20 != 0) return;
+        if (++ticks % 4 != 0) return;
         if (!TeslaMapsConfig.get().liveMapShare) {
             wasLive = false;
             return;
@@ -105,6 +105,19 @@ public final class LiveMapShare {
         o.addProperty("floor", DungeonManager.getFloorName());
         o.addProperty("start", DungeonManager.getDungeonStartTime());
         o.addProperty("boss", DungeonManager.isInBossArea());
+        TeslaMapsConfig cfg = TeslaMapsConfig.get();
+        JsonObject st = new JsonObject();
+        st.addProperty("bg", hex(TeslaMapsConfig.parseColor(cfg.colorBackground)));
+        st.addProperty("room", cfg.mapRoomSize / 28f);
+        st.addProperty("door", cfg.mapDoorWidth / 28f);
+        st.addProperty("name", cfg.roomNameScale);
+        st.addProperty("secret", hex(TeslaMapsConfig.parseColor(cfg.colorSecretCount)));
+        st.addProperty("rot", cfg.rotatePlayerHeads);
+        st.addProperty("heads", cfg.useHeadsInsteadOfMarkers);
+        st.addProperty("border", cfg.mapHeadBorder);
+        st.addProperty("pnames", cfg.showPlayerNames);
+        st.addProperty("head", cfg.playerHeadScale);
+        o.add("style", st);
 
         JsonArray rooms = new JsonArray();
         for (DungeonRoom r : DungeonManager.getGrid().getAllRooms()) {
@@ -123,6 +136,11 @@ public final class LiveMapShare {
             j.addProperty("k", r.getCheckmarkState().name());
             j.addProperty("s", r.getSecrets());
             j.addProperty("f", r.getFoundSecrets());
+            j.addProperty("col", hex(MapRenderer.getRoomColor(r)));
+            j.addProperty("tc", hex(MapRenderer.getTextColor(r)));
+            if (r.isIdentified() && MapRenderer.nameVisible(r)) j.addProperty("dn", MapRenderer.getDisplayName(r));
+            String sec = secretText(r, cfg);
+            if (sec != null) j.addProperty("st", sec);
             rooms.add(j);
         }
         o.add("rooms", rooms);
@@ -146,6 +164,7 @@ public final class LiveMapShare {
                     door.add(nz);
                     door.add(t.name());
                     door.add(DoorScanner.isOpened(gx, gz, nx, nz));
+                    door.add(hex(MapRenderer.connectionColor(t, a, b, gx, gz, nx, nz)));
                     doors.add(door);
                 }
             }
@@ -153,7 +172,7 @@ public final class LiveMapShare {
         o.add("doors", doors);
 
         JsonArray players = new JsonArray();
-        players.add(player(mc.player.getName().getString(), PlayerTracker.getLocalClass(),
+        players.add(player(mc.player.getName().getString(), PlayerTracker.getLocalClass(), mc.player.getUUID(),
                 gridX(mc.player.getX()), gridZ(mc.player.getZ()), mc.player.getYRot() + 180, true));
         List<int[]> mapPositions = MapScanner.getMapPlayerPositions();
         PlayerTracker.DungeonPlayer[] ordered = PlayerTracker.getPlayersOrdered();
@@ -171,10 +190,10 @@ public final class LiveMapShare {
             String clazz = dp != null ? dp.getDungeonClass() : null;
             Player e = dp != null && dp.getUuid() != null ? mc.level.getPlayerByUUID(dp.getUuid()) : null;
             if (e != null) {
-                players.add(player(name, clazz, gridX(e.getX()), gridZ(e.getZ()), e.getYRot() + 180, false));
+                players.add(player(name, clazz, dp.getUuid(), gridX(e.getX()), gridZ(e.getZ()), e.getYRot() + 180, false));
             } else {
                 double[] g = MapScanner.mapToRenderPosition(pos[0], pos[1], 1, 0);
-                players.add(player(name, clazz, g[0], g[1], pos[2] * 22.5f, false));
+                players.add(player(name, clazz, dp != null ? dp.getUuid() : null, g[0], g[1], pos[2] * 22.5f, false));
             }
         }
         o.add("players", players);
@@ -195,10 +214,24 @@ public final class LiveMapShare {
         return (z - ComponentGrid.DUNGEON_MIN_Z) / ComponentGrid.TOTAL_SIZE;
     }
 
-    private static JsonObject player(String name, String clazz, double x, double z, float rot, boolean self) {
+    private static String hex(int argb) {
+        return String.format("#%06x%02x", argb & 0xFFFFFF, (argb >>> 24) & 0xFF);
+    }
+
+    private static String secretText(DungeonRoom r, TeslaMapsConfig cfg) {
+        if (!cfg.showSecretCount || r.getSecrets() <= 0) return null;
+        if (cfg.hideSecretsWhenDone && r.getCheckmarkState() == com.teslamaps.map.CheckmarkState.GREEN) return null;
+        if (cfg.hideOneSecretCount && r.getSecrets() == 1) return null;
+        return r.getFoundSecrets() >= 0 ? r.getFoundSecrets() + "/" + r.getSecrets() : String.valueOf(r.getSecrets());
+    }
+
+    private static JsonObject player(String name, String clazz, java.util.UUID uuid, double x, double z, float rot, boolean self) {
         JsonObject p = new JsonObject();
         if (name != null) p.addProperty("n", name);
         if (clazz != null) p.addProperty("c", clazz);
+        if (uuid != null) p.addProperty("u", uuid.toString().replace("-", ""));
+        if (clazz != null && !"EMPTY".equals(clazz))
+            p.addProperty("cc", hex(com.teslamaps.dungeon.ClassColors.or(clazz, MapRenderer.getDungeonClassColor(clazz))));
         p.addProperty("x", Math.round(x * 1000) / 1000.0);
         p.addProperty("z", Math.round(z * 1000) / 1000.0);
         p.addProperty("r", Math.round(((rot % 360) + 360) % 360));
