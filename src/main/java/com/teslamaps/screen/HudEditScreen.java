@@ -193,6 +193,7 @@ public class HudEditScreen extends Screen {
         // TAB drops the situation check only, a switched off element stays hidden either way
         visible.clear();
         for (HudEditElement e : HudEditElement.all()) {
+            if (com.teslamaps.adm.Adm.SECTION.equals(e.section()) || e.prefix.startsWith("adm")) continue;
             if (e.shown(showAll) || (showOff && e.shownDisabled(showAll))) visible.add(e);
         }
         if (dragging != null && !visible.contains(dragging)) dragging = null;
