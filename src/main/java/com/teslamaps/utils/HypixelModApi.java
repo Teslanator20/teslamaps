@@ -30,6 +30,7 @@ public final class HypixelModApi {
     private static volatile boolean hello;
     private static volatile String serverType, serverName, lobbyName, mode, map;
     private static long lastPartyRequest;
+    private static volatile List<UUID> partyUuids = List.of();
 
     private HypixelModApi() {}
 
@@ -46,6 +47,8 @@ public final class HypixelModApi {
     public static String serverType() { return live() ? serverType : null; }
     public static String serverName() { return live() ? serverName : null; }
     public static String lobbyName() { return live() ? lobbyName : null; }
+    /** Every party member incl. self, from the last party packet; empty when not in a party. */
+    public static List<UUID> partyUuids() { return live() ? partyUuids : List.of(); }
     /** SkyBlock island id ("hub", "dungeon", "dynamic", ...). */
     public static String mode() { return live() ? mode : null; }
     public static String map() { return live() ? map : null; }
@@ -162,19 +165,23 @@ public final class HypixelModApi {
         try {
             boolean inParty = (Boolean) call(p, "isInParty");
             if (!inParty) {
+                partyUuids = List.of();
                 PartyTracker.applyApi(false, null, List.of());
                 return;
             }
             UUID leader = ((Optional<?>) call(p, "getLeader")).map(u -> (UUID) u).orElse(null);
             List<String> names = new ArrayList<>();
+            List<UUID> ids = new ArrayList<>();
             String leaderName = null;
             for (Object o : ((Map<?, ?>) call(p, "getMemberMap")).keySet()) {
                 UUID id = (UUID) o;
+                ids.add(id);
                 String n = name(id);
                 if (n == null) continue;
                 names.add(n);
                 if (id.equals(leader)) leaderName = n;
             }
+            partyUuids = List.copyOf(ids);
             PartyTracker.applyApi(true, leaderName, names);
         } catch (ReflectiveOperationException e) {
             TeslaMaps.LOGGER.warn("Hypixel Mod API party read failed", e);
