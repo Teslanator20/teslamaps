@@ -35,8 +35,15 @@ public final class DungeonCleanEnd {
                 });
     }
 
+    private static Object lastLevel;
+
     private static void tick() {
-        if (!DungeonManager.isInDungeon()) { bossDone = false; chestsSpawned = false; }
+        Object level = Minecraft.getInstance().level;
+        if (level != lastLevel || !DungeonManager.isInDungeon()) {
+            lastLevel = level;
+            bossDone = false;
+            chestsSpawned = false;
+        }
     }
 
     private static void onChat(String raw) {

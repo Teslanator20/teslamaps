@@ -22,6 +22,7 @@ public class AutoWish {
             return;
         }
 
+        message = com.teslamaps.utils.StringUtil.stripTrim(message);
         int delay = -1;
 
         if (message.contains("Maxor is enraged!")) {

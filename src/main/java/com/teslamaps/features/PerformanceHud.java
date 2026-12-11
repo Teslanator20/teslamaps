@@ -30,6 +30,7 @@ public class PerformanceHud {
 
     // netty thread - timestamps only
     public static void onTimePacket() {
+        if (Minecraft.getInstance().isSameThread()) return;
         long now = System.currentTimeMillis();
         if (lastTimePacket != 0L) {
             float tps = Math.min(20f, 20000f / Math.max(1, now - lastTimePacket));

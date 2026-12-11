@@ -74,6 +74,8 @@ public class DungeonManager {
                 TeslaMaps.debug("World instance changed while in dungeon, forcing map reset");
                 onDungeonExit();
                 currentState = DungeonState.NOT_IN_DUNGEON;
+                lastWorld = mc.level;
+                return; // one update outside so features reset
             }
             lastWorld = mc.level;
         }
@@ -87,7 +89,7 @@ public class DungeonManager {
                     previousFloor, currentFloor);
             onDungeonExit();
             currentState = DungeonState.NOT_IN_DUNGEON;
-            newState = detectCurrentState();
+            return;
         }
 
         if (newState != currentState) {
@@ -193,6 +195,7 @@ public class DungeonManager {
         TeslaMaps.debug("Entered dungeon: {}", currentFloor);
 
         DungeonScore.onDungeonStart();
+        com.teslamaps.scanner.DoorScanner.reset();
 
         RoomScanner.triggerFullScan();
     }

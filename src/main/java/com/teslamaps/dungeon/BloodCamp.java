@@ -157,6 +157,7 @@ public class BloodCamp {
     }
 
     public static void onSetEquipmentPacket(ClientboundSetEquipmentPacket packet) {
+        if (!Minecraft.getInstance().isSameThread()) return;
         if (!TeslaMapsConfig.get().bloodCampAssist || currentWatcherEntity != null) return;
         if (!DungeonManager.isInDungeon() || DungeonManager.isInBossArea()) return;
         Level level = Minecraft.getInstance().level;
@@ -183,6 +184,7 @@ public class BloodCamp {
     }
 
     public static void onMoveEntityPacket(ClientboundMoveEntityPacket packet) {
+        if (!Minecraft.getInstance().isSameThread()) return;
         if (!TeslaMapsConfig.get().bloodCampAssist) return;
         if (!packet.hasPosition() || packet.getPositionDelta() == net.minecraft.network.protocol.game.VecDelta.ZERO) return;
         if (currentWatcherEntity == null) return;

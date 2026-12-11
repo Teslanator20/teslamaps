@@ -96,7 +96,7 @@ public class ThreeWeirdos {
 
     public static void render(PoseStack matrices, Vec3 cameraPos) {
         TeslaMapsConfig c = TeslaMapsConfig.get();
-        if (!c.solveThreeWeirdos || roomDone) return;
+        if (!c.solveThreeWeirdos || roomDone || disabled) return;
 
         try {
             int correct = TeslaMapsConfig.parseColor(c.colorWeirdosCorrect);
@@ -134,8 +134,14 @@ public class ThreeWeirdos {
         if (stripped == null) return;
         stripped = stripped.replaceAll("[-]", "").trim();
 
+        if ((stripped.startsWith("PUZZLE SOLVED!") || stripped.startsWith("PUZZLE FAIL!")) && stripped.contains(" fooled by ")) {
+            disabled = true;
+            return;
+        }
+
         Matcher speaker = NPC_LINE.matcher(stripped);
-        if (speaker.find()) npcNames.add(speaker.group(1));
+        com.teslamaps.map.DungeonRoom cur = DungeonManager.getCurrentRoom();
+        if (speaker.find() && cur != null && "Three Weirdos".equals(cur.getName())) npcNames.add(speaker.group(1));
 
         Matcher matcher = PATTERN.matcher(stripped);
         if (!matcher.matches()) {

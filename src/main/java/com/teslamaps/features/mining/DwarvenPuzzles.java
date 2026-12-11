@@ -100,7 +100,8 @@ public final class DwarvenPuzzles {
 
     private static void render(PoseStack pose, Vec3 cam) {
         AABB box = DwarvenPuzzles.box;
-        if (target == null || box == null || !cfg().npcSolverPuzzler) return;
+        if (target == null || box == null || !cfg().npcSolverPuzzler
+                || !com.teslamaps.utils.SkyblockUtils.isInArea("Dwarven Mines")) return;
         if (System.currentTimeMillis() - targetAt > 300_000) {
             target = null;
             return;

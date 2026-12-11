@@ -113,7 +113,12 @@ public class LeapOverlay {
 
     public static String getLastDoorOpener() { return lastDoorOpener; }
 
+    private static boolean wasInDungeon = false;
+
     public static void tick() {
+        boolean in = DungeonManager.isInDungeon();
+        if (wasInDungeon && !in) reset();
+        wasInDungeon = in;
         if (berserkScheduledMs != 0L && System.currentTimeMillis() >= berserkScheduledMs) {
             bossPhase = BossPhase.BERSERK;
             berserkUntilMs = Long.MAX_VALUE;
@@ -124,13 +129,13 @@ public class LeapOverlay {
     public static void onChatMessage(String message) {
         if (!DungeonManager.isInDungeon()) return;
 
-        Matcher door = DOOR_OPENER_PATTERN.matcher(message);
+        String clean = message.replaceAll("(?i)§[0-9A-FK-OR]", "");
+        Matcher door = DOOR_OPENER_PATTERN.matcher(clean);
         if (door.find()) {
             lastDoorOpener = door.group(1);
             TeslaMaps.debug("[LeapOverlay] Last door opener: {}", lastDoorOpener);
         }
 
-        String clean = message.replaceAll("(?i)§[0-9A-FK-OR]", "");
         if (!bloodOpened && (clean.contains("opened a BLOOD door!") || clean.contains("The BLOOD DOOR has been opened!")
                 || clean.startsWith("[BOSS] The Watcher:"))) bloodOpened = true;
         if (clean.contains("[BOSS] Maxor:") && clean.contains("WELL! WELL! WELL!")) {

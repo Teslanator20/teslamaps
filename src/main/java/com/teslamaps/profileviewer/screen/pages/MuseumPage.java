@@ -104,7 +104,10 @@ public class MuseumPage extends ProfileViewerPage {
         if (profile == null) return;
 
         loading = true;
-        HypixelApi.getMuseum(profile.getProfileId()).thenAccept(data -> {
+        String id = profile.getProfileId();
+        HypixelApi.getMuseum(id).thenAccept(data -> {
+            SkyblockProfile p = getProfile();
+            if (p == null || !id.equals(p.getProfileId())) return;
             this.museumData = data;
             this.loading = false;
             parseItems();

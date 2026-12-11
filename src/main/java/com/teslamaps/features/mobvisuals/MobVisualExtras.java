@@ -100,7 +100,7 @@ public final class MobVisualExtras {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         for (Entity e : MobVisualBosses.invisibugs()) {
-            if (e.isRemoved() || e.distanceToSqr(mc.player) > 32 * 32 || !mc.player.hasLineOfSight(e)) continue;
+            if (e.isRemoved() || e.distanceToSqr(mc.player) > 32 * 32) continue;
             boxes.add(e.position());
         }
     }

@@ -39,6 +39,12 @@ public class RoomScanner {
         if (tickCounter % 80 == 0) {
             DoorScanner.scanAllDoors();
         }
+
+        if (tickCounter % 20 == 0) {
+            for (DungeonRoom room : DungeonManager.getGrid().getAllRooms()) {
+                if (room.getRoomData() != null) detectAndSetRotation(room);
+            }
+        }
     }
 
     public static void triggerFullScan() {
@@ -136,7 +142,7 @@ public class RoomScanner {
                 existingRoom.addComponent(gridX, gridZ);
                 DungeonManager.getGrid().setRoom(gridX, gridZ, existingRoom);
 
-                detectAndSetRotation(existingRoom);
+                existingRoom.setRotation(detectRotation(existingRoom));
 
                 TeslaMaps.LOGGER.debug("[ScanDebug] [{},{}] Added to existing room '{}' (now {} components)",
                         gridX, gridZ, roomData.getName(), existingRoom.getComponents().size());
@@ -329,13 +335,14 @@ public class RoomScanner {
             maxGridZ = Math.max(maxGridZ, comp[1]);
         }
 
+        boolean unloaded = false;
         for (int[] comp : room.getComponents()) {
             int[] center = ComponentGrid.gridToWorld(comp[0], comp[1]);
             int centerX = center[0];
             int centerZ = center[1];
 
             int roofHeight = getHighestBlock(mc.level, centerX, centerZ);
-            if (roofHeight == 0) continue;
+            if (roofHeight == 0) { unloaded = true; continue; }
 
             int[][] cornerOffsets = {
                 {-halfRoomSize, -halfRoomSize},  // rotation 0
@@ -347,6 +354,7 @@ public class RoomScanner {
             for (int i = 0; i < cornerOffsets.length; i++) {
                 int checkX = centerX + cornerOffsets[i][0];
                 int checkZ = centerZ + cornerOffsets[i][1];
+                if (!CoreHasher.isPositionLoaded(mc.level, checkX, checkZ)) unloaded = true;
 
                 for (int checkY : new int[]{roofHeight, roofHeight - 1, roofHeight - 2, roofHeight + 1,
                                             68, 69, 70, 71, 72, 11, 12, 66, 67}) {
@@ -371,6 +379,9 @@ public class RoomScanner {
                 }
             }
         }
+
+        // corner chunks not there yet: stay undetected, tick() retries
+        if (unloaded) return -1;
 
         TeslaMaps.LOGGER.debug("Could not detect blue terracotta for room '{}', using bounding box corner", room.getName());
 

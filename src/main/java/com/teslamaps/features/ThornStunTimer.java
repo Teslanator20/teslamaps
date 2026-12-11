@@ -80,6 +80,7 @@ public class ThornStunTimer {
         if (!DungeonManager.isInDungeon()) return false;
         DungeonFloor floor = DungeonManager.getCurrentFloor();
         if (floor == null || floor.getLevel() != 4) return false;
+        if (!DungeonManager.isInBossArea()) return false;
 
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return false;

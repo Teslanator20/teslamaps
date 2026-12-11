@@ -39,7 +39,7 @@ public abstract class ChestAutoCloseMixin {
     private static final Random random = new Random();
 
     @Unique
-    private int ticksSinceOpen = 0;
+    private long openTimeMs = 0;
 
     @Unique
     private boolean hasScheduledClose = false;
@@ -105,6 +105,7 @@ public abstract class ChestAutoCloseMixin {
 
         if (!initialized) {
             initialized = true;
+            openTimeMs = System.currentTimeMillis();
             if (config.autoCloseRandomization > 0) {
                 randomCloseOffset = random.nextInt(config.autoCloseRandomization + 1);
             }
@@ -112,9 +113,8 @@ public abstract class ChestAutoCloseMixin {
         }
 
         if (config.autoCloseChests && !com.teslamaps.features.LegitMode.blocksCheats()) {
-            ticksSinceOpen++;
             int totalDelay = config.autoCloseDelay + randomCloseOffset;
-            if (ticksSinceOpen >= totalDelay) {
+            if (System.currentTimeMillis() - openTimeMs >= totalDelay * 50L) {
                 hasScheduledClose = true;
                 ((AbstractContainerScreen<?>) (Object) this).onClose();
                 return;

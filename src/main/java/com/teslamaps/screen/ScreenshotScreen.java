@@ -109,7 +109,7 @@ public class ScreenshotScreen extends Screen {
             File f = current();
             if (f == null || !confirm("delete", "§eClick §cDelete§e again to delete ")) return;
             if (ScreenshotManager.delete(f)) {
-                TEXTURES.remove(f.getName());
+                forget(f.getName());
                 status = "§7Deleted " + f.getName();
                 rebuildWidgets();
             } else {
@@ -349,7 +349,7 @@ public class ScreenshotScreen extends Screen {
 
     private Thumb thumb(File file) {
         Thumb known = TEXTURES.get(file.getName());
-        if (known != null) return known;
+        if (known != null || TEXTURES.containsKey(file.getName())) return known;
 
         try (FileInputStream in = new FileInputStream(file)) {
             NativeImage image = NativeImage.read(in);

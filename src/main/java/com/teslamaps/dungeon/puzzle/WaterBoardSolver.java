@@ -125,6 +125,12 @@ public class WaterBoardSolver {
                 rotation, cornerX, cornerZ);
         }
 
+        if (rotation < 0 && room.getRotation() >= 0) {
+            rotation = room.getRotation();
+            cornerX = room.getCornerX();
+            cornerZ = room.getCornerZ();
+        }
+
         // retry variant detection: the board blocks are often not loaded yet on the first tick after entering
         if (variant < 0 && rotation >= 0) {
             if (variantAttempts % 20 == 0) detectVariant(mc);
@@ -197,15 +203,13 @@ public class WaterBoardSolver {
 
     private static void detectVariantFallback(Minecraft mc) {
         if (currentRoom == null) return;
-        int baseRot = currentRoom.getRotation();
-        int[] rots = {0, 90, 180, 270};
+        // blue terracotta corner per rotation, same offsets as RoomScanner
+        int[][] offsets = {{-15, -15}, {15, -15}, {15, 15}, {-15, 15}};
 
         for (int[] comp : currentRoom.getComponents()) {
-            int[] corner = com.teslamaps.scanner.ComponentGrid.gridToWorldCorner(comp[0], comp[1]);
-            if (baseRot >= 0 && tryDetect(mc, corner[0], corner[1], baseRot)) return;
-            for (int rot : rots) {
-                if (rot == baseRot) continue;
-                if (tryDetect(mc, corner[0], corner[1], rot)) return;
+            int[] center = com.teslamaps.scanner.ComponentGrid.gridToWorld(comp[0], comp[1]);
+            for (int i = 0; i < 4; i++) {
+                if (tryDetect(mc, center[0] + offsets[i][0], center[1] + offsets[i][1], i * 90)) return;
             }
         }
     }
@@ -213,6 +217,7 @@ public class WaterBoardSolver {
     private static boolean tryDetect(Minecraft mc, int cx, int cz, int rot) {
         for (int y : new int[]{77, 78}) {
             int v = readVariant(mc, cx, cz, rot, y);
+            if (v < 0 && y == 78) v = readVariantSingle(mc, cx, cz, rot);
             if (v >= 0) {
                 cornerX = cx;
                 cornerZ = cz;

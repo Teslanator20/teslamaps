@@ -68,7 +68,7 @@ public final class MiningCategory {
         b.toggle("  Entrance", () -> config.mineshaftWpEntrance, v -> config.mineshaftWpEntrance = v).fresh();
         b.toggle("  Ladder", () -> config.mineshaftWpLadder, v -> config.mineshaftWpLadder = v).fresh();
         b.toggle("  Corpse Waypoints", () -> config.mineshaftWpCorpses, v -> config.mineshaftWpCorpses = v).fresh()
-                .desc("Shown once seen, green when looted. /tmap corpse share sends it");
+                .desc("Shown as soon as loaded, green when looted. /tmap corpse share sends it");
         b.toggle("    Legit Outline (No Walls)", () -> config.mineshaftWpCorpsesLegit, v -> config.mineshaftWpCorpsesLegit = v)
                 .desc("Plain outline, no walls, gone once looted");
         b.toggle("    Read Coords From Chat", () -> config.mineshaftWpCorpsesChat, v -> config.mineshaftWpCorpsesChat = v)

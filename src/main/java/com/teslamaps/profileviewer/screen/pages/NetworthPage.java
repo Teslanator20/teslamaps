@@ -80,7 +80,10 @@ public class NetworthPage extends ProfileViewerPage {
         SkyblockProfile profile = getProfile();
         if (profile != null && museum == null && !museumLoading) {
             museumLoading = true;
-            HypixelApi.getMuseum(profile.getProfileId()).thenAccept(data -> {
+            String id = profile.getProfileId();
+            HypixelApi.getMuseum(id).thenAccept(data -> {
+                SkyblockProfile p = getProfile();
+                if (p == null || !id.equals(p.getProfileId())) return;
                 museum = data;
                 museumLoading = false;
             });

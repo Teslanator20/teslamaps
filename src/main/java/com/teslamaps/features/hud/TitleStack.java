@@ -102,6 +102,8 @@ public final class TitleStack {
         if (!enabled()) return false;
         long now = System.currentTimeMillis();
         Component s = sub == null || sub.getString().isBlank() ? null : sub;
+        lastSub = s;
+        lastSubAt = now;
         if (last != null && now - lastAt < 100) {
             if (last.title != null) last.subtitle = s;
         } else if (s != null && now - blankAt < 100) {
@@ -121,7 +123,15 @@ public final class TitleStack {
         last.out = out;
     }
 
+    private static Component lastSub;
+    private static long lastSubAt;
+
+    public static Component recentSubtitle() {
+        return System.currentTimeMillis() - lastSubAt < 5000 ? lastSub : null;
+    }
+
     public static void clear() {
+        lastSub = null;
         ENTRIES.clear();
         last = null;
         pendingSub = null;

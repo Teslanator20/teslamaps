@@ -277,6 +277,7 @@ public class OrderedWaypoints {
         if (TeslaMapsConfig.get().orderedAutoUnload) {
             route.clear();
             loadedName = "";
+            lastArea = "";
         }
     }
 
