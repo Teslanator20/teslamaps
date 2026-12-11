@@ -16,7 +16,9 @@ public final class NecronEnd {
     public static final String LINE = "[BOSS] Necron: All this, for nothing...";
     private static final String ARGH = "[BOSS] Necron: ARGH!";
     private static final String WK = "[BOSS] Wither King: You... again?";
-    private static final int WAIT_FOR_LINE = 40;
+    private static final int WAIT_FOR_LINE = 24;
+    // his last line comes 16 ticks after the death (relics: 61 ticks after death, 45 after the line)
+    private static final int LINE_AFTER_DEATH = 16;
 
     private static boolean argh, fired;
     private static long zeroTick = -1;
@@ -36,9 +38,9 @@ public final class NecronEnd {
     private static void onChat(String raw) {
         if (fired || !floor7()) return;
         String t = StringUtil.stripTrim(raw);
-        if (t.equals(LINE)) fire(ServerTickTimer.now(), false);
+        if (t.equals(LINE)) fire(ServerTickTimer.now(), false, "line");
         else if (t.equals(ARGH)) argh = true;
-        else if (t.equals(WK)) fire(zeroTick >= 0 ? zeroTick : ServerTickTimer.now(), true);
+        else if (t.equals(WK)) fire(zeroTick >= 0 ? zeroTick + LINE_AFTER_DEATH : ServerTickTimer.now(), true, "wither king");
     }
 
     private static void tick() {
@@ -53,7 +55,7 @@ public final class NecronEnd {
         if (zeroTick < 0) {
             if (barEmpty(mc)) zeroTick = now;
         } else if (now - zeroTick >= WAIT_FOR_LINE) {
-            fire(zeroTick, true);
+            fire(zeroTick + LINE_AFTER_DEATH, true, "empty bar");
         }
     }
 
@@ -66,8 +68,9 @@ public final class NecronEnd {
         return false;
     }
 
-    private static void fire(long tick, boolean synthetic) {
+    private static void fire(long tick, boolean synthetic, String via) {
         fired = true;
+        com.teslamaps.TeslaMaps.LOGGER.info("necron end via {}, {} ticks late", via, ServerTickTimer.now() - tick);
         if (synthetic) Splits.onChatMessage(LINE);
         KingRelics.onNecronEnd(tick);
         TimerTriggers.onNecronEnd(tick);
