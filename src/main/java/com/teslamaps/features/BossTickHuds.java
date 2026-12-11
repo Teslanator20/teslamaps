@@ -23,6 +23,7 @@ public final class BossTickHuds {
             new Slot("lightning", "lightningHud", "Storm Lightning", "§bLightning§f: §a28.00s", () -> cfg().lightningTimer),
             new Slot("purplepad", "purplePadHud", "Purple Pad", "§dPurple§f: §d4.80s", () -> cfg().purplePadTimer),
             new Slot("bossstart", "bossStartHud", "Boss Start", "§aStart§f: §a8.35s", () -> cfg().bossStartTimers),
+            new Slot("relic", "relicHud", "Relic Timer", "§aRelic§f: §a2.25s", () -> cfg().relicTimer),
     };
 
     private static final Map<String, List<DungeonTimers.Row>> ROWS = new HashMap<>();

@@ -1460,6 +1460,9 @@ public class TeslaMapsConfig {
     public String colorPortalSPlus = "A040FF00";    // portal color for S+
     public boolean highlightTeammates = false;      // ESP box around party members (through walls), colored by class
     public boolean relicTimer = true;              // M7 relic spawn countdown after Necron's line
+    public int relicHudX = 404;
+    public int relicHudY = 240;
+    public float relicHudScale = 1.5f;
     public boolean creeperBeamsDing = true;        // Ding when toggling a lantern in Creeper Beams
     public int dungeonTimersX = 404;                 // Dungeon-timers block (warp/purple/leaps/ss/relic/death) X
     public int dungeonTimersY = 60;                 // Dungeon-timers block Y
