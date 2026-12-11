@@ -36,6 +36,10 @@ final class ProfileKeyAuth {
     private ProfileKeyAuth() {}
 
     static Token fetch(String url, boolean mimeKey) throws Exception {
+        return fetch(url, mimeKey, MOD_ID);
+    }
+
+    static Token fetch(String url, boolean mimeKey, String modId) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         ProfileKeyPair keys = mc.getProfileKeyPairManager().prepareKeyPair().get()
                 .filter(k -> !k.publicKey().data().hasExpired())
@@ -58,7 +62,7 @@ final class ProfileKeyAuth {
         JsonObject body = new JsonObject();
         body.add("keyPair", keyPair);
         body.add("signedData", signed);
-        body.addProperty("mod", MOD_ID);
+        body.addProperty("mod", modId);
         body.addProperty("minecraftVersion", version("minecraft"));
         body.addProperty("modVersion", version("teslamaps"));
 

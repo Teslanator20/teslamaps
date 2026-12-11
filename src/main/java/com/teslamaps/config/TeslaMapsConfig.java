@@ -4415,6 +4415,7 @@ public class TeslaMapsConfig {
     public boolean suppressLogSpam = false;
     public boolean hypixelModApi = false;
     public boolean secretSync = true;
+    public boolean secretSyncSkyblocker = true;
     public boolean secretSyncOdin = true;
     public boolean secretSyncDevonian = true;
     public boolean secretSyncNoamm = true;

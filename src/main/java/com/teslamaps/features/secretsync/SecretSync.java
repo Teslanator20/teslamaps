@@ -44,7 +44,8 @@ public class SecretSync {
 
     public static void register() {
         Feature.of("SecretSync").section("Secrets & Waypoints")
-                .when(() -> cfg().secretSync || cfg().secretSyncOdin || cfg().secretSyncDevonian || cfg().secretSyncNoamm)
+                .when(() -> cfg().secretSync || cfg().secretSyncSkyblocker || cfg().secretSyncOdin
+                        || cfg().secretSyncDevonian || cfg().secretSyncNoamm)
                 .tick(SecretSync::tick)
                 .config("Secrets & Waypoints", b -> {
                     TeslaMapsConfig c = cfg();
@@ -52,6 +53,9 @@ public class SecretSync {
                     b.toggle("Secret Sync", () -> c.secretSync, v -> c.secretSync = v)
                             .desc("Shares secret counts and mimic/prince/bat kills with TeslaMaps users")
                             .tags("secret", "sync", "share", "party");
+                    b.toggle("Read Skyblocker Secret Sync", () -> c.secretSyncSkyblocker, v -> c.secretSyncSkyblocker = v)
+                            .desc("Also receives what Skyblocker users in the run share. Read only, nothing is sent. Off while Skyblocker is installed")
+                            .tags("secret", "sync", "skyblocker");
                     b.toggle("Read Odin Secret Sync", () -> c.secretSyncOdin, v -> c.secretSyncOdin = v)
                             .desc("Also receives what Odin users in the run share. Read only, nothing is sent to Odin")
                             .tags("secret", "sync", "odin");
@@ -67,6 +71,7 @@ public class SecretSync {
     private static void tick() {
         if (!DungeonManager.isInDungeon()) {
             if (joined != null || !known.isEmpty()) leave();
+            HyskyBridge.leave();
             OdinBridge.leave();
             DevonianBridge.leave();
             NoammBridge.leave();
@@ -83,6 +88,8 @@ public class SecretSync {
             realtime.close();
             joined = null;
         }
+        if (cfg().secretSyncSkyblocker) HyskyBridge.tick(server);
+        else HyskyBridge.leave();
         if (cfg().secretSyncOdin) OdinBridge.tick();
         else OdinBridge.leave();
         if (cfg().secretSyncDevonian) DevonianBridge.tick();
