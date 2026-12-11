@@ -137,7 +137,7 @@ public class SkyblockProfiles {
         return switch (mode) {
             case "dynamic" -> "Private Island";
             case "hub" -> "Hub";
-            case "mining_1" -> "Gold Mine";
+            case "mining_1" -> "Golemforge";
             case "mining_2" -> "Deep Caverns";
             case "mining_3" -> "Dwarven Mines";
             case "crystal_hollows" -> "Crystal Hollows";

@@ -44,7 +44,7 @@ public class SecretSync {
 
     public static void register() {
         Feature.of("SecretSync").section("Secrets & Waypoints")
-                .when(() -> cfg().secretSync)
+                .when(() -> cfg().secretSync || cfg().secretSyncOdin || cfg().secretSyncDevonian || cfg().secretSyncNoamm)
                 .tick(SecretSync::tick)
                 .config("Secrets & Waypoints", b -> {
                     TeslaMapsConfig c = cfg();
@@ -52,20 +52,43 @@ public class SecretSync {
                     b.toggle("Secret Sync", () -> c.secretSync, v -> c.secretSync = v)
                             .desc("Shares secret counts and mimic/prince/bat kills with TeslaMaps users")
                             .tags("secret", "sync", "share", "party");
+                    b.toggle("Read Odin Secret Sync", () -> c.secretSyncOdin, v -> c.secretSyncOdin = v)
+                            .desc("Also receives what Odin users in the run share. Read only, nothing is sent to Odin")
+                            .tags("secret", "sync", "odin");
+                    b.toggle("Read Devonian Secret Sync", () -> c.secretSyncDevonian, v -> c.secretSyncDevonian = v)
+                            .desc("Also receives what Devonian users in your party share. Read only, nothing is sent to Devonian")
+                            .tags("secret", "sync", "devonian");
+                    b.toggle("Read NoammAddons Secret Sync", () -> c.secretSyncNoamm, v -> c.secretSyncNoamm = v)
+                            .desc("Also receives what NoammAddons users in the run share. Only tells their server which run you are in")
+                            .tags("secret", "sync", "noamm", "noammaddons");
                 });
     }
 
     private static void tick() {
         if (!DungeonManager.isInDungeon()) {
             if (joined != null || !known.isEmpty()) leave();
+            OdinBridge.leave();
+            DevonianBridge.leave();
+            NoammBridge.leave();
             return;
         }
         if (++tickCount % 10 != 0) return;
         String server = serverId();
         if (server == null) return;
 
-        joinRealtime(server);
-        publishChanges();
+        if (cfg().secretSync) {
+            joinRealtime(server);
+            publishChanges();
+        } else if (joined != null) {
+            realtime.close();
+            joined = null;
+        }
+        if (cfg().secretSyncOdin) OdinBridge.tick();
+        else OdinBridge.leave();
+        if (cfg().secretSyncDevonian) DevonianBridge.tick();
+        else DevonianBridge.leave();
+        if (cfg().secretSyncNoamm) NoammBridge.tick(server);
+        else NoammBridge.leave();
     }
 
     private static void leave() {
@@ -200,12 +223,7 @@ public class SecretSync {
         TeslaMaps.debug("[SecretSync] {} <- {}", source, msg);
         switch (type) {
             case "room_secret_count" -> {
-                DungeonRoom room = roomByName(str(msg, "room"));
-                if (room == null || !msg.has("secretCount")) return;
-                int count = msg.get("secretCount").getAsInt();
-                if (count <= room.getFoundSecrets() || count > room.getSecrets()) return;
-                room.setFoundSecrets(count);
-                known.merge(room.getName(), count, Math::max);
+                if (msg.has("secretCount")) applyCount(roomByName(str(msg, "room")), msg.get("secretCount").getAsInt());
             }
             case "mimic_killed" -> {
                 if (DungeonScore.isMimicKilled()) return;
@@ -227,6 +245,14 @@ public class SecretSync {
         }
     }
 
+    /** Main thread only. Raises a room's found count, never lowers it. */
+    static void applyCount(DungeonRoom room, int count) {
+        if (room == null || !DungeonManager.isInDungeon()) return;
+        if (count <= room.getFoundSecrets() || count > room.getSecrets()) return;
+        room.setFoundSecrets(count);
+        known.merge(room.getName(), count, Math::max);
+    }
+
     /** Only players on this server count; a dungeon instance holds just the run. */
     private static boolean fromRunMember(String uuid) {
         Minecraft mc = Minecraft.getInstance();
@@ -240,7 +266,7 @@ public class SecretSync {
     }
 
     /** "Arrow Trap", "arrow-trap-1" and "arrow_trap" all match. */
-    private static DungeonRoom roomByName(String name) {
+    static DungeonRoom roomByName(String name) {
         if (name == null) return null;
         String want = norm(name);
         for (DungeonRoom room : DungeonManager.getGrid().getAllRooms()) {

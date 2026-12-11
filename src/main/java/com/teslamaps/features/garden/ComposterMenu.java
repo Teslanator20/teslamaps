@@ -128,7 +128,7 @@ public final class ComposterMenu {
                 continue;
             }
             if (s.isEmpty()) break;
-            if (s.endsWith(" Copper")) continue;
+            if (s.endsWith(" Copper") || s.endsWith(" Brass")) continue;
             Matcher m = COST.matcher(s);
             if (!m.matches()) continue;
             String id = PriceManager.idForName(m.group(1));

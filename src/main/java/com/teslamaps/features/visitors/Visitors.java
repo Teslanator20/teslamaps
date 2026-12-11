@@ -261,7 +261,7 @@ public final class Visitors {
                         r = x.group(1).trim();
                     }
                 }
-                if (r.equals("Copper")) v.copper = amount;
+                if (r.equals("Copper") || r.equals("Brass")) v.copper = amount;
                 else if (r.equals("Garden Experience")) v.gardenXp = amount;
                 else if (!r.endsWith("XP") && !r.endsWith("Experience") && !r.equals("Bits") && !r.equals("Coins")) {
                     v.rewards.add(r);

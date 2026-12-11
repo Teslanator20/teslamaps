@@ -52,7 +52,7 @@ public class QuizSolver {
         {"How many Fairy Souls are there in Hub?", "hub"},
         {"How many Fairy Souls are there in The Hub?", "hub"},
         {"How many Fairy Souls are there in Deep Caverns?", "mining_2"},
-        {"How many Fairy Souls are there in Gold Mine?", "mining_1"},
+        {"How many Fairy Souls are there in Golemforge?", "mining_1"},
         {"How many Fairy Souls are there in Dungeon Hub?", "dungeon_hub"},
         {"How many Fairy Souls are there in Backwater Bayou?", "fishing_1"},
     };

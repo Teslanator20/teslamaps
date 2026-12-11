@@ -241,7 +241,7 @@ public final class ProfitTracker {
             String p = switch (boss) {
                 case "Revenant Horror", "Atoned Horror" -> "Zombie Slayer";
                 case "Tarantula Broodfather", "Conjoined Brood" -> "Spider Slayer";
-                case "Sven Packmaster" -> "Wolf Slayer";
+                case "Sven Packmaster", "Packmaster Soul" -> "Wolf Slayer";
                 case "Voidgloom Seraph" -> "Enderman Slayer";
                 case "Inferno Demonlord" -> "Blaze Slayer";
                 default -> "Vampire Slayer";

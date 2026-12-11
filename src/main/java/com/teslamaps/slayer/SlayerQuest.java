@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 public final class SlayerQuest {
 
     private static final Pattern QUEST = Pattern.compile(
-            "\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster"
+            "\\b(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood|Sven Packmaster|Packmaster Soul"
                     + "|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)(?:\\s+(V|IV|III|II|I))?\\b");
 
     private static String boss;
@@ -58,7 +58,7 @@ public final class SlayerQuest {
         String type = switch (boss) {
             case "Revenant Horror", "Atoned Horror" -> "REVENANT";
             case "Tarantula Broodfather", "Conjoined Brood" -> "TARANTULA";
-            case "Sven Packmaster" -> "SVEN";
+            case "Sven Packmaster", "Packmaster Soul" -> "SVEN";
             case "Voidgloom Seraph" -> "VOIDGLOOM";
             case "Inferno Demonlord" -> "DEMONLORD";
             default -> "VAMPIRE";
@@ -93,7 +93,7 @@ public final class SlayerQuest {
             if (m.find()) {
                 b = m.group(1).equals("Bloodfiend") ? "Riftstalker Bloodfiend" : m.group(1);
                 t = m.group(2) != null ? roman(m.group(2))
-                        : (b.equals("Atoned Horror") || b.equals("Conjoined Brood")) ? 5 : 1;
+                        : (b.equals("Atoned Horror") || b.equals("Conjoined Brood") || b.equals("Packmaster Soul")) ? 5 : 1;
             }
         }
 

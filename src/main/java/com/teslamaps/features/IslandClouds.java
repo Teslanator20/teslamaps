@@ -10,7 +10,7 @@ import java.util.Locale;
 public final class IslandClouds {
 
     public static final List<String> ISLANDS = List.of("Hub", "Private Island", "Garden", "The Park",
-            "Gold Mine", "Deep Caverns", "Dwarven Mines", "Crystal Hollows", "Mineshaft", "Spider's Den",
+            "Golemforge", "Deep Caverns", "Dwarven Mines", "Crystal Hollows", "Mineshaft", "Spider's Den",
             "The End", "Crimson Isle", "Kuudra", "Dungeon Hub", "Catacombs", "Jerry's Workshop", "The Rift",
             "Backwater Bayou", "Galatea", "Dark Auction");
     public static final List<String> DEFAULTS = List.of("Dwarven Mines", "Crystal Hollows", "Mineshaft",

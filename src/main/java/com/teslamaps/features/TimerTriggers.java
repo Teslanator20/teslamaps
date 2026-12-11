@@ -13,8 +13,8 @@ public class TimerTriggers {
     private static int purplePadTicks = 0; // F7 purple-pad countdown (Storm trigger)
     private static int relicTicks = 0;     // M7 relic spawn countdown (Necron trigger)
     // Odin tick timers (-1 = inactive)
-    private static int goldorTicks = -1;      // repeating 60t device/terminal pulse in P3
-    private static int goldorStartTicks = -1; // 64t until terms/devices can be activated
+    private static long goldorTickStart = -1; // 60t death tick cycle from Goldor's first line
+    private static long goldorStartEnd = -1;  // 64t after Storm dies until terms/devices work
     private static int stormPadTicks = -1;    // repeating 20t Storm pad pulse
     private static int lightningTicks = -1;   // 520t until Storm's lightning
     private static int bossStartTicks = -1;   // Maxor 83t / Storm 120t
@@ -112,10 +112,10 @@ public class TimerTriggers {
         if (m.contains("[BOSS] Storm: ENERGY HEED MY CALL!")
                 || m.contains("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!")) purplePadTicks = 55;
         // Odin tick timers (F7/M7 boss)
-        if (m.contains("[BOSS] Goldor: Who dares trespass into my domain?")) goldorTicks = 60;
-        if (m.contains("The Core entrance is opening!")) { goldorTicks = -1; goldorStartTicks = -1; }
+        if (m.contains("[BOSS] Goldor: Who dares trespass into my domain?")) goldorTickStart = com.teslamaps.utils.ServerTickTimer.now();
+        if (m.contains("The Core entrance is opening!")) { goldorTickStart = -1; goldorStartEnd = -1; }
         if (m.contains("[BOSS] Storm: I should have known that I stood no chance.")) {
-            goldorStartTicks = 64;
+            goldorStartEnd = com.teslamaps.utils.ServerTickTimer.now() + 64;
             stormPadTicks = -1;
         }
         if (m.contains("[BOSS] Storm: Pathetic Maxor, just like expected.")) {
@@ -300,7 +300,7 @@ public class TimerTriggers {
 
         boolean inDungeon = com.teslamaps.dungeon.DungeonManager.isInDungeon();
         if (!inDungeon) {
-            goldorTicks = -1; goldorStartTicks = -1;
+            goldorTickStart = -1; goldorStartEnd = -1;
             stormPadTicks = -1; lightningTicks = -1; bossStartTicks = -1;
             LIGHTNING.stop();
         }
@@ -316,13 +316,13 @@ public class TimerTriggers {
         } else hide("bossstart");
         bossStartTicks = countDown(bossStartTicks, dt);
 
-        if (c.goldorTickTimer && goldorStartTicks >= 0) {
-            show("goldortick", "§aStart§f: ", tickColor(goldorStartTicks, 64) + fmtTicks(goldorStartTicks));
-        } else if (c.goldorTickTimer && goldorTicks >= 0) {
-            show("goldortick", "§7Tick§f: ", tickColor(goldorTicks, 60) + fmtTicks(goldorTicks));
+        int goldorStartLeft = goldorStartEnd < 0 ? -1 : (int) (goldorStartEnd - serverTick);
+        if (c.goldorTickTimer && goldorStartLeft >= 0) {
+            show("goldortick", "§aStart§f: ", tickColor(goldorStartLeft, 64) + fmtTicks(goldorStartLeft));
+        } else if (c.goldorTickTimer && goldorTickStart >= 0) {
+            int gt = (int) Math.floorMod(goldorTickStart - serverTick, 60L);
+            show("goldortick", "§7Tick§f: ", tickColor(gt, 60) + fmtTicks(gt));
         } else hide("goldortick");
-        goldorStartTicks = countDown(goldorStartTicks, dt);
-        goldorTicks = pulse(goldorTicks, dt, 60);
 
         if (c.stormPadTimer && stormPadTicks >= 0) {
             show("stormpad", "§bPad§f: ", tickColor(stormPadTicks, 20) + fmtTicks(stormPadTicks));

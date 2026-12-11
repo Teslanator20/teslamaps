@@ -4403,6 +4403,9 @@ public class TeslaMapsConfig {
     public boolean suppressLogSpam = false;
     public boolean hypixelModApi = false;
     public boolean secretSync = true;
+    public boolean secretSyncOdin = true;
+    public boolean secretSyncDevonian = true;
+    public boolean secretSyncNoamm = true;
     public boolean hideFarEntities = false;
     public int hideFarEntitiesMinDistance = 10;
     public int hideFarEntitiesMaxAmount = 30;

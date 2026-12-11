@@ -39,6 +39,7 @@ public final class SlayerTierLock {
         String key = switch (boss) {
             case "Atoned Horror" -> "Revenant Horror";
             case "Conjoined Brood" -> "Tarantula Broodfather";
+            case "Packmaster Soul" -> "Sven Packmaster";
             default -> boss;
         } + " " + ROMAN[tier];
         if (!key.equals(cfg().slayerTierLockLast)) {

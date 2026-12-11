@@ -143,7 +143,7 @@ public final class PickobulusHelper {
         String area = SkyblockUtils.getArea();
         if (area.equalsIgnoreCase("Crystal Hollows")) return Place.HOLLOWS;
         if (area.contains("Mineshaft")) return Place.MINESHAFT;
-        if (area.equalsIgnoreCase("Gold Mine") || area.equalsIgnoreCase("Deep Caverns")) return Place.CONVERT;
+        if (area.equalsIgnoreCase("Golemforge") || area.equalsIgnoreCase("Gold Mine") || area.equalsIgnoreCase("Deep Caverns")) return Place.CONVERT;
         if (area.equalsIgnoreCase("Dwarven Mines")) {
             for (String line : ScoreboardUtils.getScoreboardLines()) {
                 String l = ScoreboardUtils.cleanLine(line);

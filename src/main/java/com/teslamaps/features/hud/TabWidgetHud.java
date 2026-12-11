@@ -72,7 +72,7 @@ public final class TabWidgetHud {
         w("Trophy Fish", "Trophy Fish:");
         w("Composter", "Composter:");
         w("Garden Level", "Garden Level: .*");
-        w("Copper", "Copper: .*");
+        w("Copper", "(?:Copper|Brass): .*");
         w("Sowdust", "Sowdust: .*");
         w("Pests", "Pests:");
         w("Pest Traps", "Pest Traps: .*");
@@ -103,7 +103,7 @@ public final class TabWidgetHud {
         SCOREBOARD.put("Heat (Scoreboard)", "Heat:");
         SCOREBOARD.put("Cold (Scoreboard)", "Cold:");
         SCOREBOARD.put("North Stars (Scoreboard)", "North Stars:");
-        SCOREBOARD.put("Copper (Scoreboard)", "Copper:");
+        SCOREBOARD.put("Copper (Scoreboard)", "Brass:");
         SCOREBOARD.put("Motes (Scoreboard)", "Motes:");
     }
 
