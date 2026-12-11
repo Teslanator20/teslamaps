@@ -327,6 +327,8 @@ public class TeslaMapsConfig {
     public boolean splitsShowPb = true;          // Show personal-best time per split (and color vs PB)
     public boolean splitsShowDelta = false;      // "+1.23s" / "-0.50s" per finished split vs the PB before the run
     @Global
+    public boolean roomSecretTimerChat = true;
+    public java.util.Map<String, Long> roomSecretPbs = new java.util.HashMap<>(); // "Rails 8/9" -> best ms from 1st secret
     public java.util.Map<String, Long> splitPbs = new java.util.HashMap<>(); // "floor:splitName" -> best duration ms
     public int splitsX = 936;                       // Splits HUD position X (draggable in HUD edit)
     public int splitsY = 59;                     // Splits HUD position Y
@@ -6841,6 +6843,7 @@ public class TeslaMapsConfig {
         if (c.friendNames == null) c.friendNames = new ArrayList<>();
         if (c.bestFriendNames == null) c.bestFriendNames = new ArrayList<>();
         if (c.splitPbs == null) c.splitPbs = new java.util.HashMap<>();
+        if (c.roomSecretPbs == null) c.roomSecretPbs = new java.util.HashMap<>();
         if (c.kuudraSplitPbs == null) c.kuudraSplitPbs = new java.util.HashMap<>();
         if (c.kuuEtherHidden == null) c.kuuEtherHidden = new java.util.HashSet<>();
         if (c.kuudraTentacleColor == null) c.kuudraTentacleColor = "FFFFFF";

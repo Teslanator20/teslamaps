@@ -78,6 +78,7 @@ final class Features {
         FeatureRegistry.newFeaturesFromHere();
         // w02-06-term
         com.teslamaps.dungeon.TerminalSplits.register();
+        com.teslamaps.dungeon.RoomSecretTimer.register();
         // w02-03-puz
         com.teslamaps.dungeon.puzzle.PuzzleHud.register();
         com.teslamaps.dungeon.puzzle.QuizExtras.register();
