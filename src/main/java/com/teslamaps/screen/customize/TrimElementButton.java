@@ -24,10 +24,15 @@ import java.util.function.Consumer;
  * 26.1.2 has no way to register a picture-in-picture renderer.
  */
 public abstract sealed class TrimElementButton extends AbstractButton permits TrimElementButton.Pattern, TrimElementButton.Material {
-    protected static final ItemStack BARRIER = new ItemStack(Items.BARRIER);
+    private static ItemStack barrier;
+
+    protected static ItemStack barrier() {
+        if (barrier == null) barrier = new ItemStack(Items.BARRIER);
+        return barrier;
+    }
 
     protected final @Nullable Identifier element;
-    protected ItemStack stack = BARRIER;
+    protected ItemStack stack = barrier();
     private final Consumer<TrimElementButton> onPress;
 
     public TrimElementButton(@Nullable Identifier element, Component name, Consumer<TrimElementButton> onPress) {
@@ -60,7 +65,7 @@ public abstract sealed class TrimElementButton extends AbstractButton permits Tr
             // 26.1.2 has no PROVIDES_TRIM_PATTERN component; vanilla names the templates after the pattern
             Identifier templateId = Identifier.fromNamespaceAndPath(element.getNamespace(),
                     element.getPath() + "_armor_trim_smithing_template");
-            stack = BuiltInRegistries.ITEM.getOptional(templateId).map(ItemStack::new).orElse(BARRIER);
+            stack = BuiltInRegistries.ITEM.getOptional(templateId).map(ItemStack::new).orElseGet(TrimElementButton::barrier);
         }
 
         /** Kept so the caller can stay identical to Skyblocker's; the 2D icon needs no stack. */
@@ -76,7 +81,7 @@ public abstract sealed class TrimElementButton extends AbstractButton permits Tr
                             .orElse(false))
                     .findAny()
                     .map(ItemStack::new)
-                    .orElse(BARRIER);
+                    .orElseGet(TrimElementButton::barrier);
         }
     }
 

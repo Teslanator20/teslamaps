@@ -873,13 +873,20 @@ public class SkillTracker {
     }
 
     private static final int ICON_W = 10;
-    private static final ItemStack GYRO_ICON = new ItemStack(net.minecraft.world.item.Items.BLAZE_ROD);
-    private static final ItemStack TNT_ICON = new ItemStack(net.minecraft.world.item.Items.TNT);
+    private static ItemStack gyroIcon, tntIcon;
 
     private static ItemStack icon(String l) {
         if (l.isEmpty()) return null;
         char c = l.charAt(0);
-        return c == M4MapMode.ICON_GYRO ? GYRO_ICON : c == M4MapMode.ICON_TNT ? TNT_ICON : null;
+        if (c == M4MapMode.ICON_GYRO) {
+            if (gyroIcon == null) gyroIcon = new ItemStack(net.minecraft.world.item.Items.BLAZE_ROD);
+            return gyroIcon;
+        }
+        if (c == M4MapMode.ICON_TNT) {
+            if (tntIcon == null) tntIcon = new ItemStack(net.minecraft.world.item.Items.TNT);
+            return tntIcon;
+        }
+        return null;
     }
 
     private static String body(String l) {

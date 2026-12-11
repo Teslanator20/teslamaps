@@ -407,7 +407,13 @@ public class InventoriesPage extends ProfileViewerPage {
     }
 
     // one numbered chip per page, so every backpack / accessory page is one click away
-    private static final ItemStack ENDER_CHEST_ICON = new ItemStack(Items.ENDER_CHEST);
+    private static ItemStack enderChestIcon;
+
+    private static ItemStack enderChestIcon() {
+        if (enderChestIcon == null) enderChestIcon = new ItemStack(Items.ENDER_CHEST);
+        return enderChestIcon;
+    }
+
     private final List<int[]> chipRects = new ArrayList<>();
 
     private void drawPageChips(GuiGraphicsExtractor ctx, Font tr, int x, int width, int y,
@@ -444,7 +450,7 @@ public class InventoriesPage extends ProfileViewerPage {
                 // wear the ender chest with their number on it
                 ItemGrid.slot(ctx, cx, cy, 20);
                 ItemGrid.item(ctx, section == Section.BACKPACKS
-                        ? backpackCache.get(i).icon() : ENDER_CHEST_ICON, cx, cy, 20);
+                        ? backpackCache.get(i).icon() : enderChestIcon(), cx, cy, 20);
                 if (section == Section.ENDER_CHEST) {
                     ItemGrid.smallCount(ctx, String.valueOf(i + 1), cx, cy, 20,
                             active ? 0xFFFFFF55 : 0xFFFFFFFF);

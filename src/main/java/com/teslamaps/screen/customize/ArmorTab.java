@@ -47,7 +47,7 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
 
     private static final EquipmentSlot[] ARMOR_SLOTS = EquipmentSlot.VALUES.stream()
             .filter(slot -> slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR).toArray(EquipmentSlot[]::new);
-    private static final ItemStack BARRIER = new ItemStack(Items.BARRIER);
+    private static ItemStack barrier;
 
     private final ItemStack[] armor = new ItemStack[4];
     private final CustomizeScreen parent;
@@ -224,7 +224,7 @@ public class ArmorTab extends GridLayoutTab implements Closeable {
             for (int i = 0; i < armor.length; i++) {
                 graphics.item(armor[i], getX() + 4 + i * 20, getY() + 4);
                 if (!selectable[i] && !armor[i].isEmpty()) {
-                    graphics.item(BARRIER, getX() + 4 + i * 20, getY() + 4);
+                    graphics.item(barrier == null ? barrier = new ItemStack(Items.BARRIER) : barrier, getX() + 4 + i * 20, getY() + 4);
                 }
             }
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION_TEXTURE, getX() + selectedSlot * 20, getY(), 24, 24);

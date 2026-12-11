@@ -84,7 +84,7 @@ public class ItemSelectPopup extends PopupScreen {
     private class ItemWidget extends AbstractWidget {
         private static final Identifier SLOT_HIGHLIGHT_BACK_TEXTURE = Identifier.withDefaultNamespace("container/slot_highlight_back");
         private static final Identifier SLOT_HIGHLIGHT_FRONT_TEXTURE = Identifier.withDefaultNamespace("container/slot_highlight_front");
-        private static final ItemStack BARRIER = new ItemStack(Items.BARRIER);
+        private static ItemStack barrier;
 
         private final ItemStack item;
         private final boolean selectable;
@@ -105,7 +105,7 @@ public class ItemSelectPopup extends PopupScreen {
             if (isHovered()) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_BACK_TEXTURE, getX() - 3, getY() - 3, 24, 24);
             graphics.item(item, x, y);
             if (isHovered()) graphics.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_HIGHLIGHT_FRONT_TEXTURE, getX() - 3, getY() - 3, 24, 24);
-            if (!selectable) graphics.item(BARRIER, x, y);
+            if (!selectable) graphics.item(barrier == null ? barrier = new ItemStack(Items.BARRIER) : barrier, x, y);
         }
 
         @Override
