@@ -51,13 +51,14 @@ public final class ArchfiendHelmetTracker {
                 .idleSeconds(() -> 900)
                 .fixedValue(DOUBLED, 0).name(DOUBLED, "§aDoubled")
                 .fixedValue(DELETED, 0).name(DELETED, "§cDeleted");
+        tracker.view(Tracker.View.TOTAL);
         hud = HudEditElement.of("archfiendTracker", "Archfiend Helmet Tracker")
                 .enabled(() -> cfg().archfiendTracker)
                 .size(() -> Math.max(90, tracker.size(Minecraft.getInstance().font)[0]),
                         () -> Math.max(30, tracker.size(Minecraft.getInstance().font)[1]))
                 .preview((g, mc, x, y, s) -> tracker.draw(g, mc, x, y, s));
         Feature.of("ArchfiendHelmetTracker").when(() -> cfg().archfiendTracker)
-                .tick(tracker::tick)
+                .tick(ArchfiendHelmetTracker::tick)
                 .serverChat(ArchfiendHelmetTracker::onChat)
                 .hud("archfiendtracker", ArchfiendHelmetTracker::render)
                 .config("Croesus", b -> {
@@ -70,6 +71,16 @@ public final class ArchfiendHelmetTracker {
                             .desc("Resets the tracker and re-reads every JACKPOT / WOMP WOMP line in logs/");
                     b.trackerButtons(tracker);
                 });
+    }
+
+    private static void tick() {
+        tracker.tick();
+        // first start: fill the all-time total from the old logs once
+        if (!cfg().archfiendLogsImported && PriceManager.isLoaded() && Minecraft.getInstance().player != null) {
+            cfg().archfiendLogsImported = true;
+            TeslaMapsConfig.save();
+            importLogs();
+        }
     }
 
     private static void onChat(String raw) {
@@ -133,7 +144,7 @@ public final class ArchfiendHelmetTracker {
                 for (String s : rolls) if (roll(s, tracker) != null) n++;
                 tracker.save();
                 var p = Minecraft.getInstance().player;
-                if (p != null) p.sendSystemMessage(Component.literal("§d[Archfiend] §7Imported §f" + n
+                if (p != null && n > 0) p.sendSystemMessage(Component.literal("§d[Archfiend] §7Imported §f" + n
                         + "§7 rolls: " + ItemPrice.signed(tracker.profit(Tracker.View.TOTAL))));
             });
         }, "teslamaps-archfiend-import");

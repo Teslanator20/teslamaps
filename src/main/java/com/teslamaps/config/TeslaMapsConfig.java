@@ -3277,6 +3277,8 @@ public class TeslaMapsConfig {
     public float kuudraProfitTrackerScale = 1.0f;
     public boolean archfiendTracker = true;
     public boolean archfiendTrackerEverywhere = false;
+    @Global
+    public boolean archfiendLogsImported = false;
     public int archfiendTrackerX = 10;
     public int archfiendTrackerY = 220;
     public float archfiendTrackerScale = 1.0f;
