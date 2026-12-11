@@ -28,7 +28,7 @@ public final class VisitorChat {
     private static final Pattern AMOUNT_LAST = Pattern.compile("^(.+?) x(\\d+)$");
     private static final Pattern COLOR = Pattern.compile("§([0-9a-f])");
     private static final Pattern TAB_COUNT = Pattern.compile("^Visitors: \\(\\d+\\)");
-    private static final Set<String> NAMELESS = Set.of("Copper", "Farming XP", "Farming Experience", "Garden Experience", "Bits");
+    private static final Set<String> NAMELESS = Set.of("Copper", "Brass", "Farming XP", "Farming Experience", "Garden Experience", "Bits");
 
     private static final List<Component> held = new ArrayList<>();
     private static final List<String> rewards = new ArrayList<>();

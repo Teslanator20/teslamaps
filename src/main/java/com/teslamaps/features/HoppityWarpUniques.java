@@ -24,7 +24,7 @@ public final class HoppityWarpUniques {
             "(?:HOPPITY'S HUNT You found a Chocolate|You have already collected this Chocolate) "
             + "(?:Breakfast|Lunch|Dinner|Brunch|Déjeuner|Supper) Egg");
     private static final Set<String> ISLANDS = Set.of(
-            "Hub", "The Farming Islands", "The Park", "Gold Mine", "Deep Caverns", "Dwarven Mines",
+            "Hub", "The Farming Islands", "The Park", "Golemforge", "Deep Caverns", "Dwarven Mines",
             "Crystal Hollows", "Spider's Den", "The End", "Crimson Isle", "Dungeon Hub", "Backwater Bayou", "Galatea");
 
     private static Feature feature;

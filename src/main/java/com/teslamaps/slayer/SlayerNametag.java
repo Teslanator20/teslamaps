@@ -27,7 +27,7 @@ public final class SlayerNametag {
     public static final String[] MODES = {"All", "Carries", "Own", "Own + Carries"};
 
     private static final Pattern BOSS = Pattern.compile("(Revenant Horror|Atoned Horror|Tarantula Broodfather|Conjoined Brood"
-            + "|Sven Packmaster|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)");
+            + "|Sven Packmaster|Packmaster Soul|Voidgloom Seraph|Inferno Demonlord|Riftstalker Bloodfiend|Bloodfiend)");
     private static final Pattern HITS = Pattern.compile("(\\d+) Hits?\\b");
     private static final Pattern TIMER = Pattern.compile("^\\d{1,2}:\\d{2}$");
     private static final String[] ROMAN = {"", "I", "II", "III", "IV", "V"};
@@ -200,7 +200,7 @@ public final class SlayerNametag {
             case "Atoned Horror" -> "Atoned";
             case "Tarantula Broodfather" -> "Tara";
             case "Conjoined Brood" -> "Brood";
-            case "Sven Packmaster" -> "Sven";
+            case "Sven Packmaster", "Packmaster Soul" -> "Sven";
             case "Voidgloom Seraph" -> "Void";
             case "Inferno Demonlord" -> "Blaze";
             default -> "Vamp";

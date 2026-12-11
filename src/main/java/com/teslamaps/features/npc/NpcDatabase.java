@@ -19,6 +19,7 @@ public final class NpcDatabase {
 		Map.entry("Spider's Den", 2),
 		Map.entry("The End", 3),
 		Map.entry("Gold Mine", 4),
+		Map.entry("Golemforge", 4),
 		Map.entry("Deep Caverns", 5),
 		Map.entry("Dwarven Mines", 6),
 		Map.entry("Crystal Hollows", 7),

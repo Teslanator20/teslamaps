@@ -51,7 +51,7 @@ public final class IslandNavigation {
 
     private static final Map<String, String> ISLANDS = Map.ofEntries(
             Map.entry("Hub", "HUB"), Map.entry("Dark Auction", "DARK_AUCTION"), Map.entry("Jerry's Workshop", "WINTER"),
-            Map.entry("The Farming Islands", "THE_FARMING_ISLANDS"), Map.entry("Gold Mine", "GOLD_MINES"),
+            Map.entry("The Farming Islands", "THE_FARMING_ISLANDS"), Map.entry("Gold Mine", "GOLD_MINES"), Map.entry("Golemforge", "GOLD_MINES"),
             Map.entry("Deep Caverns", "DEEP_CAVERNS"), Map.entry("Dwarven Mines", "DWARVEN_MINES"),
             Map.entry("Crystal Hollows", "CRYSTAL_HOLLOWS"), Map.entry("Backwater Bayou", "BACKWATER_BAYOU"),
             Map.entry("Lotus Atoll", "LOTUS_ATOLL"), Map.entry("The Park", "THE_PARK"), Map.entry("Galatea", "GALATEA"),

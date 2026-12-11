@@ -66,7 +66,7 @@ public final class VisitorOffer {
                 continue;
             }
             if (!cfg().visitorOfferCopperRate || !t.startsWith("+")) continue;
-            if (t.contains(" Copper") && v.copper > 0) {
+            if ((t.contains(" Copper") || t.contains(" Brass")) && v.copper > 0) {
                 lines.set(i, lines.get(i).copy().append(Component.literal(
                         " §7(paying §6" + EstimatedValue.fmt(v.pricePerCopper()) + " §7per)")));
             } else if (t.endsWith("Garden Experience") && v.gardenXp > 0) {

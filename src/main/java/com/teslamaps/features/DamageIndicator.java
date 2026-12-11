@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
 public final class DamageIndicator {
 
     private static final String[] BOSSES = {
-            "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster",
+            "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Conjoined Brood", "Sven Packmaster", "Packmaster Soul",
             "Voidgloom Seraph", "Inferno Demonlord", "Riftstalker Bloodfiend",
             "Bonzo", "Scarf", "The Professor", "Thorn", "Livid", "Sadan", "Maxor", "Goldor", "Necron",
             "Minos Inquisitor", "Minos Champion", "Minotaur", "King Minos", "Manticore", "Sphinx",

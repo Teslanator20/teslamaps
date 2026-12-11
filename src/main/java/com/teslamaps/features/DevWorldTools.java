@@ -34,7 +34,7 @@ import java.util.Set;
 public final class DevWorldTools {
 
     private static final String[] ISLANDS = {"Hub", "Private Island", "Garden", "The Farming Islands", "The Park",
-            "Gold Mine", "Deep Caverns", "Dwarven Mines", "Crystal Hollows", "Mineshaft", "Spider's Den", "The End",
+            "Golemforge", "Deep Caverns", "Dwarven Mines", "Crystal Hollows", "Mineshaft", "Spider's Den", "The End",
             "Crimson Isle", "Kuudra", "Dungeon Hub", "Catacombs", "Jerry's Workshop", "The Rift", "Backwater Bayou",
             "Galatea", "Dark Auction"};
 

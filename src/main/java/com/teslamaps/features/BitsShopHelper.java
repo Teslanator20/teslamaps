@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 public final class BitsShopHelper {
 
     private static final Pattern BITS = Pattern.compile("^([\\d,]+) Bits$");
-    private static final Pattern COPPER = Pattern.compile("^([\\d,]+) Copper$");
+    private static final Pattern COPPER = Pattern.compile("^([\\d,]+) (?:Copper|Brass)$");
     private static final Pattern ITEM_COST = Pattern.compile("^(.+?)(?: x([\\d,]+))?$");
 
     // quick sellers after Skyblocker (300+ daily sales)

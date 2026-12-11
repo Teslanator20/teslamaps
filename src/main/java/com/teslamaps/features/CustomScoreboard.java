@@ -159,7 +159,7 @@ public final class CustomScoreboard {
     }
 
     private static final String[][] CURRENCIES = {
-            {"Purse: ", "§6"}, {"Piggy: ", "§6"}, {"Bank: ", "§6"}, {"Bits: ", "§b"}, {"Copper: ", "§c"},
+            {"Purse: ", "§6"}, {"Piggy: ", "§6"}, {"Bank: ", "§6"}, {"Bits: ", "§b"}, {"Copper: ", "§c"}, {"Brass: ", "§c"},
             {"Motes: ", "§d"}, {"Sowdust: ", "§2"}, {"Gems: ", "§a"}, {"Heat: ", "§c"}, {"Cold: ", "§b"},
             {"North Stars: ", "§d"}};
 

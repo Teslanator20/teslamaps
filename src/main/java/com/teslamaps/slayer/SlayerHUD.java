@@ -51,13 +51,13 @@ public class SlayerHUD {
 
     // non-Inferno slayer bosses/minibosses, matched against nametag armor stands (need a ❤ HP tag)
     private static final String[] GENERIC_BOSSES = {
-        "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Sven Packmaster",
+        "Revenant Horror", "Atoned Horror", "Tarantula Broodfather", "Sven Packmaster", "Packmaster Soul",
         "Voidgloom Seraph", "Riftstalker Bloodfiend"
     };
     private static final String[] GENERIC_MINIBOSSES = {
         "Revenant Sycophant", "Revenant Champion", "Deformed Revenant", "Atoned Champion", "Atoned Revenant",
         "Tarantula Vermin", "Tarantula Beast", "Mutant Tarantula", "Primordial Jockey", "Primordial Viscount",
-        "Pack Enforcer", "Sven Follower", "Sven Alpha",
+        "Pack Enforcer", "Sven Follower", "Sven Alpha", "Follower Soul", "Primal Soul",
         "Voidling Devotee", "Voidling Radical", "Voidcrazed Maniac"
     };
 
@@ -317,11 +317,11 @@ public class SlayerHUD {
 
     private static final Pattern TIER_PATTERN = Pattern.compile("(?:Horror|Broodfather|Packmaster|Seraph|Demonlord|Bloodfiend) (V|IV|III|II|I)\\b");
 
-    /** Slayer tier from a boss tag, 5 for Atoned Horror / Conjoined Brood, 0 if unknown. */
+    /** Slayer tier from a boss tag, 5 for Atoned Horror / Conjoined Brood / Packmaster Soul, 0 if unknown. */
     public static int tagTier(String name) {
         Matcher m = TIER_PATTERN.matcher(name);
         if (m.find()) return parseTier(m.group(1));
-        return name.contains("Atoned Horror") || name.contains("Conjoined Brood") ? 5 : 0;
+        return name.contains("Atoned Horror") || name.contains("Conjoined Brood") || name.contains("Packmaster Soul") ? 5 : 0;
     }
 
     // Skytils slayerCarryMode: middle click a boss to follow it

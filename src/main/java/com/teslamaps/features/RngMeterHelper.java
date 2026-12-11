@@ -33,7 +33,7 @@ public final class RngMeterHelper {
     private static final Map<String, Integer> DUNGEON = new LinkedHashMap<>();
     private static final Map<String, Integer> NUCLEUS = Map.of("§6Completion", 1000);
     private static final Map<String, Integer> SLAYER_TIERS = Map.of("Revenant Horror", 5, "Tarantula Broodfather", 5,
-            "Sven Packmaster", 4, "Voidgloom Seraph", 4, "Inferno Demonlord", 4, "Riftstalker Bloodfiend", 5);
+            "Sven Packmaster", 5, "Voidgloom Seraph", 4, "Inferno Demonlord", 4, "Riftstalker Bloodfiend", 5);
     private static final int[] SLAYER_XP = {5, 25, 100, 500, 1500};
     private static final int[] VAMPIRE_XP = {10, 25, 60, 120, 150};
     private static final int[] SLAYER_COST = {2000, 7500, 20000, 50000, 100000};

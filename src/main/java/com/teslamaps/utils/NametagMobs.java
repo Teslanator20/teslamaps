@@ -30,7 +30,7 @@ public final class NametagMobs {
     private static final Pattern BASIC = Pattern.compile(
             "^" + LEVEL + TYPE + "(?<corrupted>.Corrupted )?(?<name>[^ᛤ]*?)(?: ᛤ)? [\\dBMk.,/❤\\uE010]+$");
     private static final Pattern SLAYER = Pattern.compile(
-            "^" + TYPE + ". (?<name>.*?)(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood)) \\d+.*");
+            "^" + TYPE + ". (?<name>.*?)(?: (?<tier>[IV]+)|(?<=Atoned Horror|Conjoined Brood|Packmaster Soul)) \\d+.*");
     private static final Pattern BOSS = Pattern.compile(
             "^. " + LEVEL + TYPE + "(?<name>[^ᛤ\\n]*?)(?: ᛤ)?(?: [\\d/BMk.,❤\\uE010]+| █+)? .$");
     private static final Pattern DUNGEON = Pattern.compile(
