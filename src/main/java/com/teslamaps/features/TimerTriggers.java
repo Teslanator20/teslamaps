@@ -11,6 +11,7 @@ public class TimerTriggers {
 
     private static long warpEnd = -1;
     private static int purplePadTicks = 0; // F7 purple-pad countdown (Storm trigger)
+    private static boolean purplePadDone;
     private static int relicTicks = 0;     // M7 relic spawn countdown (Necron trigger)
     // Odin tick timers (-1 = inactive)
     private static long goldorTickStart = -1; // 60t death tick cycle from Goldor's first line
@@ -109,8 +110,8 @@ public class TimerTriggers {
         } else if (m.contains("warped the party to a SkyBlock dungeon!")) {
             warpStart(WARPED.matcher(strip(m)));
         }
-        if (m.contains("[BOSS] Storm: ENERGY HEED MY CALL!")
-                || m.contains("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!")) purplePadTicks = 55;
+        if (!purplePadDone && (m.contains("[BOSS] Storm: ENERGY HEED MY CALL!")
+                || m.contains("[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!"))) { purplePadTicks = 55; purplePadDone = true; }
         // Odin tick timers (F7/M7 boss)
         if (m.contains("[BOSS] Goldor: Who dares trespass into my domain?")) goldorTickStart = com.teslamaps.utils.ServerTickTimer.now();
         if (m.contains("The Core entrance is opening!")) { goldorTickStart = -1; goldorStartEnd = -1; }
@@ -302,6 +303,7 @@ public class TimerTriggers {
         if (!inDungeon) {
             goldorTickStart = -1; goldorStartEnd = -1;
             stormPadTicks = -1; lightningTicks = -1; bossStartTicks = -1;
+            purplePadTicks = 0; relicTicks = 0; purplePadDone = false;
             LIGHTNING.stop();
         }
 
