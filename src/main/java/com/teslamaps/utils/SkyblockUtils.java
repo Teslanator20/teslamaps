@@ -18,9 +18,19 @@ public class SkyblockUtils {
         ServerData serverInfo = mc.getCurrentServer();
         if (serverInfo == null) return false;
 
-        String address = serverInfo.ip.toLowerCase();
-        return HYPIXEL_PATTERN.matcher(address).matches() || address.contains("hypixel");
+        String ip = serverInfo.ip;
+        if (ip != lastIp) {
+            String address = ip.toLowerCase();
+            lastIp = ip;
+            lastIpHypixel = HYPIXEL_PATTERN.matcher(address).matches() || address.contains("hypixel");
+        }
+        return lastIpHypixel;
     }
+
+    private static String lastIp;
+    private static boolean lastIpHypixel;
+    private static boolean sbBoardCached;
+    private static long sbBoardAt;
 
     private static boolean sbCached;
     private static long sbCachedAt;
@@ -43,13 +53,17 @@ public class SkyblockUtils {
         String type = HypixelModApi.serverType();
         if (type != null) return type.equals("SKYBLOCK");
 
-        List<String> scoreboard = ScoreboardUtils.getScoreboardLines();
-        for (String line : scoreboard) {
+        long now = System.currentTimeMillis();
+        if (now - sbBoardAt < 500) return sbBoardCached;
+        sbBoardAt = now;
+        sbBoardCached = false;
+        for (String line : ScoreboardUtils.getScoreboardLines()) {
             if (line.contains("SKYBLOCK") || line.contains("\u23E3")) { // \u23E3 is the Skyblock icon
-                return true;
+                sbBoardCached = true;
+                break;
             }
         }
-        return false;
+        return sbBoardCached;
     }
 
     public static boolean isInDungeonArea() {

@@ -37,6 +37,24 @@ public class SharedImageChat {
         }
     };
 
+    private static final String NONE = "";
+    private static final Map<Component, String> URL_CACHE = new java.util.IdentityHashMap<>();
+    private static int urlVersion, cacheVersion;
+
+    public static String urlFor(Component content) {
+        if (LINE_TO_URL.isEmpty()) return null;
+        if (cacheVersion != urlVersion || URL_CACHE.size() > 512) {
+            URL_CACHE.clear();
+            cacheVersion = urlVersion;
+        }
+        String url = URL_CACHE.get(content);
+        if (url == null) {
+            url = urlForLine(content.getString());
+            URL_CACHE.put(content, url == null ? NONE : url);
+        }
+        return url == null || url.isEmpty() ? null : url;
+    }
+
     private static String newestUrl;
     private static String newestSender;
 
@@ -56,7 +74,10 @@ public class SharedImageChat {
     /** Same picture for the line once a chat timestamp sits in front of it. */
     public static void aliasStamped(String plain, String stamped) {
         String url = LINE_TO_URL.get(plain);
-        if (url != null) LINE_TO_URL.put(stamped, url);
+        if (url != null) {
+            LINE_TO_URL.put(stamped, url);
+            urlVersion++;
+        }
     }
 
     /** @return the rewritten line, or null to leave the message alone. */
@@ -87,6 +108,7 @@ public class SharedImageChat {
 
         Component line = without(message, remove);
         LINE_TO_URL.put(StringUtil.strip(line.getString()).trim(), url);
+        urlVersion++;
         newestUrl = url;
         newestSender = sender;
 
@@ -131,7 +153,7 @@ public class SharedImageChat {
         for (int i = 0; i < lines.size(); i++) {
             net.minecraft.client.multiplayer.chat.GuiMessage.Line line = lines.get(i);
             if (isPad(line)) continue;
-            if (urlForLine(line.parent().content().getString()) == null) continue;
+            if (urlFor(line.parent().content()) == null) continue;
             // only the bottom row of a wrapped message, the gap goes underneath the whole thing
             if (i > 0 && lines.get(i - 1).parent() == line.parent() && !isPad(lines.get(i - 1))) continue;
 

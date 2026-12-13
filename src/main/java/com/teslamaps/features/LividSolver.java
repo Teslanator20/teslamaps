@@ -385,7 +385,7 @@ public class LividSolver {
     }
 
     public static boolean isWrongLivid(Entity entity) {
-        return !TeslaMapsConfig.get().lividShowWrong && wrongLivids.contains(entity);
+        return !wrongLivids.isEmpty() && !TeslaMapsConfig.get().lividShowWrong && wrongLivids.contains(entity);
     }
 
     public static boolean shouldHideNametag(Entity entity) {

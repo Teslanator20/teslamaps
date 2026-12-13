@@ -119,8 +119,7 @@ public class SharedImageChatRenderer {
             // the padding rows share the message's parent, so they would match it as well
             if (SharedImageChat.isPad(line)) continue;
 
-            String text = line.parent().content().getString();
-            String url = SharedImageChat.urlForLine(text);
+            String url = SharedImageChat.urlFor(line.parent().content());
             if (url == null) continue;
             // a wrapped message matches on every row, the picture belongs under the last one
             if (i > 0 && lines.get(i - 1).parent() == line.parent() && !SharedImageChat.isPad(lines.get(i - 1))) continue;
@@ -151,7 +150,7 @@ public class SharedImageChatRenderer {
             ctx.fill(CHAT_LEFT - 1, iy - 1, CHAT_LEFT + w + 1, iy + h + 1, 0x60000000);
             ctx.blit(image.id(), CHAT_LEFT, iy, CHAT_LEFT + w, iy + h, 0f, 1f, 0f, 1f);
             // clicks arrive in screen space, so the box has to leave chat space behind
-            HITS.add(screenHit(url, senderOf(text), CHAT_LEFT, iy, w, h));
+            HITS.add(screenHit(url, senderOf(line.parent().content().getString()), CHAT_LEFT, iy, w, h));
         }
         } finally {
             ctx.disableScissor();

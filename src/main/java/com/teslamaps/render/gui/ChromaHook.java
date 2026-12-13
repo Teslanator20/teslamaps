@@ -37,6 +37,9 @@ public class ChromaHook {
 
     private static String cachedHexA = "", cachedHexB = "";
     private static int fadeA = 0xB300FF, fadeB = 0x3355FF;
+    private static String cachedTag;
+    private static long cachedTagAt;
+    private static int cachedTagWidth;
 
     public static void computeBufferSlice() {
         if (!enabled()) return;
@@ -63,7 +66,14 @@ public class ChromaHook {
         float chatScale = mc.options.chatScale().get().floatValue();
         float guiScale = mc.getWindow().getGuiScale();
         float fadeStartX = 4f * chatScale * guiScale;
-        float fadeWidth = mc.font.width(com.teslamaps.features.ChromaPrefix.tag()) * chatScale * guiScale;
+        String tag = com.teslamaps.features.ChromaPrefix.tag();
+        long now = System.currentTimeMillis();
+        if (tag != cachedTag || now - cachedTagAt > 2000) {
+            cachedTag = tag;
+            cachedTagAt = now;
+            cachedTagWidth = mc.font.width(tag);
+        }
+        float fadeWidth = cachedTagWidth * chatScale * guiScale;
 
         slice = UNIFORM.writeWith(chromaSize, timeOffset, c.chromaSaturation, c.chromaForward ? 1 : 0,
                 fadeStartX, fadeWidth, fadeA, fadeB, ticks, chatScale * guiScale);
@@ -91,7 +101,7 @@ public class ChromaHook {
         if (!(glyph.renderable() instanceof BakedSheetGlyph.GlyphInstance instance)) return original;
 
         TextColor color = instance.style().getColor();
-        if (color == null) return original;
+        if (color == null || color.getValue() != 0xFFFFFF) return original;
         String name = color.serialize();
         if (COLOR_NAME.equals(name)) return ChromaPipelines.CHROMA_TEXT;
         if (FADE_NAME.equals(name)) return ChromaPipelines.FADE_TEXT;
