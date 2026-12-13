@@ -34,7 +34,7 @@ public final class ForagingTracker {
     private static final Pattern HOVER_AMOUNT = Pattern.compile("(?<item>\\S.*?)\\s+x(?:0-)?(?<amount>[\\d,]+)");
     private static final Pattern HOVER_CHANCE = Pattern.compile("(?<item>\\S.*?)\\s+\\([\\d.]+%\\)");
     private static final Pattern BOOK = Pattern.compile("Enchanted Book \\((?<book>.+) (?<tier>[IVXL]+)\\)");
-    private static final Pattern SACK_ADD = Pattern.compile("\\+([\\d,]+) ((?:Enchanted )?(?:Fig|Mangrove|Helix) Log) \\(");
+    private static final Pattern SACK_ADD = Pattern.compile("([+-])([\\d,]+) ((?:Enchanted )?(?:Fig|Mangrove|Helix) Log) \\(");
     private static final String TREES = "FT_TREES", WHOLE = "FT_TREE_PERCENT", FXP = "FT_FORAGING_XP", HXP = "FT_HOTF_XP", WHISPERS = "FT_WHISPERS";
 
     private static Tracker all;
@@ -202,28 +202,41 @@ public final class ForagingTracker {
     }
 
     private static void sacks(Component message) {
-        List<String> added = new ArrayList<>();
-        collect(message, added);
-        for (String h : added) {
+        List<String> hovers = new ArrayList<>();
+        collect(message, hovers);
+        java.util.Map<String, Long> net = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Integer> types = new java.util.HashMap<>();
+        for (String h : hovers) {
             Matcher m = SACK_ADD.matcher(StringUtil.strip(h));
             while (m.find()) {
                 try {
-                    String name = m.group(2);
+                    String name = m.group(3);
                     int logType = -1;
                     for (int i = 0; i < 3; i++) if (name.contains(SHOW[i + 1])) logType = i;
                     String id = (name.startsWith("Enchanted ") ? "ENCHANTED_" : "") + SHOW[logType + 1].toUpperCase(Locale.ROOT) + "_LOG";
-                    long n = Long.parseLong(m.group(1).replace(",", ""));
-                    all.add(id, n);
-                    byType[logType].add(id, n);
+                    long n = Long.parseLong(m.group(2).replace(",", ""));
+                    net.merge(id, "-".equals(m.group(1)) ? -n : n, Long::sum);
+                    types.put(id, logType);
                 } catch (RuntimeException ignored) {}
             }
         }
+        net.forEach((id, n) -> {
+            Tracker byT = byType[types.get(id)];
+            if (n > 0) {
+                all.add(id, n);
+                byT.add(id, n);
+            } else if (n < 0) {
+                all.edit(id, n);
+                byT.edit(id, n);
+            }
+        });
     }
 
     private static void collect(Component c, List<String> out) {
         if (c.getStyle().getHoverEvent() instanceof HoverEvent.ShowText show) {
             String h = show.value().getString();
-            if (StringUtil.stripTrim(h).startsWith("Added")) out.add(h);
+            String t = StringUtil.stripTrim(h);
+            if (t.startsWith("Added") || t.startsWith("Removed")) out.add(h);
         }
         for (Component s : c.getSiblings()) collect(s, out);
     }
