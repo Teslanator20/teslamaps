@@ -206,6 +206,7 @@ public final class ForagingTracker {
         collect(message, hovers);
         java.util.Map<String, Long> net = new java.util.LinkedHashMap<>();
         java.util.Map<String, Integer> types = new java.util.HashMap<>();
+        boolean[] removedBase = new boolean[3];
         for (String h : hovers) {
             Matcher m = SACK_ADD.matcher(StringUtil.strip(h));
             while (m.find()) {
@@ -215,9 +216,19 @@ public final class ForagingTracker {
                     for (int i = 0; i < 3; i++) if (name.contains(SHOW[i + 1])) logType = i;
                     String id = (name.startsWith("Enchanted ") ? "ENCHANTED_" : "") + SHOW[logType + 1].toUpperCase(Locale.ROOT) + "_LOG";
                     long n = Long.parseLong(m.group(2).replace(",", ""));
-                    net.merge(id, "-".equals(m.group(1)) ? -n : n, Long::sum);
+                    boolean minus = "-".equals(m.group(1));
+                    net.merge(id, minus ? -n : n, Long::sum);
                     types.put(id, logType);
+                    if (minus && !name.startsWith("Enchanted ")) removedBase[logType] = true;
                 } catch (RuntimeException ignored) {}
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            String base = SHOW[i + 1].toUpperCase(Locale.ROOT) + "_LOG";
+            long ench = net.getOrDefault("ENCHANTED_" + base, 0L);
+            if (ench > 0 && !removedBase[i]) {
+                net.merge(base, -160 * ench, Long::sum);
+                types.put(base, i);
             }
         }
         net.forEach((id, n) -> {
